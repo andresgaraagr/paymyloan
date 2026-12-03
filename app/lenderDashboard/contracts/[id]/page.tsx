@@ -464,7 +464,7 @@ function ContractDetailContent() {
         </div>
 
         {/* Boveda de Documentos */}
-        <DocumentVault contractId={contract.id} />
+        <DocumentVault contractId={contract.id} canConfirm />
 
         <section>
           <div className="mb-4 flex items-center justify-between">

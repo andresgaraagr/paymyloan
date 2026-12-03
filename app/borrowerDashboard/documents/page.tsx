@@ -4,24 +4,13 @@ import SiteShell, { useSite } from "@/app/components/layout/SiteShell";
 import FileDropzone from "@/app/components/ui/FileDropzone";
 import { api, apiFetch, toList } from "@/app/lib/apiFetch";
 import { API_ROUTES } from "@/app/lib/endpoints";
+import { openDoc } from "@/app/lib/documents";
 
-type DocMeta = { id: string; originalFileName: string; mimeType: string; sizeBytes: number; uploadedByUserId: string; createdAt: string };
+type DocMeta = { id: string; originalFileName: string; mimeType: string; sizeBytes: number; uploadedByUserId: string; createdAt: string; signedAt?: string | null };
 type Row = { id: string; status: string; contractNumber?: string; property?: { addressLine1?: string } };
 type Parent = { id: string; title: string; subtitle: string; status: string; kind: "loanRequest" | "contract" };
 
 const fmtSize = (b: number) => (b > 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
-
-// Descifrado en el back: hay que pedir con token y abrir como blob (no sirve <a href>).
-async function openDoc(id: string, name: string, download: boolean) {
-  const res = await apiFetch(API_ROUTES.documents.content(id) + (download ? "?download=1" : ""));
-  if (!res.ok) return alert("No se pudo abrir el documento");
-  const url = URL.createObjectURL(await res.blob());
-  if (download) {
-    const a = Object.assign(document.createElement("a"), { href: url, download: name });
-    a.click();
-  } else window.open(url, "_blank");
-  setTimeout(() => URL.revokeObjectURL(url), 60_000);
-}
 
 function DocGroup({ parent, meId, isEs }: { parent: Parent; meId: string; isEs: boolean }) {
   const [docs, setDocs] = useState<DocMeta[] | null>(null);
@@ -99,13 +88,14 @@ function DocGroup({ parent, meId, isEs }: { parent: Parent; meId: string; isEs: 
                 <div className="truncate text-[13px] font-semibold text-ink">{d.originalFileName}</div>
                 <div className="text-[11px] text-ink-3">
                   {fmtSize(d.sizeBytes)} · {new Date(d.createdAt).toLocaleDateString()} ·{" "}
+                  {d.signedAt && <span className="font-bold text-green-700">{isEs ? "Firmado · " : "Signed · "}</span>}
                   {d.uploadedByUserId === meId ? (isEs ? "Subido por ti" : "Uploaded by you") : isEs ? "Subido por la otra parte" : "Uploaded by the other party"}
                 </div>
               </div>
               <div className="flex shrink-0 gap-2">
                 <button className={btn} onClick={() => openDoc(d.id, d.originalFileName, false)}>{isEs ? "Ver" : "View"}</button>
                 <button className={btn} onClick={() => openDoc(d.id, d.originalFileName, true)}>{isEs ? "Descargar" : "Download"}</button>
-                {d.uploadedByUserId === meId && (
+                {d.uploadedByUserId === meId && !d.signedAt && (
                   <button className={`${btn} text-red-600`} onClick={() => remove(d)}>{isEs ? "Eliminar" : "Delete"}</button>
                 )}
               </div>

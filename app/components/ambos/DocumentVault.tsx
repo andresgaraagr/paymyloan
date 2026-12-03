@@ -1,47 +1,98 @@
 "use client";
 
-import { useState, useRef } from "react";
-import { UploadCloud, FileText, Download, PenTool, CheckCircle2 } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { UploadCloud, FileText, Download, Eye, CheckCircle2, RefreshCw, Trash2 } from "lucide-react";
 import { useSite } from "@/app/components/layout/SiteShell";
+import { ALLOWED_TYPES, MAX_BYTES } from "@/app/components/ui/FileDropzone";
+import { api, toList } from "@/app/lib/apiFetch";
+import { openDoc } from "@/app/lib/documents";
+import { API_ROUTES } from "@/app/lib/endpoints";
 
 interface DocumentItem {
   id: string;
-  name: string;
-  date: string;
+  originalFileName: string;
+  uploadedByUserId: string;
+  createdAt: string;
+  updatedAt: string;
+  category: string | null;
   requiresSignature: boolean;
-  isSigned: boolean;
+  signedAt: string | null;
 }
 
-export default function DocumentVault({ contractId }: { contractId: string }) {
-  const { t } = useSite();
+// Documentos fijos del contrato; deben coincidir con CONTRACT_SLOTS del back.
+const SLOTS = [
+  { category: "COMMITMENT_LETTER", es: "Carta compromiso", en: "Commitment Letter" },
+  { category: "PROMISSORY_NOTE", es: "Pagaré", en: "Promissory Note" },
+  { category: "PROPERTY_INSURANCE", es: "Seguro de la propiedad", en: "Property Insurance" },
+];
+
+// canConfirm: solo la vista del lender; el back vuelve a validarlo.
+export default function DocumentVault({ contractId, canConfirm = false }: { contractId: string; canConfirm?: boolean }) {
+  const { t, lang } = useSite();
   const dv = t.documentVault;
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const es = lang === "es";
+  const url = API_ROUTES.documents.byContract(contractId);
 
-  const [isUploading, setIsUploading] = useState(false);
+  const [documents, setDocuments] = useState<DocumentItem[]>([]);
+  const [meId, setMeId] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
 
-  // TODO: MOCK TEMPORAL. 
-  // Esto vendra de la API (Ej. GET /api/contracts/{contractId}/documents)
-  // El archivo fisico estara en AWS S3 o similar.
-  const [documents] = useState<DocumentItem[]>([
-    { id: "doc_1", name: "Commitment_Letter.pdf", date: "2026-09-01", requiresSignature: true, isSigned: true },
-    { id: "doc_2", name: "Promissory_Note.pdf", date: "2026-09-02", requiresSignature: true, isSigned: false },
-    { id: "doc_3", name: "Property_Insurance.pdf", date: "2026-09-05", requiresSignature: false, isSigned: false }
-  ]);
+  const load = useCallback(
+    () => api<unknown>(url).then((d) => setDocuments(toList<DocumentItem>(d)), (e) => setError(e.message)),
+    [url],
+  );
+  useEffect(() => {
+    load();
+    api<{ user?: { id: string } }>(API_ROUTES.auth.me).then((me) => setMeId(me?.user?.id ?? ""), () => {});
+  }, [load]);
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    setIsUploading(true);
-    // TODO: BACKEND - Logica para subir el archivo (FormData) al endpoint del backend
-    console.log(`Subiendo documento ${file.name} al contrato ${contractId}`);
-
-    setTimeout(() => {
-      setIsUploading(false);
-      // Aqui se haria un refetch de los documentos
-      if (fileInputRef.current) fileInputRef.current.value = "";
-    }, 1500);
+  // Toda acción recarga la lista, también si falla (la otra parte pudo cambiarla).
+  const run = async (action: () => Promise<unknown>) => {
+    setBusy(true);
+    setError("");
+    try {
+      await action();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Error");
+    } finally {
+      await load();
+      setBusy(false);
+    }
   };
+
+  const form = (list: File[]) => {
+    const fd = new FormData();
+    list.forEach((f) => fd.append("files", f));
+    return fd;
+  };
+
+  // Sin documento: sube a la casilla; con documento: reemplaza ese archivo.
+  const send = (file: File | undefined, category: string | undefined, doc?: DocumentItem) => {
+    if (!file) return;
+    if (file.size > MAX_BYTES) return setError(es ? "El archivo supera 10 MB" : "File is over 10 MB");
+    const body = form([file]);
+    if (!doc && category) body.append("category", category);
+    run(() => api(doc ? API_ROUTES.documents.content(doc.id) : url, { method: doc ? "PUT" : "POST", body }));
+  };
+
+  const confirmSigned = (doc: DocumentItem) => {
+    if (!confirm(es ? `¿Confirmar que "${doc.originalFileName}" ya está firmado? No se podrá reemplazar ni eliminar.` : `Confirm "${doc.originalFileName}" is signed? It can no longer be replaced or deleted.`)) return;
+    run(() => api(API_ROUTES.documents.confirmSignature(doc.id), { method: "POST", body: JSON.stringify({ updatedAt: doc.updatedAt }) }));
+  };
+
+  const remove = (doc: DocumentItem) => {
+    if (!confirm(es ? `¿Eliminar "${doc.originalFileName}"?` : `Delete "${doc.originalFileName}"?`)) return;
+    run(() => api(API_ROUTES.documents.byId(doc.id), { method: "DELETE" }));
+  };
+
+  // Las casillas fijas y, debajo, otros documentos del contrato (p. ej. subidos desde Documentos).
+  const rows: { key: string; label: string; category?: string; doc?: DocumentItem }[] = [
+    ...SLOTS.map((slot) => ({ key: slot.category, label: es ? slot.es : slot.en, category: slot.category, doc: documents.find((d) => d.category === slot.category) })),
+    ...documents.filter((d) => !d.category).map((doc) => ({ key: doc.id, label: es ? "Otro documento" : "Other document", doc })),
+  ];
+  const badge = "inline-flex items-center gap-1 rounded-[4px] border px-2 py-1 text-[11px] font-bold";
+  const action = "inline-flex cursor-pointer items-center gap-1 text-xs font-bold text-ink-3 hover:text-ink";
 
   return (
     <section className="mb-12">
@@ -50,25 +101,9 @@ export default function DocumentVault({ contractId }: { contractId: string }) {
           <h2 className="text-sm font-bold uppercase tracking-widest text-ink-3">{dv.title}</h2>
           <p className="text-xs text-ink-2 mt-1">{dv.subtitle}</p>
         </div>
-        
-        <div>
-          <input 
-            type="file" 
-            className="hidden" 
-            ref={fileInputRef}
-            onChange={handleFileUpload}
-            accept=".pdf,.doc,.docx"
-          />
-          <button 
-            onClick={() => fileInputRef.current?.click()}
-            disabled={isUploading}
-            className="inline-flex items-center gap-2 rounded-lg bg-surface-2 border border-rule px-4 py-2 text-xs font-bold text-ink transition-colors hover:border-accent hover:text-accent disabled:opacity-50"
-          >
-            <UploadCloud className="h-4 w-4" />
-            {isUploading ? dv.uploading : dv.uploadBtn}
-          </button>
-        </div>
       </div>
+
+      {error && <p className="mb-3 text-sm text-crit">{error}</p>}
 
       <div className="overflow-x-auto rounded-xl border border-rule bg-surface shadow-sm">
         <table className="w-full min-w-[700px] border-collapse text-left text-[14px]">
@@ -81,52 +116,84 @@ export default function DocumentVault({ contractId }: { contractId: string }) {
             </tr>
           </thead>
           <tbody className="text-ink-2 divide-y divide-rule">
-            {documents.length === 0 ? (
-              <tr>
-                <td colSpan={4} className="px-5 py-8 text-center text-ink-3">
-                  {dv.empty}
-                </td>
-              </tr>
-            ) : (
-              documents.map((doc) => (
-                <tr key={doc.id} className="hover:bg-surface-2 transition-colors">
+            {rows.map(({ key, label, category, doc }) => {
+              const mine = doc?.uploadedByUserId === meId;
+              const picker = (text: string, icon: React.ReactNode) => (
+                <label className={action}>
+                  {icon}
+                  {text}
+                  <input
+                    type="file"
+                    className="sr-only"
+                    accept={ALLOWED_TYPES.join(",")}
+                    disabled={busy}
+                    onChange={(e) => {
+                      send(e.target.files?.[0], category, doc);
+                      e.target.value = "";
+                    }}
+                  />
+                </label>
+              );
+              return (
+                <tr key={key} className="hover:bg-surface-2 transition-colors">
                   <td className="px-5 py-4">
                     <div className="flex items-center gap-2">
                       <FileText className="h-4 w-4 text-ink-3" />
-                      <span className="font-medium text-ink">{doc.name}</span>
+                      <div>
+                        <div className="font-medium text-ink">{label}</div>
+                        <div className="text-xs text-ink-3">{doc ? doc.originalFileName : es ? "No hay archivo" : "No file"}</div>
+                      </div>
                     </div>
                   </td>
-                  <td className="px-5 py-4 text-sm">{doc.date}</td>
+                  <td className="px-5 py-4 text-sm">{doc ? new Date(doc.updatedAt).toLocaleDateString(es ? "es-MX" : "en-US") : "—"}</td>
                   <td className="px-5 py-4">
-                    {!doc.requiresSignature ? (
-                      <span className="inline-flex rounded-[4px] border border-rule-strong bg-surface-2 px-2 py-1 text-[11px] font-bold text-ink-3">
-                        {dv.status.file}
-                      </span>
-                    ) : doc.isSigned ? (
-                      <span className="inline-flex items-center gap-1 rounded-[4px] border border-green-200 bg-green-50 px-2 py-1 text-[11px] font-bold text-green-700 dark:border-green-900/40 dark:bg-green-900/10 dark:text-green-400">
+                    {!doc ? (
+                      <span className={`${badge} border-rule text-ink-3`}>{es ? "Sin archivo" : "No file"}</span>
+                    ) : doc.signedAt ? (
+                      <span className={`${badge} border-green-200 bg-green-50 text-green-700 dark:border-green-900/40 dark:bg-green-900/10 dark:text-green-400`}>
                         <CheckCircle2 className="h-3 w-3" /> {dv.status.signed}
                       </span>
+                    ) : doc.requiresSignature ? (
+                      <span className={`${badge} border-amber/30 bg-amber-soft text-amber`}>{dv.status.pending}</span>
                     ) : (
-                      <span className="inline-flex rounded-[4px] border border-amber/30 bg-amber-soft px-2 py-1 text-[11px] font-bold text-amber">
-                        {dv.status.pending}
-                      </span>
+                      <span className={`${badge} border-rule-strong bg-surface-2 text-ink-3`}>{dv.status.file}</span>
                     )}
                   </td>
                   <td className="px-5 py-4">
-                    <div className="flex gap-3">
-                      {doc.requiresSignature && !doc.isSigned && (
-                        <button className="flex items-center gap-1 text-xs font-bold text-accent hover:underline">
-                          <PenTool className="h-3 w-3" /> {dv.actions.sign}
-                        </button>
+                    <div className="flex flex-wrap gap-3">
+                      {!doc ? (
+                        picker(dv.uploadBtn, <UploadCloud className="h-4 w-4" />)
+                      ) : (
+                        <>
+                          <button className={action} onClick={() => openDoc(doc.id, doc.originalFileName, false)}>
+                            <Eye className="h-4 w-4" /> {es ? "Ver" : "View"}
+                          </button>
+                          <button className={action} onClick={() => openDoc(doc.id, doc.originalFileName, true)}>
+                            <Download className="h-4 w-4" /> {dv.actions.download}
+                          </button>
+                          {!doc.signedAt && (
+                            <>
+                              {(mine || doc.requiresSignature) &&
+                                picker(doc.requiresSignature ? (es ? "Subir firmado" : "Upload signed") : es ? "Reemplazar" : "Replace", <RefreshCw className="h-4 w-4" />)}
+                              {canConfirm && (
+                                <button className={`${action} text-accent`} disabled={busy} onClick={() => confirmSigned(doc)}>
+                                  <CheckCircle2 className="h-4 w-4" /> {es ? "Confirmar firmado" : "Confirm signed"}
+                                </button>
+                              )}
+                              {mine && (
+                                <button className={`${action} text-crit`} disabled={busy} onClick={() => remove(doc)}>
+                                  <Trash2 className="h-4 w-4" /> {es ? "Eliminar" : "Delete"}
+                                </button>
+                              )}
+                            </>
+                          )}
+                        </>
                       )}
-                      <button className="flex items-center gap-1 text-xs font-bold text-ink-3 hover:text-ink">
-                        <Download className="h-4 w-4" />
-                      </button>
                     </div>
                   </td>
                 </tr>
-              ))
-            )}
+              );
+            })}
           </tbody>
         </table>
       </div>

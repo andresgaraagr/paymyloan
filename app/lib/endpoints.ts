@@ -77,6 +77,7 @@ export const API_ROUTES = {
     byLoanRequest: (id: string) => `${BASE_URL}/api/loan-requests/${id}/documents`,
     content: (id: string) => `${BASE_URL}/api/documents/${id}/content`,
     byId: (id: string) => `${BASE_URL}/api/documents/${id}`,
+    confirmSignature: (id: string) => `${BASE_URL}/api/documents/${id}/confirm-signature`,
   },
   contracts: {
     base: `${BASE_URL}/api/contracts`,
