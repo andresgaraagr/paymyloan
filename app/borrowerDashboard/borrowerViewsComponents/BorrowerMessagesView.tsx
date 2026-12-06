@@ -219,6 +219,7 @@ export default function BorrowerMessagesView() {
                     {isMe ? "ME" : initials(lenderName || "PR")}
                   </div>
                   <div className={`flex flex-col ${isMe ? "items-end" : "items-start"}`}>
+                    {!isMe && lenderName && <div className="mb-[2px] px-[4px] text-[11px] font-[700] text-ink-2">{lenderName}</div>}
                     <div className={`max-w-[420px] whitespace-pre-wrap rounded-[12px] p-[12px_16px] text-[13px] leading-[1.6] shadow-sm ${isMe ? "bg-accent text-white" : "bg-surface text-ink border border-rule"}`}>
                       {msg.body}
                     </div>

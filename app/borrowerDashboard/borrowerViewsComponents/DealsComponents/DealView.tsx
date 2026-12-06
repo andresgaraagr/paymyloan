@@ -136,6 +136,9 @@ export default function DealView() {
     );
   }
 
+  // Entidad que presto: la cotizacion seleccionada del trato
+  const lenderCo = quotes.find((q) => q.status === 'SELECTED')?.lenderCompany;
+
   const renderProgressBar = (status: string, quotesCount: number = 0) => {
     let step = 1;
     const isAborted = status === "WITHDRAWN" || status === "CANCELLED";
@@ -428,7 +431,7 @@ export default function DealView() {
             <div className="flex flex-col gap-3 p-[0_16px_16px_16px] text-[13px] text-ink-2">
               {deal.status === 'MATCHED' ? (
                 <>
-                  <Link href="/borrowerDashboard/messages" className="font-[700] text-accent hover:underline">{isEs ? "Textos / Mensajería" : "Texts / Messaging"}</Link>
+                  <Link href={lenderCo?.id ? `/borrowerDashboard/messages?lenderCompanyId=${lenderCo.id}` : "/borrowerDashboard/messages"} className="font-[700] text-accent hover:underline">{isEs ? "Textos / Mensajería" : "Texts / Messaging"}</Link>
                   <Link href={`/borrowerDashboard/deals/${deal.id}`} className="font-[700] text-accent hover:underline">{isEs ? "Ofertas y Contraofertas" : "Offers & Counters"}</Link>
                 </>
               ) : (

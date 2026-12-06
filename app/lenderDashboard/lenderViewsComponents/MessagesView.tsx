@@ -28,6 +28,13 @@ export default function MessagesView() {
   const [notAllowed, setNotAllowed] = useState(false);
   const [text, setText] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  // Los hilos del lender no traen la empresa: la resolvemos desde sus empresas
+  const [companyNames, setCompanyNames] = useState<Record<string, string>>({});
+  useEffect(() => {
+    api<{ lenderCompanies?: { id: string; companyName: string }[] }>(API_ROUTES.lenders.me)
+      .then((me) => setCompanyNames(Object.fromEntries((me.lenderCompanies ?? []).map((c) => [c.id, c.companyName]))))
+      .catch(() => {});
+  }, []);
 
   const current = threads?.find((th) => threadKey(th) === selectedKey);
   const borrowerId = current?.borrowerProfile?.id ?? current?.lastMessage.borrowerProfileId;
@@ -204,7 +211,7 @@ export default function MessagesView() {
           
           <div className="flex items-center justify-between border-b border-[#e6ebf1] bg-white p-[16px_24px]">
             <div className="flex flex-col">
-              <div className="text-[15px] font-[800] text-[#0a2540]">{borrowerName}</div>
+              <div className="text-[15px] font-[800] text-[#0a2540]">{[borrowerName, lenderCompanyId && companyNames[lenderCompanyId]].filter(Boolean).join(" · ")}</div>
             </div>
             <span className="rounded-[12px] bg-[#f0efff] p-[3px_10px] text-[11px] font-[700] text-[#635bff] hidden sm:inline-block">
               {m.activeThread}
