@@ -27,21 +27,23 @@ const SLOTS = [
 ];
 
 // canConfirm: solo la vista del lender; el back vuelve a validarlo.
-export default function DocumentVault({ contractId, canConfirm = false }: { contractId: string; canConfirm?: boolean }) {
+// loanRequestId: si viene, se listan también los documentos subidos al solicitar el préstamo.
+export default function DocumentVault({ contractId, loanRequestId, canConfirm = false }: { contractId: string; loanRequestId?: string; canConfirm?: boolean }) {
   const { t, lang } = useSite();
   const dv = t.documentVault;
   const es = lang === "es";
   const url = API_ROUTES.documents.byContract(contractId);
 
   const [documents, setDocuments] = useState<DocumentItem[]>([]);
+  const [requestDocs, setRequestDocs] = useState<DocumentItem[]>([]);
   const [meId, setMeId] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  const load = useCallback(
-    () => api<unknown>(url).then((d) => setDocuments(toList<DocumentItem>(d)), (e) => setError(e.message)),
-    [url],
-  );
+  const load = useCallback(() => {
+    if (loanRequestId) api<unknown>(API_ROUTES.documents.byLoanRequest(loanRequestId)).then((d) => setRequestDocs(toList<DocumentItem>(d)), () => {});
+    return api<unknown>(url).then((d) => setDocuments(toList<DocumentItem>(d)), (e) => setError(e.message));
+  }, [url, loanRequestId]);
   useEffect(() => {
     load();
     api<{ user?: { id: string } }>(API_ROUTES.auth.me).then((me) => setMeId(me?.user?.id ?? ""), () => {});
@@ -86,11 +88,11 @@ export default function DocumentVault({ contractId, canConfirm = false }: { cont
     run(() => api(API_ROUTES.documents.byId(doc.id), { method: "DELETE" }));
   };
 
-  // Las casillas fijas y, debajo, otros documentos del contrato (p. ej. subidos desde Documentos).
-  const rows: { key: string; label: string; category?: string; doc?: DocumentItem }[] = [
-    ...SLOTS.map((slot) => ({ key: slot.category, label: es ? slot.es : slot.en, category: slot.category, doc: documents.find((d) => d.category === slot.category) })),
-    ...documents.filter((d) => !d.category).map((doc) => ({ key: doc.id, label: es ? "Otro documento" : "Other document", doc })),
-  ];
+  // Casillas fijas; los demás documentos (de la solicitud y subidos desde Documentos) van en su propia sección.
+  const rows: { key: string; label: string; category?: string; doc?: DocumentItem }[] = SLOTS.map((slot) => ({
+    key: slot.category, label: es ? slot.es : slot.en, category: slot.category, doc: documents.find((d) => d.category === slot.category),
+  }));
+  const others = [...requestDocs, ...documents.filter((d) => !d.category)];
   const badge = "inline-flex items-center gap-1 rounded-[4px] border px-2 py-1 text-[11px] font-bold";
   const action = "inline-flex cursor-pointer items-center gap-1 text-xs font-bold text-ink-3 hover:text-ink";
 
@@ -196,6 +198,59 @@ export default function DocumentVault({ contractId, canConfirm = false }: { cont
             })}
           </tbody>
         </table>
+      </div>
+
+      <div className="mt-6 rounded-xl border border-rule bg-surface p-5 shadow-sm">
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <h3 className="text-sm font-bold text-ink">{es ? "Otros documentos" : "Other documents"}</h3>
+          <label className={`${action} text-accent`}>
+            <UploadCloud className="h-4 w-4" /> {es ? "Subir documento" : "Upload document"}
+            <input
+              type="file"
+              className="sr-only"
+              accept={ALLOWED_TYPES.join(",")}
+              disabled={busy}
+              onChange={(e) => {
+                send(e.target.files?.[0], undefined);
+                e.target.value = "";
+              }}
+            />
+          </label>
+        </div>
+        {others.length === 0 ? (
+          <p className="text-xs text-ink-3">{es ? "Sin documentos adicionales." : "No additional documents."}</p>
+        ) : (
+          <div className="divide-y divide-rule">
+            {others.map((doc) => (
+              <div key={doc.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                <div className="flex min-w-0 items-center gap-2">
+                  <FileText className="h-4 w-4 shrink-0 text-ink-3" />
+                  <div className="min-w-0">
+                    <div className="truncate text-sm font-medium text-ink">{doc.originalFileName}</div>
+                    <div className="text-xs text-ink-3">
+                      {new Date(doc.createdAt).toLocaleDateString(es ? "es-MX" : "en-US")} ·{" "}
+                      {requestDocs.some((r) => r.id === doc.id) ? (es ? "De la solicitud" : "From the request") : es ? "Del contrato" : "From the contract"}
+                      {doc.uploadedByUserId === meId ? (es ? " · Subido por ti" : " · Uploaded by you") : ""}
+                    </div>
+                  </div>
+                </div>
+                <div className="flex gap-3">
+                  <button className={action} onClick={() => openDoc(doc.id, doc.originalFileName, false)}>
+                    <Eye className="h-4 w-4" /> {es ? "Ver" : "View"}
+                  </button>
+                  <button className={action} onClick={() => openDoc(doc.id, doc.originalFileName, true)}>
+                    <Download className="h-4 w-4" /> {dv.actions.download}
+                  </button>
+                  {doc.uploadedByUserId === meId && !doc.signedAt && (
+                    <button className={`${action} text-crit`} disabled={busy} onClick={() => remove(doc)}>
+                      <Trash2 className="h-4 w-4" /> {es ? "Eliminar" : "Delete"}
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

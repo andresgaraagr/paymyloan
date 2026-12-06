@@ -27,6 +27,7 @@ interface ContractData {
     calculatedMonthlyPayment: number | string | null;
     maturityDate?: string;
   };
+  loanRequest?: { id: string } | null;
   lenderCompany?: {
     companyName: string;
   };
@@ -313,7 +314,7 @@ if (isLoading) {
         </div>
 
         {/* Boveda de Documentos */}
-        <DocumentVault contractId={contract.id} />
+        <DocumentVault contractId={contract.id} loanRequestId={contract.loanRequest?.id} />
 
         <section>
           <div className="mb-4 flex items-center justify-between">
