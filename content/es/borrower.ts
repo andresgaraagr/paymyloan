@@ -165,7 +165,7 @@ export const borrower = {
     }
   },
 
-  managePayments: { title: "Gestión de Pagos", subtitle: "Administra tus cuentas bancarias por entidad y revisa tus próximos cobros automáticos (ACH).", autopay: "Autopay (ACH)", autopayDesc: "Los pagos se deducirán automáticamente de la cuenta asociada a la entidad prestataria en su fecha de vencimiento.", addAccount: "Vincular Cuenta a Entidad", entityLabel: "Entidad:", addAccountModal: { title: "Vincular Cuenta Bancaria", subtitle: "Selecciona la entidad prestataria y vincula su cuenta bancaria de forma segura.", selectEntity: "Selecciona la entidad (LLC/Corp)", routingLabel: "Número de Ruta (Routing)", accountLabel: "Número de Cuenta (Account)", submit: "Vincular con Stripe", cancel: "Cancelar" }, upcomingTitle: "Próximos Cargos Programados", historyTitle: "Historial de Transacciones", back: "Volver al panel" },
+  managePayments: { title: "Gestión de Pagos", subtitle: "Revisa el calendario y el estado de pagos de tus préstamos activos.", upcomingTitle: "Calendario de Pagos", historyTitle: "Historial de Transacciones", back: "Volver al panel" },
 
   onboarding: {
     topSkip: "Omitir por ahora",

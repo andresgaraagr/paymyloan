@@ -167,7 +167,7 @@ export const borrower: typeof Es = {
     }
   },
 
-  managePayments: { title: "Payment Management", subtitle: "Manage your bank accounts by entity and review your upcoming automatic (ACH) charges.", autopay: "Autopay (ACH)", autopayDesc: "Payments will be automatically deducted from the account associated with the borrowing entity on its due date.", addAccount: "Link Account to Entity", entityLabel: "Entity:", addAccountModal: { title: "Link Bank Account", subtitle: "Select the borrowing entity and securely link its bank account.", selectEntity: "Select Entity (LLC/Corp)", routingLabel: "Routing Number", accountLabel: "Account Number", submit: "Link via Stripe", cancel: "Cancel" }, upcomingTitle: "Upcoming Scheduled Charges", historyTitle: "Transaction History", back: "Back to dashboard" },
+  managePayments: { title: "Payment Management", subtitle: "Review the payment schedule and status of your active loans.", upcomingTitle: "Payment Schedule", historyTitle: "Transaction History", back: "Back to dashboard" },
 
   onboarding: {
     topSkip: "Skip for now",
