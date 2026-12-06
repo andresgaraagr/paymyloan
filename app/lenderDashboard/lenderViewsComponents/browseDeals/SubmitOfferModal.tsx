@@ -12,7 +12,7 @@ interface SubmitOfferModalProps {
   dealId: string;
   requestedAmount: number;
   /** En una contraoferta: empresa fija y términos precargados. */
-  initial?: { lenderCompanyId: string; principalAmount: number | string; interestRate: number | string; amortizationTermMonths: number };
+  initial?: { structure?: string; lenderCompanyId: string; principalAmount: number | string; interestRate: number | string; amortizationTermMonths: number };
   /** Si no se pasa, tras enviar va a "Ofertas enviadas". */
   onSent?: () => void;
 }
@@ -30,6 +30,7 @@ export default function SubmitOfferModal({ isOpen, onClose, dealId, requestedAmo
   const [loanRaw, setLoanRaw] = useState("");
   const [rateStr, setRateStr] = useState("");
   const [termMonths, setTermMonths] = useState(12);
+  const [structure, setStructure] = useState<"INTEREST_ONLY" | "AMORTIZED">("INTEREST_ONLY");
   const [offerMessage, setOfferMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -39,6 +40,7 @@ export default function SubmitOfferModal({ isOpen, onClose, dealId, requestedAmo
       setLoanRaw(amount ? amount.toString() : "");
       setRateStr(initial ? String(Number(initial.interestRate)) : "");
       setTermMonths(initial?.amortizationTermMonths ?? 12);
+      setStructure(initial?.structure === "AMORTIZED" ? "AMORTIZED" : "INTEREST_ONLY");
       setOfferMessage("");
       if (initial) setSelectedCompanyId(initial.lenderCompanyId);
       fetchCompanies();
@@ -82,7 +84,7 @@ export default function SubmitOfferModal({ isOpen, onClose, dealId, requestedAmo
 
       const body = {
         lenderCompanyId: selectedCompanyId,
-        structure: "INTEREST_ONLY",
+        structure,
         principalAmount: loanAmount,
         interestRate: rate,
         amortizationTermMonths: termMonths,
@@ -117,7 +119,12 @@ export default function SubmitOfferModal({ isOpen, onClose, dealId, requestedAmo
 
   const loanAmountParsed = parseInt(loanRaw.replace(/[^0-9]/g, "")) || 0;
   const rateParsed = parseFloat(rateStr) || 0;
-  const monthlyPmt = Math.round(loanAmountParsed * (rateParsed / 100) / 12);
+  const mr = rateParsed / 100 / 12;
+  const monthlyPmt = Math.round(
+    structure === "AMORTIZED" && mr > 0
+      ? (loanAmountParsed * mr) / (1 - Math.pow(1 + mr, -termMonths))
+      : structure === "AMORTIZED" ? loanAmountParsed / termMonths : loanAmountParsed * mr,
+  );
   const formatCurrency = (val: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 0 }).format(val);
 
   return (
@@ -171,6 +178,14 @@ export default function SubmitOfferModal({ isOpen, onClose, dealId, requestedAmo
             />
           </div>
 
+          <div>
+            <label className="mb-1 block text-[11px] font-bold uppercase tracking-[0.5px] text-ink-2">{isEs ? "Estructura" : "Structure"}</label>
+            <select value={structure} onChange={(e) => setStructure(e.target.value as "INTEREST_ONLY" | "AMORTIZED")} className="w-full rounded-md border border-rule px-3 py-2 text-[13px] text-ink outline-none transition-colors focus:border-accent bg-white cursor-pointer">
+              <option value="INTEREST_ONLY">{isEs ? "Solo interés (capital al final)" : "Interest only (principal at end)"}</option>
+              <option value="AMORTIZED">{isEs ? "Amortizado (capital + interés)" : "Amortized (principal + interest)"}</option>
+            </select>
+          </div>
+
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="mb-1 block text-[11px] font-bold uppercase tracking-[0.5px] text-ink-2">{m.formRate}</label>
@@ -196,7 +211,7 @@ export default function SubmitOfferModal({ isOpen, onClose, dealId, requestedAmo
 
           <div className="rounded-lg border border-rule bg-surface-2 p-3 text-xs text-ink-2">
             <div className="flex justify-between font-semibold">
-              <span>{m.calcMoInt}</span>
+              <span>{structure === "AMORTIZED" ? (isEs ? "Pago mensual" : "Monthly payment") : m.calcMoInt}</span>
               <span>{formatCurrency(monthlyPmt)}</span>
             </div>
           </div>

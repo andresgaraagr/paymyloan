@@ -34,6 +34,7 @@ function MarketplaceDetailContent() {
   const [rateStr, setRateStr] = useState("");
   const [termMonths, setTermMonths] = useState(9);
   const [pointsVal, setPointsVal] = useState(0);
+  const [structure, setStructure] = useState<"INTEREST_ONLY" | "AMORTIZED">("INTEREST_ONLY");
   const [drawStruct, setDrawStruct] = useState("full");
   const [offerMessage, setOfferMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -85,7 +86,7 @@ function MarketplaceDetailContent() {
       const rate = parseFloat(rateStr) || 0;
 
       const body = {
-        structure: "INTEREST_ONLY",
+        structure,
         principalAmount: loanAmount,
         interestRate: rate,
         amortizationTermMonths: termMonths,
@@ -146,7 +147,8 @@ function MarketplaceDetailContent() {
 
   const loanAmountForm = parseInt(loanRaw.replace(/[^0-9]/g, "")) || requestedNum;
   const rateForm = parseFloat(rateStr) || 12;
-  const monthlyPmt = Math.round(loanAmountForm * (rateForm / 100) / 12);
+  const mr = rateForm / 100 / 12;
+  const monthlyPmt = Math.round(structure === "AMORTIZED" ? (loanAmountForm * mr) / (1 - Math.pow(1 + mr, -termMonths)) : loanAmountForm * mr);
   const pointsCost = Math.round(loanAmountForm * (pointsVal / 100));
   const totalInterest = (monthlyPmt * termMonths) + pointsCost;
 
@@ -393,6 +395,13 @@ function MarketplaceDetailContent() {
                 />
               </div>
               <div>
+                <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.5px] text-ink-2">{isEs ? "Estructura" : "Structure"}</label>
+                <select value={structure} onChange={(e) => setStructure(e.target.value as "INTEREST_ONLY" | "AMORTIZED")} className="w-full rounded-md border border-rule px-3 py-2 text-[13px] text-ink outline-none transition-colors focus:border-accent bg-white">
+                  <option value="INTEREST_ONLY">{isEs ? "Solo interés" : "Interest only"}</option>
+                  <option value="AMORTIZED">{isEs ? "Amortizado" : "Amortized"}</option>
+                </select>
+              </div>
+              <div>
                 <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.5px] text-ink-2">{m.formTerm}</label>
                 <select value={termMonths} onChange={(e) => setTermMonths(Number(e.target.value))} className="w-full rounded-md border border-rule px-3 py-2 text-[13px] text-ink outline-none transition-colors focus:border-accent bg-white">
                   <option value={6}>6 mo</option>
@@ -454,7 +463,7 @@ function MarketplaceDetailContent() {
                 <span className="font-semibold">{formatCurrency(loanAmountForm)}</span>
               </div>
               <div className="mb-1 flex justify-between">
-                <span>{m.calcMoInt}</span>
+                <span>{structure === "AMORTIZED" ? (isEs ? "Pago mensual" : "Monthly payment") : m.calcMoInt}</span>
                 <span className="font-semibold">{formatCurrency(monthlyPmt)}</span>
               </div>
               <div className="mb-1 flex justify-between">

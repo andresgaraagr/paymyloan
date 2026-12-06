@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { useSite } from "@/app/components/layout/SiteShell";
-import { apiFetch } from "@/app/lib/apiFetch";
+import { api, apiFetch, toList } from "@/app/lib/apiFetch";
+import { openDoc } from "@/app/lib/documents";
 import { API_ROUTES } from "@/app/lib/endpoints";
 import QuoteHistory from "@/app/components/ambos/QuoteHistory";
 import PropertyGallery from "@/app/components/ambos/PropertyGallery";
@@ -24,6 +25,9 @@ export default function DealView() {
   const [isSelecting, setIsSelecting] = useState(false);
   const [negotiatingId, setNegotiatingId] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  // Contrato del trato y sus documentos por casilla (COMMITMENT_LETTER, PROPERTY_INSURANCE)
+  const [contractId, setContractId] = useState<string | null>(null);
+  const [docs, setDocs] = useState<Record<string, { id: string; originalFileName: string }>>({});
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   
   // Estado para el modal de elementos bloqueados
@@ -87,6 +91,20 @@ export default function DealView() {
 
     fetchDealData();
   }, [id, reloadKey]);
+
+  useEffect(() => {
+    if (!id || deal?.status !== "MATCHED") return;
+    api(API_ROUTES.contracts.base + "?pageSize=100")
+      .then((d) => {
+        const c = toList<{ id: string; loanRequestId: string | null }>(d).find((x) => x.loanRequestId === id);
+        if (!c) return;
+        setContractId(c.id);
+        return api(API_ROUTES.documents.byContract(c.id)).then((r) =>
+          setDocs(Object.fromEntries(toList<{ id: string; originalFileName: string; category: string | null }>(r).filter((x) => x.category).map((x) => [x.category, x]))),
+        );
+      })
+      .catch(() => {});
+  }, [id, deal?.status]);
 
   const handleSelectQuote = async (quoteId: string, offerRoundId?: string) => {
     if (!confirm(isEs ? "¿Estás seguro de aceptar esta oferta? Esto creará el contrato formal automáticamente." : "Are you sure you want to accept this offer? This will automatically create the formal contract.")) return;
@@ -400,12 +418,18 @@ export default function DealView() {
             <div className="flex flex-col gap-3 p-[0_16px_16px_16px] text-[13px] text-ink-2">
               {deal.status === 'MATCHED' || deal.contract?.id || deal.contractId ? (
                 <>
-                  <Link href={deal.contract?.id || deal.contractId ? `/borrowerDashboard/contracts/${deal.contract?.id || deal.contractId}` : "/borrowerDashboard/contracts"} className="font-[700] text-accent hover:underline">{isEs ? "Contrato" : "Contract"}</Link>
-                  <Link href="/borrowerDashboard/documents" className="font-[700] text-accent hover:underline">{isEs ? "Carta de Compromiso" : "Commitment Letter"}</Link>
-                  <Link href="/borrowerDashboard/documents" className="font-[700] text-accent hover:underline">{isEs ? "Evidencia de Seguro" : "Evidence of Insurance"}</Link>
-                  <Link href="/borrowerDashboard/documents" className="font-[700] text-accent hover:underline">{isEs ? "Escritura de Garantía" : "Warranty Deed"}</Link>
-                  <Link href="/borrowerDashboard/documents" className="font-[700] text-accent hover:underline">{isEs ? "Escritura de Fideicomiso" : "Deed of Trust"}</Link>
-                  <Link href="/borrowerDashboard/documents" className="font-[700] text-accent hover:underline">{isEs ? "Estado de Liquidación" : "Settlement Statement"}</Link>
+                  <Link href={contractId ? `/borrowerDashboard/contracts/${contractId}` : "/borrowerDashboard/contracts"} className="font-[700] text-accent hover:underline">{isEs ? "Contrato" : "Contract"}</Link>
+                  {([
+                    ["COMMITMENT_LETTER", isEs ? "Carta de Compromiso" : "Commitment Letter", dp.lockedModal.commitmentTitle, dp.lockedModal.commitmentDesc],
+                    ["PROPERTY_INSURANCE", isEs ? "Evidencia de Seguro" : "Evidence of Insurance", dp.lockedModal.insuranceTitle, dp.lockedModal.insuranceDesc],
+                  ] as const).map(([cat, label, title, desc]) => docs[cat] ? (
+                    <button key={cat} type="button" onClick={() => openDoc(docs[cat].id, docs[cat].originalFileName, false)} className="text-left font-[700] text-accent hover:underline">{label}</button>
+                  ) : (
+                    <div key={cat} className="cursor-pointer hover:text-accent" onClick={() => handleItemClick(title, desc, false)}>{label}</div>
+                  ))}
+                  {[isEs ? "Escritura de Garantía" : "Warranty Deed", isEs ? "Escritura de Fideicomiso" : "Deed of Trust", isEs ? "Estado de Liquidación" : "Settlement Statement"].map((label) => (
+                    <div key={label} className="text-ink-3">{label} <span className="ml-1 rounded-full bg-surface-2 px-2 py-[1px] text-[10px] font-[700] uppercase">{isEs ? "Próximamente" : "Coming soon"}</span></div>
+                  ))}
                 </>
               ) : (
                 <>
