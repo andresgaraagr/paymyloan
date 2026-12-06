@@ -72,7 +72,10 @@ function DrawRequestContent() {
 
   // Mocks o datos extraidos del contrato si existe
   const address = contract?.property?.addressLine1 || "3802 University Cove, Memphis TN";
-  const lenderName = contract?.lenderCompany?.companyName || "NextGen Growth LLC";
+  const lc = contract?.lenderCompany;
+  const lenderName = lc?.companyName || "—";
+  const lenderEmail = lc?.contactEmail || "—";
+  const lenderPhone = lc?.contactPhone || "—";
   const balance = contract?.currentPrincipalBalance ? `$${contract.currentPrincipalBalance.toLocaleString()}` : "$95,000";
 
   return (
@@ -128,7 +131,7 @@ function DrawRequestContent() {
         </div>
         <div className="flex justify-between items-center py-[9px] border-b border-[#f0f4f8] text-[13px]">
           <span className="text-[#8898aa]">{dr.summary.lenderContact}</span>
-          <span className="font-[600] text-[#0a2540]">chaolin33@yahoo.com · (901) 315-7441</span>
+          <span className="font-[600] text-[#0a2540]">{lenderEmail} · {lenderPhone}</span>
         </div>
         <div className="flex justify-between items-center py-[9px] border-b border-[#f0f4f8] text-[13px]">
           <span className="text-[#8898aa]">{dr.summary.loanBalance}</span>
@@ -271,15 +274,15 @@ function DrawRequestContent() {
         
         <div className="flex justify-between items-center py-[9px] border-b border-[#f0f4f8] text-[13px]">
           <span className="text-[#8898aa]">{dr.contactCard.lender}</span>
-          <span className="font-[600] text-[#0a2540]">NextGen Growth LLC — Chao Lin</span>
+          <span className="font-[600] text-[#0a2540]">{lenderName}</span>
         </div>
         <div className="flex justify-between items-center py-[9px] border-b border-[#f0f4f8] text-[13px]">
           <span className="text-[#8898aa]">{dr.contactCard.email}</span>
-          <span className="font-[600] text-[#0a2540]">chaolin33@yahoo.com</span>
+          <span className="font-[600] text-[#0a2540]">{lenderEmail}</span>
         </div>
         <div className="flex justify-between items-center py-[9px] text-[13px]">
           <span className="text-[#8898aa]">{dr.contactCard.phone}</span>
-          <span className="font-[600] text-[#0a2540]">(901) 315-7441</span>
+          <span className="font-[600] text-[#0a2540]">{lenderPhone}</span>
         </div>
         
         <div className="mt-[16px]">

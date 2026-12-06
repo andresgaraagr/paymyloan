@@ -184,6 +184,7 @@ export function LenderDetailDrawer({ lenderId, onClose, onChanged }: { lenderId:
                       {[c.addressLine1, c.addressLine2, c.city, c.state, c.postalCode].filter(Boolean).join(", ")}
                     </div>
                     {c.contactPhone && <div className="font-mono">{c.contactPhone}</div>}
+                    {c.contactEmail && <div>{c.contactEmail}</div>}
                     <div className="mt-1 text-ink-3">{c.isOpenToDeals ? v.openToDeals : v.closedToDeals}</div>
                     <div className="mt-3 flex gap-2">
                       <button
@@ -213,9 +214,9 @@ export function LenderDetailDrawer({ lenderId, onClose, onChanged }: { lenderId:
   );
 }
 
-const FIELDS = ["companyName", "ein", "contactPhone", "addressLine1", "addressLine2", "city", "state", "postalCode"] as const;
+const FIELDS = ["companyName", "ein", "contactPhone", "contactEmail", "addressLine1", "addressLine2", "city", "state", "postalCode"] as const;
 type Field = (typeof FIELDS)[number];
-const OPTIONAL: Field[] = ["contactPhone", "addressLine2"];
+const OPTIONAL: Field[] = ["contactPhone", "contactEmail", "addressLine2"];
 
 // Alta (POST) o edicion (PATCH, solo lo que cambio) de una empresa del lender.
 // El back no acepta null: un opcional vacio no se envia (no se puede borrar).
@@ -310,6 +311,10 @@ function CompanyForm({
         <div>
           <label className={label}>{f.contactPhone}</label>
           <input type="tel" inputMode="numeric" pattern="\d{10}" maxLength={10} title={t.adminUsersList.phoneHint} value={values.contactPhone} onChange={set("contactPhone")} className={`${input} font-mono`} />
+        </div>
+        <div className="col-span-2">
+          <label className={label}>{f.contactEmail}</label>
+          <input type="email" maxLength={254} value={values.contactEmail} onChange={set("contactEmail")} className={input} />
         </div>
       </div>
       <div>

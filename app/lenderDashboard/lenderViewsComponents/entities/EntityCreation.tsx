@@ -20,6 +20,7 @@ export default function EntityCreation({ onSuccess }: EntityCreationProps) {
     companyName: "",
     ein: "",
     contactPhone: "",
+    contactEmail: "",
     addressLine1: "",
     addressLine2: "",
     city: "",
@@ -55,7 +56,8 @@ export default function EntityCreation({ onSuccess }: EntityCreationProps) {
         },
         body: JSON.stringify({
           ...formData,
-          contactPhone: cleanedPhone || undefined
+          contactPhone: cleanedPhone || undefined,
+          contactEmail: formData.contactEmail.trim() || undefined
         })
       });
 
@@ -93,6 +95,7 @@ export default function EntityCreation({ onSuccess }: EntityCreationProps) {
           companyName: "",
           ein: "",
           contactPhone: "",
+          contactEmail: "",
           addressLine1: "",
           addressLine2: "",
           city: "",
@@ -152,6 +155,10 @@ export default function EntityCreation({ onSuccess }: EntityCreationProps) {
           <div>
             <label className={labelClass}>{isEs ? "Telefono de contacto" : "Contact Phone"}</label>
             <input type="tel" name="contactPhone" value={formData.contactPhone} onChange={handleChange} className={inputClass} placeholder="5125550100" />
+          </div>
+          <div className="md:col-span-2">
+            <label className={labelClass}>{isEs ? "Correo de contacto" : "Contact Email"}</label>
+            <input type="email" name="contactEmail" value={formData.contactEmail} onChange={handleChange} className={inputClass} placeholder="contact@company.com" />
           </div>
           <div>
             <label className={labelClass}>{isEs ? "Ciudad" : "City"}</label>

@@ -6,9 +6,9 @@ import { API_ROUTES } from "@/app/lib/endpoints";
 import { api, ApiError } from "@/app/lib/apiFetch";
 import type { LenderCompany } from "@/app/types/api";
 
-const FIELDS = ["companyName", "ein", "contactPhone", "addressLine1", "addressLine2", "city", "state", "postalCode"] as const;
+const FIELDS = ["companyName", "ein", "contactPhone", "contactEmail", "addressLine1", "addressLine2", "city", "state", "postalCode"] as const;
 type Field = (typeof FIELDS)[number];
-const OPTIONAL: Field[] = ["contactPhone", "addressLine2"];
+const OPTIONAL: Field[] = ["contactPhone", "contactEmail", "addressLine2"];
 
 export type EntityWithVerification = LenderCompany & { verificationStatus?: string; rejectionReason?: string | null };
 
@@ -127,6 +127,10 @@ export default function EntityDetailModal({
             <div>
               <label className={label}>{isEs ? "Teléfono de contacto" : "Contact Phone"}</label>
               <input type="tel" inputMode="numeric" pattern="\d{10}" maxLength={10} title={isEs ? "Exactamente 10 dígitos" : "Exactly 10 digits"} value={values.contactPhone} onChange={set("contactPhone")} className={`${input} font-mono`} />
+            </div>
+            <div className="col-span-2">
+              <label className={label}>{isEs ? "Correo de contacto" : "Contact Email"}</label>
+              <input type="email" maxLength={254} value={values.contactEmail} onChange={set("contactEmail")} className={input} />
             </div>
           </div>
           <div>

@@ -224,6 +224,7 @@ export type VerificationStatus = "PENDING" | "APPROVED" | "REJECTED";
 export interface LenderCompany extends LenderCompanySummary {
   ein: string;
   contactPhone: string | null;
+  contactEmail: string | null;
   addressLine1: string;
   addressLine2: string | null;
   city: string;
