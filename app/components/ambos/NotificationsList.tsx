@@ -11,20 +11,19 @@ import type { Notification, Paginated } from "@/app/types/api";
 const PAGE_SIZE = 20;
 const avisarCampana = () => window.dispatchEvent(new Event(NOTIFICATIONS_EVENT));
 
-// Destino según relatedEntityType. Hoy no hay detalle de contrato ni de deal
-// del borrower con id: apuntan a la lista; afinar al cerrar T3.2 / T5.x.
-function destino(role: string | undefined, n: Notification) {
+// Destino según relatedEntityType; sin id cae a la lista.
+export function destino(role: string | undefined, n: Notification) {
   if (!role || !n.relatedEntityType) return null;
   const home = HOME_BY_ROLE[role];
   const id = n.relatedEntityId;
   const lender = role === "LENDER";
   switch (n.relatedEntityType) {
     case "LoanRequest":
-      return lender && id ? `${home}/browse-deals/${id}` : `${home}/deals`;
+      return id ? `${home}/${lender ? "browse-deals" : "deals"}/${id}` : lender ? `${home}/browse-deals` : `${home}/deals`;
     case "LoanQuote":
       return lender ? `${home}/offers-sent` : `${home}/deals`;
     case "Contract":
-      return lender ? `${home}/active-loans` : `${home}/deals`;
+      return id ? `${home}/${lender ? "active-loans" : "contracts"}/${id}` : lender ? `${home}/active-loans` : `${home}/contracts`;
     case "MessageThread":
       return `${home}/messages${id ? `?thread=${id}` : ""}`;
     default:
