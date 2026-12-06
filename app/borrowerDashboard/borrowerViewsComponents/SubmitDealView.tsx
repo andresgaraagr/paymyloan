@@ -279,7 +279,11 @@ export default function SubmitDealView() {
         zip,
       }));
       // RentCast al elegir la sugerencia: beds/baths/sqft se llenan junto con city/state/zip (View queda solo para Street View).
-      lookupAddress([street, city, state, zip].filter(Boolean).join(", "));
+      const full = [street, city, state, zip].filter(Boolean).join(", ");
+      lookupAddress(full);
+      // Street View: igual que presionar View.
+      setSubmittedAddress(full);
+      setLookupTrigger(prev => prev + 1);
     });
   };
   /* eslint-enable @typescript-eslint/no-explicit-any */
