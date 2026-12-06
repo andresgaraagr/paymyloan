@@ -11,7 +11,7 @@ export default function DashboardHeader() {
   const { t, lang, setLang, resolvedTheme, toggleTheme } = useSite();
 
   return (
-    <header className="sticky top-0 z-50 border-b border-rule bg-bg/92 backdrop-blur-[6px]">
+    <header className="sticky top-0 z-50 border-b border-rule bg-bg">
       <div className={`${CONTAINER} flex h-16 items-center justify-between gap-4`}>
         <Link
           href="/"

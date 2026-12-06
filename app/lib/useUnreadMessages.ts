@@ -9,7 +9,7 @@ import type { MessageThread } from "@/app/types/api";
 export const MESSAGES_READ_EVENT = "pml:messages-read";
 
 // ponytail: polling; se reemplaza por el unread-count de notificaciones (T8.1).
-export function useUnreadMessages(role: "lender" | "borrower", pollMs = 8000) {
+export function useUnreadMessages(role: "lender" | "borrower", pollMs = 20_000) {
   const [unread, setUnread] = useState(0);
   useEffect(() => {
     const url = role === "lender" ? API_ROUTES.lenders.meMessageThreads : API_ROUTES.borrowers.meMessageThreads;

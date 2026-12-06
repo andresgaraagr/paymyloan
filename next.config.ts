@@ -5,6 +5,8 @@ const nextConfig: NextConfig = {
   // Es lo que permite que la imagen final de Docker no lleve node_modules completo.
   output: "standalone",
   poweredByHeader: false,
+  // Next 16 guarda la cache de Turbopack en disco en dev; su compactacion llegaba a ~700% de CPU y 3 GB de RAM.
+  experimental: { turbopackFileSystemCacheForDev: false },
   // TODO(pre-produccion): eliminar este bloque `rewrites` cuando salga a produccion.
   // Es solo un workaround de desarrollo; tambien revertir el .env local
   // (quitar API_PROXY_TARGET y dejar NEXT_PUBLIC_API_URL=https://api.paymyloan.ai).
