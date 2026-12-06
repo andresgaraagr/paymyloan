@@ -33,7 +33,7 @@ interface ContractData {
   };
   lenderCompany?: { companyName: string };
   borrowers?: { isPrimary: boolean; borrowerProfile?: { user?: { name: string } } }[];
-  loanRequest?: { requestedClosingDate: string } | null;
+  loanRequest?: { id: string; requestedClosingDate: string } | null;
 }
 
 interface PaymentData {
@@ -464,7 +464,7 @@ function ContractDetailContent() {
         </div>
 
         {/* Boveda de Documentos */}
-        <DocumentVault contractId={contract.id} canConfirm />
+        <DocumentVault contractId={contract.id} loanRequestId={contract.loanRequest?.id} canConfirm />
 
         <section>
           <div className="mb-4 flex items-center justify-between">
