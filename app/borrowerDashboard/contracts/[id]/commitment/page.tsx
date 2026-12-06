@@ -6,7 +6,6 @@ import { useParams, useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useSite } from "@/app/components/layout/SiteShell";
-import { Building, X } from "lucide-react";
 
 // URL base de la API
 
@@ -46,14 +45,8 @@ function CommitmentLetterContent() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isRejecting, setIsRejecting] = useState(false);
-  const [selectedAccount, setSelectedAccount] = useState("acc_1");
-
-  const mockAccounts = [
-    { id: "acc_1", bank: "Chase Bank", last4: "4589" }
-  ];
 
   useEffect(() => {
     async function fetchContract() {
@@ -84,8 +77,7 @@ function CommitmentLetterContent() {
     fetchContract();
   }, [contractId, cl.errorAuth, cl.errorFetch, cl.errorNetwork]);
 
-  const handleConfirmSign = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleConfirmSign = async () => {
     if (!contract?.currentTerms?.id) return;
     
     setIsSubmitting(true);
@@ -103,7 +95,6 @@ function CommitmentLetterContent() {
     } catch (err) {
       setError(err instanceof Error ? err.message : cl.errorNetwork);
       setIsSubmitting(false);
-      setIsModalOpen(false);
     }
   };
 
@@ -234,79 +225,15 @@ function CommitmentLetterContent() {
               {isRejecting ? cl.rejecting : cl.actions.decline}
             </button>
             <button 
-              onClick={() => setIsModalOpen(true)}
+              onClick={handleConfirmSign}
               disabled={isRejecting || isSubmitting || !contract?.currentTerms}
               className="rounded-lg bg-accent px-8 py-3 text-sm font-bold text-accent-ink transition-opacity hover:opacity-90 shadow-md disabled:opacity-50"
             >
-              {cl.actions.accept}
+              {isSubmitting ? cl.accepting : cl.actions.accept}
             </button>
           </div>
         </div>
       </div>
-
-      {/* Modal de ACH */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-ink/80 p-4 backdrop-blur-sm">
-          <div className="relative w-full max-w-[500px] overflow-hidden rounded-2xl border border-rule bg-surface shadow-2xl">
-            <button
-              type="button"
-              onClick={() => setIsModalOpen(false)}
-              className="absolute right-4 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-surface-2 text-ink transition-colors hover:bg-crit hover:text-white"
-            >
-              <X size={18} />
-            </button>
-            
-            <div className="p-6 sm:p-8">
-              <h2 className="mb-2 text-2xl font-black tracking-tight text-ink">
-                {cl.achModal.title}
-              </h2>
-              <p className="mb-6 text-sm leading-relaxed text-ink-2">
-                {cl.achModal.subtitle}
-              </p>
-              
-              <form onSubmit={handleConfirmSign} className="flex flex-col gap-6">
-                <div>
-                  <label className="mb-2 block text-[11px] font-bold uppercase tracking-widest text-ink-3">
-                    {cl.achModal.selectAccount}
-                  </label>
-                  <div className="relative">
-                    <Building className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3" />
-                    <select 
-                      value={selectedAccount}
-                      onChange={(e) => setSelectedAccount(e.target.value)}
-                      className="w-full appearance-none rounded-lg border border-rule bg-surface-2 py-3 pl-10 pr-4 text-[14px] text-ink outline-none transition-colors focus:border-accent cursor-pointer"
-                    >
-                      {mockAccounts.map(acc => (
-                        <option key={acc.id} value={acc.id}>
-                          {acc.bank} (**** {acc.last4})
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-                
-                <div className="flex flex-col gap-3 sm:flex-row mt-2">
-                  <button
-                    type="button"
-                    onClick={() => setIsModalOpen(false)}
-                    disabled={isSubmitting}
-                    className="flex-1 rounded-lg border border-rule-strong bg-surface px-5 py-3.5 text-[15px] font-bold text-ink transition-colors hover:bg-surface-2 disabled:opacity-50"
-                  >
-                    {cl.achModal.cancel}
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="flex-1 rounded-lg bg-accent px-5 py-3.5 text-[15px] font-bold text-accent-ink transition-opacity hover:opacity-90 disabled:opacity-50"
-                  >
-                    {isSubmitting ? cl.accepting : cl.achModal.confirmBtn}
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
