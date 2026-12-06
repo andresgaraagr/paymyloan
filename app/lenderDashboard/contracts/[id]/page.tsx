@@ -378,9 +378,11 @@ function ContractDetailContent() {
         )}
 
         {!isPendingContract && (
-          <div className="mb-8 flex flex-col justify-between gap-4 rounded-xl border p-5 md:flex-row md:items-center transition-colors border-amber/30 bg-amber-soft">
+          <div className={`mb-8 flex flex-col justify-between gap-4 rounded-xl border p-5 md:flex-row md:items-center transition-colors ${
+            isWithin60Days() ? "border-amber/30 bg-amber-soft" : "border-rule bg-surface-2 opacity-80"
+          }`}>
             <div>
-              <h3 className="text-[15px] font-bold text-amber">
+              <h3 className={`text-[15px] font-bold ${isWithin60Days() ? "text-amber" : "text-ink-3"}`}>
                 {t.extensionRequest.maturityBanner.title.replace("{date}", formatDate(contract?.currentTerms?.maturityDate || ""))}
               </h3>
               <p className="mt-1 text-[13px] text-ink-2">
@@ -388,8 +390,13 @@ function ContractDetailContent() {
               </p>
             </div>
             <Link
-              href={`/lenderDashboard/contracts/${contract.id}/extension-request`}
-              className="shrink-0 whitespace-nowrap rounded-lg px-5 py-2.5 text-sm font-bold shadow-sm transition-all bg-amber text-white hover:opacity-90"
+              href={isWithin60Days() ? `/lenderDashboard/contracts/${contract.id}/extension-request` : "#"}
+              aria-disabled={!isWithin60Days()}
+              className={`shrink-0 whitespace-nowrap rounded-lg px-5 py-2.5 text-sm font-bold shadow-sm transition-all ${
+                isWithin60Days()
+                  ? "bg-amber text-white hover:opacity-90"
+                  : "border border-rule-strong bg-surface text-ink-3 opacity-60 cursor-not-allowed pointer-events-none"
+              }`}
             >
               {t.dashboardBorrower.actions.extensionRequest}
             </Link>
