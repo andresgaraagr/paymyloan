@@ -268,13 +268,18 @@ export default function SubmitDealView() {
       PROPERTY_RESET_FIELDS.forEach((f) => touched.current.delete(f));
       setFieldStatus({});
       setStepError("");
+      const city = get("locality") || get("sublocality") || get("administrative_area_level_2");
+      const state = get("administrative_area_level_1", true);
+      const zip = get("postal_code");
       setFormData(prev => ({
         ...prev,
         address: street || prev.address,
-        city: get("locality") || get("sublocality") || get("administrative_area_level_2"),
-        state: get("administrative_area_level_1", true) || prev.state,
-        zip: get("postal_code"),
+        city,
+        state: state || prev.state,
+        zip,
       }));
+      // RentCast al elegir la sugerencia: beds/baths/sqft se llenan junto con city/state/zip (View queda solo para Street View).
+      lookupAddress([street, city, state, zip].filter(Boolean).join(", "));
     });
   };
   /* eslint-enable @typescript-eslint/no-explicit-any */
