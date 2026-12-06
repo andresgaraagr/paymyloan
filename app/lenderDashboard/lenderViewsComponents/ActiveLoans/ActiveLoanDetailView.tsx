@@ -82,6 +82,7 @@ export default function ActiveLoanDetailView() {
     return <div className="p-10 text-center text-sm text-crit">{error || "Contrato no encontrado"}</div>;
   }
 
+  const isLate = ["DELINQUENT", "RETURNED_PAYMENT", "LATE"].includes(contract.status);
   const terms = contract.currentTerms || {};
   const property = contract.property || {};
   const primaryBorrower = contract.borrowers?.find((b: any) => b.isPrimary)?.borrowerProfile?.user?.name || (isEs ? "Prestatario" : "Borrower");
@@ -104,10 +105,33 @@ export default function ActiveLoanDetailView() {
           <h1 className="text-[24px] font-black tracking-tight text-ink">{property.addressLine1}</h1>
           <p className="text-[14px] text-ink-3">{property.city}, {property.state} {property.postalCode} • REF: {contract.contractNumber}</p>
         </div>
-        <div className="mt-2 sm:mt-0">
+        <div className="mt-2 flex flex-col items-start gap-3 sm:mt-0 sm:items-end">
           <span className={`inline-flex items-center rounded-md px-2.5 py-1 text-xs font-bold uppercase tracking-wider ${contract.status === 'ACTIVE' ? 'bg-success-soft text-success' : contract.status === 'DELINQUENT' ? 'bg-crit-soft text-crit' : 'bg-surface-2 text-ink-3'}`}>
             {contract.status}
           </span>
+          {["ACTIVE", "DELINQUENT", "RETURNED_PAYMENT", "LATE"].includes(contract.status) && (
+            <div className="flex flex-wrap gap-3 sm:justify-end">
+              <Link href={`/lenderDashboard/contracts/${contract.id}/payoff`} className="inline-flex items-center justify-center rounded-lg bg-accent px-4 py-2 text-sm font-bold text-accent-ink no-underline transition-opacity hover:opacity-90">
+                {isEs ? "Solicitar Liquidación" : "Request Payoff"}
+              </Link>
+              <Link href={`/lenderDashboard/contracts/${contract.id}/draws`} className="inline-flex items-center justify-center rounded-lg border border-rule-strong bg-surface px-4 py-2 text-sm font-bold text-ink no-underline shadow-sm transition-colors hover:border-accent hover:text-accent">
+                {isEs ? "Solicitar Retiro (Draw)" : "Request Draw"}
+              </Link>
+              <Link href={`/lenderDashboard/contracts/${contract.id}/extension-request`} className="inline-flex items-center justify-center rounded-lg border border-rule-strong bg-surface px-4 py-2 text-sm font-bold text-ink no-underline shadow-sm transition-colors hover:border-accent hover:text-accent">
+                {isEs ? "Solicitar Extensión" : "Request Extension"}
+              </Link>
+              {/* Solo activo cuando el contrato está atrasado, igual que en el borrower */}
+              <Link
+                href={isLate ? `/lenderDashboard/contracts/${contract.id}/missed-payment` : "#"}
+                aria-disabled={!isLate}
+                className={`inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-bold no-underline shadow-sm transition-all ${
+                  isLate ? "bg-crit text-white hover:opacity-90" : "border border-rule-strong bg-surface text-ink-3 opacity-60 cursor-not-allowed pointer-events-none"
+                }`}
+              >
+                {isEs ? "Resolver Atraso" : "Resolve Late Payment"}
+              </Link>
+            </div>
+          )}
         </div>
       </div>
 
