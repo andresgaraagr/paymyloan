@@ -51,12 +51,9 @@ function ContractsContent() {
     async function fetchContracts() {
       try {
 
-        // Solo los pendientes: desde ACTIVE se ven en Active Loans.
-        // ponytail: 100 por estado; paginar si un lender acumula más pendientes.
-        const pages = await Promise.all(
-          ["DRAFT", "PENDING_ACCEPTANCE"].map((status) => api<any>(`${API_ROUTES.contracts.base}?status=${status}&pageSize=100`)),
-        );
-        setContracts(pages.flatMap((page) => toList<ContractItem>(page)));
+        // ponytail: 100 contratos máx; paginar si un lender acumula más.
+        const page = await api<any>(`${API_ROUTES.contracts.base}?pageSize=100`);
+        setContracts(toList<ContractItem>(page));
       } catch (err) {
         setError(err instanceof Error ? err.message : c.errorNetwork);
       } finally {
