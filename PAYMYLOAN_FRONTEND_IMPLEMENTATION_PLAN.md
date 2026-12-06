@@ -294,7 +294,7 @@ Un Deudor sin ningún contrato asociado todavía (cuenta recién creada por un p
 | Crear/editar/eliminar Contrato | ❌ | ✅ (propios) | ❌ |
 | Aceptar/rechazar términos | ❌ | ❌ | ✅ (donde es `ContractBorrower`) |
 | Registrar pago | ❌ | ❌ (solo manual, ver siguiente fila) | ✅ (propio) |
-| Registrar pago manual (wire/cheque) | ❌ | ✅ (sus contratos) | ❌ |
+| Registrar pago manual (wire/cheque) | ✅ (cualquier contrato; puede exonerar mora) | ✅ (sus contratos) | ❌ (solo consulta, sin cuentas bancarias/autopay) |
 | Ver `AuditLog` | ✅ (todo) | ✅ (acotado a su tenant, si se construye FE-036) | ❌ |
 
 ### 6.2 Componentes ocultos por permiso

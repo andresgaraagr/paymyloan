@@ -64,6 +64,7 @@ export const admin: typeof Es = {
       lenders: "Lenders",
       borrowers: "Borrowers",
       revenue: "Revenue",
+      payments: "Payment Center",
       affiliates: "Affiliates",
       verifications: "Verifications",
       promoCodes: "Promo Codes",

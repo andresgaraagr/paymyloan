@@ -106,7 +106,8 @@ Notas: ante 401 renueva la sesión con el refresh token y reintenta una vez; si 
 - [ ] **T6.1** Lender `PaymentsView`: schedule + dueSoon + balance reales.
 - [ ] **T6.2** Lender: lista de transacciones (`GET transactions`).
 - [ ] **T6.3** Lender: registrar pago manual (`payments/manual`).
-- [ ] **T6.4** Borrower `payments` con schedule/transactions reales.
+- [x] **T6.4** Borrower `payments` con schedule real, **solo lectura** (2026-12-06): sin cuentas bancarias, autopay ni registro de pago — no hay proveedor de pagos entre lender y borrower; el lender/admin registra el pago.
+- [x] **T6.8** Admin: centro de pagos `/adminDashboard/payments` (2026-12-06): registra pagos manuales con fecha real y `waiveLateFee` (exonerar mora cuando el lender tardó en cargar el pago). Regla de negocio: back `plan/09-pagos.md` §9.7.
 - [ ] **T6.5** Borrower `missed-payment` derivado de schedule.
 - [ ] **T6.6** KPIs del dashboard lender (capital desplegado, ingreso mensual, vencimientos).
 - [ ] **T6.7** Admin: reversar transacción.

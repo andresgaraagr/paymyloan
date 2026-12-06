@@ -17,6 +17,7 @@ Patrón de conexión: ver "Cómo conectar una API nueva" en [TAREAS_FRONT.md](TA
 | Users (`users/page`) | ✅ `UsersTable` con filtro de rol: lista + activar/desactivar + editar + eliminar | `GET`/`PATCH`/`DELETE /api/users[/:id]`, `POST /api/admin/users/:id/activate\|deactivate` |
 | Add user | ✅ crea (solo ADMIN/BOOKKEEPER/INSURANCE_COMPANY) + contraseña temporal + `EMAIL_TAKEN` | `POST /api/users` |
 | Settings (`SettingsView.tsx`) | ✅ perfil propio + 2FA (activar/desactivar/regenerar códigos) + `logout-all`. Ajustes de plataforma → AF-27 | `GET`/`PATCH /api/auth/me`, `POST /api/auth/2fa/setup\|verify\|disable\|recovery-codes`, `POST /api/auth/logout-all` |
+| Payments (centro de pagos) | ✅ selector de contrato + calendario con mora + modal de registro (fecha real, `waiveLateFee`) | `GET /api/contracts`, `GET .../schedule`, `POST .../payments/manual` |
 | Revenue, Affiliates, Promo codes, Catalog | ❌ placeholder | back no existe (ver back AB-05..AB-09) |
 
 Existen en el back y **no se usan** en el admin: `DELETE /api/admin/lenders/:id`, detalle/schedule/balance/transactions de contrato, `PATCH /api/contracts/:id`, `POST /api/transactions/:id/reverse`, notificaciones (el Admin no recibe ninguna, ver AF-22).
@@ -62,6 +63,7 @@ Revisado el historial de `andresgaraagr` (rama `anesFrontend`, ya mergeada en `d
 - [ ] **AF-14** All deals: paginación + filtro por `status` (hoy `pageSize=50` fijo). Revisar qué filtros acepta `GET /api/contracts` en `API_REFERENCE.md`.
 - [ ] **AF-15** Detalle de contrato (solo lectura) → `GET /api/contracts/:id`, `/schedule`, `/balance`.
 - [ ] **AF-16** Transacciones del contrato → `GET /api/contracts/:id/transactions`; botón Revertir (solo ADMIN) → `POST /api/transactions/:id/reverse` (`TRANSACTION_NOT_REVERSIBLE`). dep: AF-15.
+- [x] **AF-31** Centro de pagos (`/adminDashboard/payments`, 2026-12-06): registrar pago manual en cualquier contrato con fecha real + `waiveLateFee` (exonerar mora). → `POST /api/contracts/:id/payments/manual`; regla en back `plan/09-pagos.md` §9.7.
 - [ ] **AF-17** Editar contrato → `PATCH /api/contracts/:id` (el back ya permite Admin). dep: AF-15. ⛔ confirmar qué campos debe poder editar el Admin.
 
 ## E. Auditoría / verificaciones

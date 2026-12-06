@@ -62,6 +62,7 @@ export const admin = {
       lenders: "Prestamistas",
       borrowers: "Prestatarios",
       revenue: "Ingresos",
+      payments: "Centro de Pagos",
       affiliates: "Afiliados",
       verifications: "Verificaciones",
       promoCodes: "Codigos Promo",

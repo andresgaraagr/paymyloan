@@ -113,6 +113,9 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
           <Link href="/adminDashboard/revenue" className={`${navItemBase} ${checkActive("/adminDashboard/revenue")}`}>
             {nav.revenue}
           </Link>
+          <Link href="/adminDashboard/payments" className={`${navItemBase} ${checkActive("/adminDashboard/payments")}`}>
+            {nav.payments}
+          </Link>
           <Link href="/adminDashboard/affiliates" className={`${navItemBase} ${checkActive("/adminDashboard/affiliates")}`}>
             {nav.affiliates}
           </Link>
