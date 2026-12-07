@@ -77,6 +77,40 @@
   --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
 }
 
+/* Alias con los nombres de pml.css v0.10 (handoff UI, 2026-11-05).
+   Permiten escribir codigo nuevo con los nombres del handoff (--pml-*) sin
+   cambiar nada de lo que ya se ve: cada alias apunta al token actual del repo
+   con var(), asi que hereda tambien los valores de modo oscuro (pml.css no
+   tiene modo oscuro). Donde pml.css trae otro valor, por ahora manda el del
+   repo; ver feat-pml-token-aliases-README.md (decisiones pendientes).
+   No renombrar los tokens originales: el resto del CSS y Tailwind los usan. */
+:root {
+  /* Mismo valor en pml.css y en el repo */
+  --pml-color-primary: var(--accent); /* #635bff */
+  --pml-color-navy: var(--brand-dark); /* #0a2540, igual en modo oscuro */
+  --pml-color-text: var(--ink); /* #0a2540 */
+  --pml-color-text-muted: var(--ink-2); /* #425466 */
+  --pml-color-bg: var(--bg); /* #f6f9fc */
+  --pml-color-surface: var(--surface); /* #ffffff */
+  --pml-color-border: var(--rule); /* #e6ebf1 */
+  --pml-color-focus: var(--accent); /* #635bff */
+  --pml-shadow-1: var(--shadow);
+  --pml-font-body: var(--font-inter), -apple-system, BlinkMacSystemFont,
+    "Segoe UI", sans-serif;
+
+  /* Valor distinto en pml.css: se queda el del repo (decision pendiente) */
+  --pml-color-border-strong: var(--rule-strong); /* pml.css: #c9d2de */
+  --pml-color-success: var(--success); /* pml.css: #1a7f37 */
+  --pml-color-warning: var(--amber); /* pml.css: #b54708 */
+  --pml-color-danger: var(--crit); /* pml.css: #c62828 */
+  --pml-color-lavender: var(--accent-soft); /* pml.css: #f4f2ff */
+
+  /* Sin equivalente en el repo: valor de pml.css, sin version oscura.
+     Todavia no los usa ningun componente. */
+  --pml-color-primary-ink: #3d35c9;
+  --pml-color-graphic-muted: #6b7a90;
+}
+
 /* Los tokens semanticos se exponen como utilidades de Tailwind
    (bg-surface, text-ink-2, border-rule...). Como apuntan a variables CSS,
    el cambio de tema ocurre solo, sin variantes dark: repartidas por el JSX. */
