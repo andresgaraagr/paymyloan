@@ -99,7 +99,7 @@ export const auth = {
       steps: [
         { title: "Publica tu primer trato", desc: "ingresa los detalles, ARV, monto del prestamo y plazos" },
         { title: "Configura tu perfil", desc: "agrega informacion de tu entidad e historial para generar confianza" },
-        { title: "Espera ofertas", desc: "los prestamistas revisaran tu trato y enviaran hojas de terminos" }
+        { title: "Espera ofertas", desc: "los prestamistas revisarán tu trato y te harán ofertas" }
       ],
       btnPrimary: "Publicar mi primer trato",
       btnSecondary: "Ir al panel de control"

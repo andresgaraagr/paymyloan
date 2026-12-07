@@ -42,7 +42,7 @@ export const landing: typeof Es = {
         sub: "You bring the capital. PML does the rest.",
         steps: [
           { title: "Set your criteria once", desc: "Tell PML your lending preferences — states, loan sizes, max LTV, property types, minimum rate. Takes 5 minutes. Your feed automatically surfaces matching deals from verified borrowers." },
-          { title: "Browse deals and make offers", desc: "Every deal shows full financials — purchase price, ARV, LTV, rehab budget, borrower score. Click in, set your terms, send a term sheet. Borrower accepts, counters, or declines. All in the platform." },
+          { title: "Browse deals and make offers", desc: "Every deal shows full financials — purchase price, ARV, LTV, rehab budget, borrower score. Click in, set your terms, Make an Offer. Borrower accepts, counters, or declines. All in the platform." },
           { title: "Get paid. PML handles the rest.", desc: "Once funded, PML tracks every payment, sends borrower reminders, handles draw approvals, generates payoff letters, and notifies you of every activity. You review and approve. That's it." }
         ]
       },
@@ -91,7 +91,7 @@ export const landing: typeof Es = {
         title: "Become a Borrowing Pro.",
         sub: "Everything you need to find money fast, close clean, and keep coming back.",
         cards: [
-          { title: "No more clerical errors or disorganization", desc: "Every document, deal, and payment lives in one place. Term sheets, draw requests, extensions, payoff letters — organized automatically. No more digging through emails or losing paperwork." },
+          { title: "No more clerical errors or disorganization", desc: "Every document, deal, and payment lives in one place. Offers, draw requests, extensions, payoff letters — organized automatically. No more digging through emails or losing paperwork." },
           { title: "No more missed payments", desc: "Automated reminders before every due date. Your dashboard shows exactly what is owed and when. Pay on time, every time — protect your lender relationship and your borrower score." },
           { title: "Payoffs in minutes", desc: "Pick your payoff date and PML generates the exact amount instantly — calculated at your original contract rate on a 360-day year. Official payoff letter PDF ready in seconds. No calls, no waiting, no math." },
           { title: "Build your PML Credit Score", desc: "Every on-time payment, clean payoff, and completed draw builds your PML borrower score. Lenders see it before they fund. A higher score means faster approvals, better rates, and more lenders competing for your deals." },
@@ -105,7 +105,7 @@ export const landing: typeof Es = {
         sub: "No banks. No brokers. No runaround.",
         steps: [
           { title: "Post your deal in 5 minutes", desc: "Enter your property address, loan amount, ARV, and rehab budget. Your deal goes live immediately — verified private lenders in your market see it and can send you offers." },
-          { title: "Lenders compete. You pick the best offer.", desc: "Multiple lenders can send you term sheets. Compare rate, term, points, and fees side by side. Accept, counter, or decline with one click. No broker in the middle." },
+          { title: "Lenders compete. You pick the best offer.", desc: "Multiple lenders can send you offers. Compare rate, term, points, and fees side by side. Accept, counter, or decline with one click. No broker in the middle." },
           { title: "PML handles everything after closing.", desc: "Payment reminders, draw requests, payoff letters, extensions — all in one dashboard. Keep your lender happy, build your score, and come back for your next deal with a stronger track record." }
         ]
       },
@@ -147,7 +147,7 @@ landingNav: { lenders: "For Lenders", borrowers: "For Borrowers", why: "Why PML"
 
   liveActivity: { eyebrow: "Live Activity", title1: "The private money market,", title2: "in real time.", desc: "Every loan request, every active deal, every closed transaction — tracked on PML.", stats: { requested: { label: "Loans Requested", value: "47", desc: "Active loan requests in marketplace", live: "LIVE" }, current: { label: "Loans Current", value: "312", desc: "Loans actively being serviced", metric: "$48.2M total outstanding" }, closed: { label: "Loans Closed", value: "1,204", desc: "Total deals completed on PML", metric: "$187.4M total funded ✓" } }, map: { title: "Deal Activity — United States", legendRequested: "Requested", legendCurrent: "Current", legendClosed: "Closed" } },
 
-  comingSoon: { eyebrow: "Coming Soon", title1: "The Private Money ", title2: "Marketplace.", desc: "Where borrowers with deals connect directly with lenders who have capital ready to deploy. Inside PML, borrowers can generate a pitch deck, create a commitment letter, and get funded — all in one place.", card1: { eyebrow: "For Lenders", title: "Browse Borrowers Looking for Capital", desc: "See a live feed of borrowers actively seeking funds. View each borrower's PML profile — loans history, payment track record, total borrowed — before committing a dollar.", points: [ "Browse active loan requests with full deal details", "View each borrower's PML Rating + full profile before committing", "Send term sheets directly inside the platform", "Build your lender profile — deals funded, capital deployed, response time, rating" ] }, card2: { eyebrow: "PML Profiles", title: "Both Sides Build Credibility.", desc: "Borrowers and lenders each earn a public PML profile based on their real track record on the platform.", borrowerLabel: "Borrower Profile", borrowerStats: [ { label: "Total Loans", value: "14" }, { label: "On-Time Payment Rate", value: "97%" }, { label: "Total Borrowed", value: "$2.4M" }, { label: "PML Borrower Rating", value: "A+" } ], lenderLabel: "Lender Profile", lenderStats: [ { label: "Deals Funded", value: "31" }, { label: "Total Capital Deployed", value: "$4.1M" }, { label: "Avg. Response Time", value: "< 24hrs" }, { label: "PML Lender Rating", value: "A+" } ] } },
+  comingSoon: { eyebrow: "Coming Soon", title1: "The Private Money ", title2: "Marketplace.", desc: "Where borrowers with deals connect directly with lenders who have capital ready to deploy. Inside PML, borrowers can generate a pitch deck, create a commitment letter, and get funded — all in one place.", card1: { eyebrow: "For Lenders", title: "Browse Borrowers Looking for Capital", desc: "See a live feed of borrowers actively seeking funds. View each borrower's PML profile — loans history, payment track record, total borrowed — before committing a dollar.", points: [ "Browse active loan requests with full deal details", "View each borrower's PML Rating + full profile before committing", "Make an Offer directly inside the platform", "Build your lender profile — deals funded, capital deployed, response time, rating" ] }, card2: { eyebrow: "PML Profiles", title: "Both Sides Build Credibility.", desc: "Borrowers and lenders each earn a public PML profile based on their real track record on the platform.", borrowerLabel: "Borrower Profile", borrowerStats: [ { label: "Total Loans", value: "14" }, { label: "On-Time Payment Rate", value: "97%" }, { label: "Total Borrowed", value: "$2.4M" }, { label: "PML Borrower Rating", value: "A+" } ], lenderLabel: "Lender Profile", lenderStats: [ { label: "Deals Funded", value: "31" }, { label: "Total Capital Deployed", value: "$4.1M" }, { label: "Avg. Response Time", value: "< 24hrs" }, { label: "PML Lender Rating", value: "A+" } ] } },
 
   featuresGrid: { eyebrow: "What you get", title: "Everything to run private loans cleanly.", items: [ { label: "01 — BORROWER", title: "All Loans in One Place", desc: "Every private loan, every property, every balance — one dashboard. No more hunting across emails and spreadsheets." }, { label: "02 — BORROWER", title: "Instant Payoff Statements", desc: "Generate a payoff accurate to the day in seconds. Send it straight to title. No waiting on your lender." }, { label: "03 — BORROWER", title: "Pitch Deck Generator", desc: "Fill out your deal inside PML and instantly generate a professional pitch to send to lenders — property details, loan request, terms, and financials all formatted automatically." }, { label: "04 — LENDER", title: "Payment Tracking", desc: "Know exactly who paid, how much, and when. Every borrower. Every loan. Always current." }, { label: "05 — LENDER", title: "Interest Tracking for Bookkeepers", desc: "Principal vs. interest split on every payment — clean, exportable, and ready for your bookkeeper or CPA." }, { label: "06 — BOTH", title: "Same Numbers, Both Sides", desc: "Borrower and lender log in and see the same live data. No disputes. No surprises at closing. Ever." } ] },
 
@@ -230,7 +230,7 @@ landingNav: { lenders: "For Lenders", borrowers: "For Borrowers", why: "Why PML"
           badge: "For Real Estate Borrowers",
           title1: "Stop chasing lenders.",
           title2: "Let them come to you.",
-          subtitle: "Every other way to find private money puts you in the cold seat — cold calls, broker fees, waiting weeks for a term sheet. PML flips it. Post once and verified lenders in your market find you."
+          subtitle: "Every other way to find private money puts you in the cold seat — cold calls, broker fees, waiting weeks for an offer. PML flips it. Post once and verified lenders in your market find you."
         },
         cards: [
           {
@@ -240,7 +240,7 @@ landingNav: { lenders: "For Lenders", borrowers: "For Borrowers", why: "Why PML"
           },
           {
             title: "Multiple lenders compete — you pick the best offer",
-            desc: "Post once and let the market work for you. Verified private lenders see your deal and send term sheets. You compare them side by side — rate, term, points, fees — and accept, counter, or decline with one click. No broker taking a cut.",
+            desc: "Post once and let the market work for you. Verified private lenders see your deal and send offers. You compare them side by side — rate, term, points, fees — and accept, counter, or decline with one click. No broker taking a cut.",
             points: ["See all offers side by side — rate, term, points, fees", "Counter-offer or negotiate directly in the platform", "No broker fees, no middlemen", "First offers typically arrive within 24–72 hours"]
           },
           {

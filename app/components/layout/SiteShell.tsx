@@ -178,8 +178,7 @@ export default function SiteShell({
         "/contracts",
         "/settings",
         "/profile",
-        "/apply",
-        "/term-sheets"
+        "/apply"
       ];
 
       const isProtected = protectedRoutes.some(route => pathname?.startsWith(route));

@@ -100,7 +100,7 @@ export const shared = {
       items: [
         "Hojas de cálculo en Excel para rastrear préstamos, pagos y saldos",
         "Revisar una cuenta bancaria para ver si un prestatario pagó este mes",
-        "Cadenas de correo entrecortadas en lugar de hojas de términos reales",
+        "Cadenas de correo entrecortadas en lugar de ofertas reales",
         "Correos de ida y vuelta para recolectar el seguro antes del cierre",
         "Sin una forma estándar de verificar a un nuevo prestatario — solo referencias e intuición",
         "Prestatarios que no tenían idea de cómo presentar un trato en un formato claro",

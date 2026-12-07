@@ -102,7 +102,7 @@ export const shared: typeof Es = {
       items: [
         "Excel spreadsheets to track loans, payments, and balances",
         "Checking a bank account to see if a borrower paid this month",
-        "Choppy email threads instead of real term sheets",
+        "Choppy email threads instead of real offers",
         "Back-and-forth emails to collect insurance before closing",
         "No standard way to vet a new borrower — just referrals and gut feeling",
         "Borrowers who had no idea how to pitch a deal in a clear format",
@@ -307,7 +307,7 @@ export const shared: typeof Es = {
       notifications: { title: "Notifications", desc: "Manage who on your team receives payment, payoff, and late-notice emails." },
       billing: { title: "Subscription & fees", desc: "Your current plan, billing cycle, promo codes, and fee breakdown." },
       affiliate: { title: "Affiliate program", desc: "Your referral link, earnings, payout history, and affiliate dashboard." },
-      compliance: { title: "Compliance & documents", desc: "Uploaded IDs, LLC docs, signed term sheets, and legacy exports." },
+      compliance: { title: "Compliance & documents", desc: "Uploaded IDs, LLC docs, accepted offers, and legacy exports." },
       features: { title: "Account features", desc: "Manage your account features, previews, and beta settings." },
       perks: { title: "Perks", desc: "Discounts and partner tools available to PayMyLoan.ai members." },
       bridgeLoans: { title: "Bridge loans", desc: "Default terms, interest settings, origination fee rules, and payoff preferences." },

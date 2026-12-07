@@ -101,7 +101,7 @@ export const auth: typeof Es = {
       steps: [
         { title: "Post your first deal", desc: "fill out your deal details, ARV, loan amount, and timeline" },
         { title: "Set up your profile", desc: "add entity info and track record to build credibility with lenders" },
-        { title: "Wait for offers", desc: "lenders will review your deal and submit term sheets" }
+        { title: "Wait for offers", desc: "lenders will review your deal and make offers" }
       ],
       btnPrimary: "Post my first deal",
       btnSecondary: "Go to dashboard"
