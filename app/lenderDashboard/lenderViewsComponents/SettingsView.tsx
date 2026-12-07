@@ -166,6 +166,22 @@ export default function SettingsView() {
         ))}
       </div>
 
+      {/* Lending Box (antes "Preferences"): salio del menu lateral en v1.13; se llega desde aqui */}
+      <div className="mb-[16px] overflow-hidden rounded-[10px] border border-[#e6ebf1] bg-white">
+        <div className="flex items-center justify-between gap-3 border-b border-[#e6ebf1] p-[18px_22px]">
+          <div>
+            <div className="text-[14px] font-[700] text-[#0a2540]">{s.lendingBox.title}</div>
+            <div className="mt-[2px] text-[12px] text-[#8898aa]">{s.lendingBox.sub}</div>
+          </div>
+          <Link
+            href="/lenderDashboard/preferences"
+            className="shrink-0 cursor-pointer rounded-[6px] border border-[#e6ebf1] bg-white px-[14px] py-[6px] font-sans text-[12px] font-[600] text-[#425466] hover:border-[#aab7c4] hover:bg-[#f6f9fc] no-underline transition-colors"
+          >
+            {s.lendingBox.button}
+          </Link>
+        </div>
+      </div>
+
       {/* Security Actions (Redirige a la nueva ruta) */}
       <div className="mb-[16px] overflow-hidden rounded-[10px] border border-[#e6ebf1] bg-white">
         <div className="flex items-center justify-between border-b border-[#e6ebf1] p-[18px_22px]">

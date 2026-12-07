@@ -1,5 +1,11 @@
 import OffersSentView from "../lenderViewsComponents/OffersSentView";
+import DealsStageBar from "../lenderViewsComponents/DealsStageBar";
 
-export default function OffersSentPage() {
-  return <OffersSentView />;
+export default function Page() {
+  return (
+    <>
+      <DealsStageBar />
+      <OffersSentView />
+    </>
+  );
 }

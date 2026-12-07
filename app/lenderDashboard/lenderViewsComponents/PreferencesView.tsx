@@ -144,7 +144,7 @@ export default function PreferencesView() {
   if (!isLoading && entities.length === 0) {
     return (
       <div className="max-w-4xl mx-auto space-y-3">
-        <h1 className="text-2xl font-bold text-[#0a2540] tracking-tight">Lending preferences</h1>
+        <h1 className="text-2xl font-bold text-[#0a2540] tracking-tight">{t.dashboardLender.mimic.settings.lendingBox.title}</h1>
         <p className="text-sm text-[#425466]">
           {message?.text ?? 'You need an entity before setting preferences.'}{' '}
           <Link href="/lenderDashboard/entities" className="text-[#635bff] font-medium">Manage Entities</Link>
@@ -158,7 +158,7 @@ export default function PreferencesView() {
       {/* Encabezado */}
       <div>
         <h1 className="text-2xl font-bold text-[#0a2540] tracking-tight">
-          Lending preferences
+          {t.dashboardLender.mimic.settings.lendingBox.title}
         </h1>
         <p className="text-sm text-[#425466] mt-1">
           Set your default deal criteria. Trusted borrowers can get custom terms beyond your defaults.
