@@ -17,6 +17,7 @@ services:
         NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://paymyloan.ai}
         NEXT_PUBLIC_REGISTRO_ENDPOINT: ${NEXT_PUBLIC_REGISTRO_ENDPOINT:-}
         NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-https://api.paymyloan.ai}
+        NEXT_PUBLIC_GOOGLE_MAPS_API_KEY: ${NEXT_PUBLIC_GOOGLE_MAPS_API_KEY:-}
     image: paymyloan-landing:latest
     restart: unless-stopped
     expose:
