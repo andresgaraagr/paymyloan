@@ -5,6 +5,8 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useSite } from "@/app/components/layout/SiteShell";
 import { API_ROUTES } from "@/app/lib/endpoints";
+import { apiErrorFromBody } from "@/app/lib/apiErrors";
+import { apiErrorText } from "@/app/lib/liveCopy";
 
 interface LoanQuote {
   id: string;
@@ -47,10 +49,10 @@ export default function OffersSentView() {
           const filteredDeals = items.filter((deal: LoanRequestItem) => deal.quotes && deal.quotes.length > 0);
           setDealsWithOffers(filteredDeals);
         } else {
-          throw new Error(json.error?.message || t.dashboardLender.errorFetch);
+          throw apiErrorFromBody(json, res.status, t.dashboardLender.errorFetch);
         }
       } catch (err) {
-        setError(err instanceof Error ? err.message : t.dashboardLender.errorNetwork);
+        setError(apiErrorText(err));
       } finally {
         setIsLoading(false);
       }

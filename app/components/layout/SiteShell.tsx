@@ -2,6 +2,7 @@
 
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -11,7 +12,7 @@ import {
 } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { API_ROUTES } from "@/app/lib/endpoints";
-import { apiFetch, cerrarSesion } from "@/app/lib/apiFetch";
+import { api, apiFetch, cerrarSesion } from "@/app/lib/apiFetch";
 import { ACTIVE_DASHBOARD_KEY, HOME_BY_ROLE, isDualLenderBorrower, roleForPath, savedDashboardFor } from "@/app/lib/roles";
 import en from "@/content/en";
 import type { Copy, Lang } from "@/content/copy";
@@ -41,6 +42,8 @@ import ProfilesDirectory from "../landing/ProfilesDirectory";
 import Marketplace from "../landing/Marketplace";
 import PmlCta from "../landing/PmlCta";
 import WhyPml from "../landing/WhyPml";
+import { Toaster } from "../ambos/Toast";
+import { setLiveCopy } from "@/app/lib/liveCopy";
 
 type Theme = "light" | "dark";
 type AppMode = "general" | "lender" | "borrower" | "why-pml";
@@ -61,6 +64,8 @@ type SiteContextValue = {
   setActiveTab: (tab: number) => void;
   userRoles: string[];
   isDualRole: boolean;
+  // Vuelve a leer los roles activos de /auth/me (p. ej. tras become-borrower/lender).
+  refreshRoles: () => Promise<string[]>;
 };
 
 const SiteContext = createContext<SiteContextValue | null>(null);
@@ -87,6 +92,8 @@ export default function SiteShell({
 }) {
   const pathname = usePathname();
   const router = useRouter();
+  // Hay paginas con <SiteShell> dentro del <SiteShell> del layout: solo el de afuera pinta los avisos.
+  const isNested = useContext(SiteContext) !== null;
 
   const temaGuardado = useSyncExternalStore(suscribir, leerTema, sinValor);
   const idiomaGuardado = useSyncExternalStore(suscribir, leerIdioma, sinValor);
@@ -121,6 +128,12 @@ export default function SiteShell({
   }, []);
   const [isVerifying, setIsVerifying] = useState<boolean>(true);
   const [userRoles, setUserRoles] = useState<string[]>([]);
+  const refreshRoles = useCallback(async () => {
+    const me = await api<{ roles?: string[]; user?: { role?: string } }>(API_ROUTES.auth.me);
+    const roles = (me?.roles ?? [me?.user?.role]).filter((r): r is string => Boolean(r));
+    setUserRoles(roles);
+    return roles;
+  }, []);
 
   const handleSetAppMode = (mode: AppMode) => {
     if (appMode !== "general" && mode === "general") {
@@ -139,6 +152,8 @@ export default function SiteShell({
 
   const base: Copy = lang === "es" && es ? es : en;
   const t = useMemo<Copy>(() => JSON.parse(JSON.stringify(base).replaceAll("{subPrice}", subPrice).replaceAll("{verifyFee}", verifyFee)), [base, subPrice, verifyFee]);
+  // Diccionario vigente para mensajes que se arman en efectos/callbacks (ver app/lib/liveCopy.ts).
+  setLiveCopy(t);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -242,6 +257,7 @@ export default function SiteShell({
         setActiveTab,
         userRoles,
         isDualRole,
+        refreshRoles,
       }}
     >
       {!isMinimal && (isDashboard ? <DashboardHeader /> : <LandingHeader />)}
@@ -263,6 +279,7 @@ export default function SiteShell({
         )}
       </main>
       {!isMinimal && (children ? <SiteFooter /> : <PmlFooter />)}
+      {!isNested && <Toaster />}
     </SiteContext.Provider>
   );
 }

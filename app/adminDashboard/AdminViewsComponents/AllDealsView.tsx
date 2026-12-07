@@ -6,6 +6,7 @@ import { formatShortCurrency } from "./utils";
 import { API_ROUTES } from "@/app/lib/endpoints";
 import { api, toList } from "@/app/lib/apiFetch";
 import type { Contract } from "@/app/types/api";
+import { apiErrorText } from "@/app/lib/liveCopy";
 
 // nextPaymentDueDate es el pago pendiente mas viejo: mismo criterio que daysPastDue de /admin/overview.
 const daysPastDue = (due: string | null) =>
@@ -25,7 +26,7 @@ export function AllDealsView() {
       try {
         setContracts(toList<Contract>(await api<unknown>(`${API_ROUTES.contracts.base}?pageSize=50`)));
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Error de red");
+        setError(apiErrorText(err));
       } finally {
         setIsLoading(false);
       }

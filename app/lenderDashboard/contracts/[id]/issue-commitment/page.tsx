@@ -4,6 +4,11 @@ import { useParams, useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useSite } from "@/app/components/layout/SiteShell";
+import { apiErrorMessage, apiErrorFromBody } from "@/app/lib/apiErrors";
+import { FieldError } from "@/app/components/ambos/FormFeedback";
+import { rules, validate, validationMessage, hasErrors, type ValidationError } from "@/app/lib/validation";
+
+type FeeField = "originationPoints" | "processingFee" | "underwritingFee" | "docPrepFee" | "customFeeAmount";
 
 // URL base de la API
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "";
@@ -50,19 +55,32 @@ function IssueCommitmentContent() {
         if (json.success && json.data?.currentTerms?.id) {
           setTermsId(json.data.currentTerms.id);
         } else {
-          throw new Error("No se encontraron términos en borrador para este contrato.");
+          throw apiErrorFromBody(json, res.status, t.forms.issueCommitment.noDraftTerms);
         }
       } catch (err) {
-        setError(err instanceof Error ? err.message : ic.errorNetwork);
+        setError(apiErrorMessage(t.apiErrors, err));
       } finally {
         setIsLoading(false);
       }
     }
     if (contractId) fetchContract();
-  }, [contractId, ic.errorNetwork]);
+  }, [contractId, t.apiErrors, t.forms.issueCommitment.noDraftTerms]);
+
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<FeeField, ValidationError>>>({});
+  const fieldMsg = (k: FeeField) => validationMessage(t.validation, fieldErrors[k]);
+  const invalid = (k: FeeField) => (fieldErrors[k] ? true : undefined);
+  const errBorder = (k: FeeField) => (fieldErrors[k] ? "border-crit" : "");
 
   const handleIssueLetter = async (e: React.FormEvent) => {
     e.preventDefault();
+    // Antes: required + min="0" nativos.
+    const num = [rules.number, rules.nonNegative];
+    const errs = validate(
+      { originationPoints, processingFee, underwritingFee, docPrepFee, customFeeAmount },
+      { originationPoints: [rules.required, ...num], processingFee: num, underwritingFee: num, docPrepFee: num, customFeeAmount: num },
+    );
+    setFieldErrors(errs);
+    if (hasErrors(errs)) return;
     if (!termsId) return;
     setIsSubmitting(true);
     setError(null);
@@ -83,7 +101,7 @@ function IssueCommitmentContent() {
         });
         const json = await res.json();
         if (!json.success && json.error?.code !== "RESERVED_FEE_CODE") {
-          throw new Error(json.error?.message || `Error al agregar tarifa ${code}`);
+          throw apiErrorFromBody(json, res.status);
         }
       };
 
@@ -101,13 +119,13 @@ function IssueCommitmentContent() {
       });
       const submitJson = await submitRes.json();
       if (!submitJson.success) {
-        throw new Error(submitJson.error?.message || "Error al emitir la carta de compromiso");
+        throw apiErrorFromBody(submitJson, submitRes.status);
       }
 
       // Redirigir al detalle del contrato (el prestatario es quien debe firmarlo ahora)
       router.push(`/lenderDashboard/contracts/${contractId}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : ic.errorNetwork);
+      setError(apiErrorMessage(t.apiErrors, err));
     } finally {
       setIsSubmitting(false);
     }
@@ -138,26 +156,30 @@ function IssueCommitmentContent() {
             </div>
           )}
 
-          <form onSubmit={handleIssueLetter} className="flex flex-col gap-6">
+          <form onSubmit={handleIssueLetter} noValidate className="flex flex-col gap-6">
             <h3 className="text-sm font-bold text-ink">{ic.closingFeesTitle}</h3>
             
             <div>
               <label className={LABEL}>{ic.originationPoints}</label>
-              <input type="number" step="0.1" min="0" value={originationPoints} onChange={(e) => setOriginationPoints(e.target.value)} placeholder={ic.phPoints} className={INPUT} required />
+              <input aria-invalid={invalid("originationPoints")} type="number" step="0.1" value={originationPoints} onChange={(e) => setOriginationPoints(e.target.value)} placeholder={ic.phPoints} className={`${INPUT} ${errBorder("originationPoints")}`} />
+              <FieldError message={fieldMsg("originationPoints")} />
             </div>
             
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
               <div>
                 <label className={LABEL}>{ic.processingFee}</label>
-                <input type="number" min="0" value={processingFee} onChange={(e) => setProcessingFee(e.target.value)} placeholder={ic.phFee} className={INPUT} />
+                <input aria-invalid={invalid("processingFee")} type="number" value={processingFee} onChange={(e) => setProcessingFee(e.target.value)} placeholder={ic.phFee} className={`${INPUT} ${errBorder("processingFee")}`} />
+                <FieldError message={fieldMsg("processingFee")} />
               </div>
               <div>
                 <label className={LABEL}>{ic.underwritingFee}</label>
-                <input type="number" min="0" value={underwritingFee} onChange={(e) => setUnderwritingFee(e.target.value)} placeholder={ic.phFee} className={INPUT} />
+                <input aria-invalid={invalid("underwritingFee")} type="number" value={underwritingFee} onChange={(e) => setUnderwritingFee(e.target.value)} placeholder={ic.phFee} className={`${INPUT} ${errBorder("underwritingFee")}`} />
+                <FieldError message={fieldMsg("underwritingFee")} />
               </div>
               <div>
                 <label className={LABEL}>{ic.docPrepFee}</label>
-                <input type="number" min="0" value={docPrepFee} onChange={(e) => setDocPrepFee(e.target.value)} placeholder="0" className={INPUT} />
+                <input aria-invalid={invalid("docPrepFee")} type="number" value={docPrepFee} onChange={(e) => setDocPrepFee(e.target.value)} placeholder="0" className={`${INPUT} ${errBorder("docPrepFee")}`} />
+                <FieldError message={fieldMsg("docPrepFee")} />
               </div>
             </div>
             
@@ -168,7 +190,8 @@ function IssueCommitmentContent() {
               </div>
               <div>
                 <label className={LABEL}>{ic.customFeeAmount}</label>
-                <input type="number" min="0" value={customFeeAmount} onChange={(e) => setCustomFeeAmount(e.target.value)} placeholder="0" className={INPUT} />
+                <input aria-invalid={invalid("customFeeAmount")} type="number" value={customFeeAmount} onChange={(e) => setCustomFeeAmount(e.target.value)} placeholder="0" className={`${INPUT} ${errBorder("customFeeAmount")}`} />
+                <FieldError message={fieldMsg("customFeeAmount")} />
               </div>
             </div>
 

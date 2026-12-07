@@ -5,6 +5,9 @@ import { useState, useEffect, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import SiteShell, { useSite } from "@/app/components/layout/SiteShell";
 import { API_ROUTES } from "@/app/lib/endpoints";
+import { notify } from "@/app/components/ambos/Toast";
+import { FieldError } from "@/app/components/ambos/FormFeedback";
+import { rules, validate, validationMessage, hasErrors, type ValidationError } from "@/app/lib/validation";
 
 // Mocks fijos basados en el HTML
 const titleData = {
@@ -48,6 +51,19 @@ function ClosingPrepContent() {
   const [insCoverage, setInsCoverage] = useState("");
   const [insStatus, setInsStatus] = useState("Quote obtained — not yet bound");
   const [rentCover, setRentCover] = useState<"no" | "yes">("no");
+  type PrepField = "titleEmail" | "insEmail";
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<PrepField, ValidationError>>>({});
+  const fieldMsg = (k: PrepField) => validationMessage(t.validation, fieldErrors[k]);
+  const invalid = (k: PrepField) => (fieldErrors[k] ? true : undefined);
+  const errBorder = (k: PrepField) => (fieldErrors[k] ? "!border-crit" : "");
+  // Paso 1 -> 2: solo se valida el formato de los correos (el resto es opcional).
+  const goToReview = () => {
+    const errs = validate({ titleEmail, insEmail }, { titleEmail: [rules.email], insEmail: [rules.email] });
+    setFieldErrors(errs);
+    if (hasErrors(errs)) return;
+    window.scrollTo(0, 0);
+    setStep(2);
+  };
 
   useEffect(() => {
     if (contractId) {
@@ -109,7 +125,7 @@ function ClosingPrepContent() {
         }
       }
 
-      alert(cp.reviewCard.alert);
+      notify("success", cp.reviewCard.alert);
       router.push("/borrowerDashboard");
     } catch (error) {
       console.error("Error en la preparacion de cierre:", error);
@@ -230,7 +246,8 @@ function ClosingPrepContent() {
               </div>
               <div className="mb-[14px]">
                 <label className="block text-[12px] font-[600] text-[#425466] mb-[5px]">{cp.titleCard.fields.email}</label>
-                <input type="email" value={titleEmail} onChange={(e) => setTitleEmail(e.target.value)} className="w-full p-[9px_12px] border border-[#e6ebf1] rounded-[6px] text-[14px] text-[#0a2540] outline-none focus:border-[#635bff]" />
+                <input aria-invalid={invalid("titleEmail")} type="email" value={titleEmail} onChange={(e) => setTitleEmail(e.target.value)} className={`w-full p-[9px_12px] border border-[#e6ebf1] rounded-[6px] text-[14px] text-[#0a2540] outline-none focus:border-[#635bff] ${errBorder("titleEmail")}`} />
+                <FieldError message={fieldMsg("titleEmail")} />
                 <div className="text-[11px] text-[#aab7c4] mt-[4px]">{cp.titleCard.fields.emailHint}</div>
               </div>
               <div className="mb-[14px]">
@@ -300,7 +317,8 @@ function ClosingPrepContent() {
               </div>
               <div className="mb-[14px]">
                 <label className="block text-[12px] font-[600] text-[#425466] mb-[5px]">{cp.insCard.fields.email}</label>
-                <input type="email" value={insEmail} onChange={(e) => setInsEmail(e.target.value)} className="w-full p-[9px_12px] border border-[#e6ebf1] rounded-[6px] text-[14px] text-[#0a2540] outline-none focus:border-[#635bff]" />
+                <input aria-invalid={invalid("insEmail")} type="email" value={insEmail} onChange={(e) => setInsEmail(e.target.value)} className={`w-full p-[9px_12px] border border-[#e6ebf1] rounded-[6px] text-[14px] text-[#0a2540] outline-none focus:border-[#635bff] ${errBorder("insEmail")}`} />
+                <FieldError message={fieldMsg("insEmail")} />
               </div>
               <div className="grid grid-cols-2 gap-[14px] mb-[14px]">
                 <div>
@@ -434,7 +452,7 @@ function ClosingPrepContent() {
         </span>
         {step === 1 ? (
           <button 
-            onClick={() => { window.scrollTo(0,0); setStep(2); }} 
+            onClick={goToReview} 
             className="p-[9px_24px] bg-[#635bff] text-white border-none rounded-[6px] text-[13px] font-[700] transition-opacity hover:opacity-90"
           >
             {cp.bottomBar.next} <span className="opacity-70 text-[11px]">{cp.bottomBar.review}</span>

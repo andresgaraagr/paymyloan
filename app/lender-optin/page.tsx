@@ -2,20 +2,37 @@
 
 import { useState } from "react";
 import SiteShell, { useSite } from "@/app/components/layout/SiteShell";
+import { FieldError, FormMessage, INPUT_ERROR_CLASS } from "@/app/components/ambos/FormFeedback";
+import { rules, validate, validationMessage, hasErrors, type ValidationError } from "@/app/lib/validation";
+
+type Field = "name" | "email" | "capital";
 
 function LenderOptinContent() {
   const { t } = useSite();
   const lo = t.lenderOptin;
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [values, setValues] = useState<Record<Field, string>>({ name: "", email: "", capital: "" });
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<Field, ValidationError>>>({});
+  const [sent, setSent] = useState(false);
+  const set = (k: Field) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    setValues({ ...values, [k]: e.target.value });
+    setFieldErrors((f) => ({ ...f, [k]: undefined }));
+  };
+  const msg = (k: Field) => validationMessage(t.validation, fieldErrors[k]);
+  const err = (k: Field) => (fieldErrors[k] ? INPUT_ERROR_CLASS : "");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    const errs = validate(values, { name: [rules.required], email: [rules.required, rules.email], capital: [rules.select] });
+    setFieldErrors(errs);
+    if (hasErrors(errs)) return;
+    setSent(false);
     setIsSubmitting(true);
     // Simula envio de formulario a un webhook o plataforma de email marketing
     setTimeout(() => {
       setIsSubmitting(false);
-      alert("Checklist enviada con éxito.");
+      setSent(true);
     }, 1500);
   };
 
@@ -78,7 +95,8 @@ function LenderOptinContent() {
             </div>
 
             {/* Form */}
-            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+              {sent && <FormMessage type="success">{t.forms.optin.sent}</FormMessage>}
               <div>
                 <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.4px] text-ink-3">
                   {lo.form.fName}
@@ -86,9 +104,12 @@ function LenderOptinContent() {
                 <input 
                   type="text" 
                   placeholder={lo.form.fNamePh} 
-                  required
-                  className="w-full rounded-lg border border-rule-strong bg-white px-3.5 py-3 text-[14px] text-ink outline-none transition-colors focus:border-accent focus:shadow-[0_0_0_3px_rgba(99,91,255,0.12)]" 
+                  value={values.name}
+                  onChange={set("name")}
+                  aria-invalid={fieldErrors.name ? true : undefined}
+                  className={`w-full rounded-lg border border-rule-strong bg-white px-3.5 py-3 text-[14px] text-ink outline-none transition-colors focus:border-accent focus:shadow-[0_0_0_3px_rgba(99,91,255,0.12)] ${err("name")}`}
                 />
+                <FieldError message={msg("name")} />
               </div>
               <div>
                 <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.4px] text-ink-3">
@@ -97,24 +118,29 @@ function LenderOptinContent() {
                 <input 
                   type="email" 
                   placeholder={lo.form.emailPh} 
-                  required
-                  className="w-full rounded-lg border border-rule-strong bg-white px-3.5 py-3 text-[14px] text-ink outline-none transition-colors focus:border-accent focus:shadow-[0_0_0_3px_rgba(99,91,255,0.12)]" 
+                  value={values.email}
+                  onChange={set("email")}
+                  aria-invalid={fieldErrors.email ? true : undefined}
+                  className={`w-full rounded-lg border border-rule-strong bg-white px-3.5 py-3 text-[14px] text-ink outline-none transition-colors focus:border-accent focus:shadow-[0_0_0_3px_rgba(99,91,255,0.12)] ${err("email")}`}
                 />
+                <FieldError message={msg("email")} />
               </div>
               <div>
                 <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.4px] text-ink-3">
                   {lo.form.capitalLabel}
                 </label>
                 <select 
-                  required
-                  defaultValue=""
-                  className="w-full appearance-none rounded-lg border border-rule-strong bg-white px-3.5 py-3 text-[14px] text-ink outline-none transition-colors focus:border-accent focus:shadow-[0_0_0_3px_rgba(99,91,255,0.12)] cursor-pointer"
+                  value={values.capital}
+                  onChange={set("capital")}
+                  aria-invalid={fieldErrors.capital ? true : undefined}
+                  className={`w-full appearance-none rounded-lg border border-rule-strong bg-white px-3.5 py-3 text-[14px] text-ink outline-none transition-colors focus:border-accent focus:shadow-[0_0_0_3px_rgba(99,91,255,0.12)] cursor-pointer ${err("capital")}`}
                 >
                   <option value="" disabled>{lo.form.capSelect}</option>
                   {lo.form.capOptions.map((opt, i) => (
                     <option key={i} value={opt}>{opt}</option>
                   ))}
                 </select>
+                <FieldError message={msg("capital")} />
               </div>
 
               <button 

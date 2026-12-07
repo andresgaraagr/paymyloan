@@ -34,7 +34,7 @@ export const auth = {
       lastName: "Ingresa tu apellido.",
       email: "Ingresa un correo valido.",
       phone: "Ingresa un telefono de 10 digitos.",
-      password: "La contraseña debe tener al menos 8 caracteres.",
+      password: "Usa de 8 a 72 caracteres, con al menos una mayúscula y un número.",
       intent: "Elige tu tipo de cuenta.",
       submit: "Error al crear la cuenta. Intenta de nuevo.",
     },

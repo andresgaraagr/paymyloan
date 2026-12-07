@@ -9,6 +9,8 @@ import { Lock, ChevronLeft } from "lucide-react";
 import QuoteHistory, { type QuoteRound } from "@/app/components/ambos/QuoteHistory";
 import PropertyGallery from "@/app/components/ambos/PropertyGallery";
 import SubmitOfferModal from "@/app/lenderDashboard/lenderViewsComponents/browseDeals/SubmitOfferModal";
+import { apiErrorFromBody } from "@/app/lib/apiErrors";
+import { apiErrorText } from "@/app/lib/liveCopy";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
@@ -59,7 +61,7 @@ function LenderDealDetailContent() {
             }
           }
         } else {
-          setError(dealJson.error?.message || t.marketplace.errorFetch);
+          setError(apiErrorText(apiErrorFromBody(dealJson, 0, t.marketplace.errorFetch)));
         }
       } catch (e) {
         setError(t.marketplace.errorNetwork);

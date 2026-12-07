@@ -6,6 +6,7 @@ import { Search, Plus, Mail, Phone, Building, MessageSquare, Loader2 } from 'luc
 import { useSite } from '@/app/components/layout/SiteShell';
 import { apiFetch, toList } from '@/app/lib/apiFetch';
 import { API_ROUTES } from '@/app/lib/endpoints';
+import { apiErrorText } from "@/app/lib/liveCopy";
 
 export type ContactCategory = 'ALL' | 'BORROWER' | 'TITLE' | 'INSURANCE' | 'BOOKKEEPER' | 'VENDOR';
 
@@ -126,7 +127,7 @@ export default function ContactsView() {
 
         setContacts(Array.from(borrowersMap.values()));
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Error de red");
+        setError(apiErrorText(err));
       } finally {
         setIsLoading(false);
       }

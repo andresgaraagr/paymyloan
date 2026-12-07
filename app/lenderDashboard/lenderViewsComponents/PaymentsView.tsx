@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { useSite } from "@/app/components/layout/SiteShell";
 import RegisterManualPayment from "./payments/RegisterManualPayment";
+import { notify } from "@/app/components/ambos/Toast";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
@@ -367,7 +368,7 @@ export default function PaymentsView() {
                       </div>
                     </div>
                     <button 
-                      onClick={() => alert(isEs ? "Se generará la carta oficial y se te enviará." : "Payoff letter will be generated and emailed to you.")}
+                      onClick={() => notify("success", t.forms.toasts.payoffLetterQueued)}
                       className="w-full cursor-pointer rounded-[6px] border-none bg-[#0a2540] p-[10px] font-sans text-[13px] font-[700] text-white transition-opacity hover:opacity-90"
                     >
                       {isEs ? "Generar carta de liquidación" : "Generate payoff letter"}

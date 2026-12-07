@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useSite } from "@/app/components/layout/SiteShell";
 import { API_ROUTES } from "@/app/lib/endpoints";
 import { ChevronLeft } from "lucide-react";
+import { notify } from "@/app/components/ambos/Toast";
 
 export default function LenderMissedPaymentPage() {
   return <LenderMissedPaymentContent />;
@@ -36,7 +37,7 @@ function LenderMissedPaymentContent() {
   }, [contractId]);
 
   const handleAction = (action: string) => {
-    alert(isEs ? `Acción simulada: ${action}` : `Mock action: ${action}`);
+    notify("success", t.forms.toasts.mockAction.replace("{action}", action));
   };
 
   const address = contract?.property?.addressLine1 || "Dirección no disponible";

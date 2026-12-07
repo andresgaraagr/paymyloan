@@ -5,6 +5,7 @@ import { useState } from "react";
 import SiteShell, { useSite } from "@/app/components/layout/SiteShell";
 import { UploadCloud, Save } from "lucide-react";
 import BackToDashboard from "@/app/components/ambos/BackToDashboard";
+import { FieldError, FormMessage, INPUT_ERROR_CLASS } from "@/app/components/ambos/FormFeedback";
 
 const LABEL = "mb-2 block text-[11px] font-bold uppercase tracking-widest text-ink-3";
 const INPUT = "w-full rounded-lg border border-rule bg-surface-2 px-4 py-3 text-[15px] text-ink placeholder:text-ink-3 outline-none transition-colors focus:border-accent";
@@ -17,11 +18,15 @@ function VettingApplicationContent() {
   const [addresses, setAddresses] = useState<string[]>([""]);
   const [consentCredit, setConsentCredit] = useState(false);
   const [consentBackground, setConsentBackground] = useState(false);
+  const [addressError, setAddressError] = useState(false);
+  const [consentError, setConsentError] = useState(false);
+  const [saved, setSaved] = useState(false);
 
   const handleAddressChange = (index: number, value: string) => {
     const newAddresses = [...addresses];
     newAddresses[index] = value;
     setAddresses(newAddresses);
+    if (index === 0) setAddressError(false);
   };
 
   const handleAddAddress = () => {
@@ -36,13 +41,13 @@ function VettingApplicationContent() {
     // Actualmente se esta simulando el comportamiento.
     
     console.log("Mock: Guardando progreso parcial de la aplicacion...", { step, addresses });
-    alert(v.form.savedAlert);
+    setSaved(true);
   };
 
   const handlePaymentAndSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!consentCredit || !consentBackground) {
-      alert(v.form.consentAlert);
+      setConsentError(true);
       return;
     }
     // TODO: BACKEND - Integrar Stripe Checkout (o componente similar)
@@ -73,7 +78,21 @@ function VettingApplicationContent() {
             <p className="text-ink-2 mt-2">{v.subtitle}</p>
           </header>
 
-          <form onSubmit={step === 3 ? handlePaymentAndSubmit : (e) => { e.preventDefault(); setStep(step + 1); }}>
+          <form
+            noValidate
+            onSubmit={
+              step === 3
+                ? handlePaymentAndSubmit
+                : (e) => {
+                    e.preventDefault();
+                    // Paso 1: al menos una direccion (antes lo hacia `required` en la primera).
+                    if (step === 1 && !addresses[0].trim()) return setAddressError(true);
+                    setSaved(false);
+                    setStep(step + 1);
+                  }
+            }
+          >
+            {saved && <FormMessage type="success" className="mb-6">{v.form.savedAlert}</FormMessage>}
             
             {/* PASO 1: Historial de Proyectos */}
             {step === 1 && (
@@ -91,9 +110,10 @@ function VettingApplicationContent() {
                       value={address}
                       onChange={(e) => handleAddressChange(index, e.target.value)}
                       placeholder={v.form.addressPh}
-                      className={INPUT}
-                      required={index === 0} // Al menos una es requerida
+                      aria-invalid={index === 0 && addressError ? true : undefined}
+                      className={`${INPUT} ${index === 0 && addressError ? INPUT_ERROR_CLASS : ""}`}
                     />
+                    {index === 0 && <FieldError message={addressError ? t.validation.required : null} />}
                   </div>
                 ))}
                 
@@ -125,7 +145,7 @@ function VettingApplicationContent() {
                     <input
                       type="checkbox"
                       checked={consentCredit}
-                      onChange={(e) => setConsentCredit(e.target.checked)}
+                      onChange={(e) => { setConsentCredit(e.target.checked); setConsentError(false); }}
                       className="mt-1 h-4 w-4 shrink-0 rounded border-rule text-accent focus:ring-accent"
                     />
                     <span dangerouslySetInnerHTML={{ __html: v.form.consentCredit.replace('Credit Pull', '<strong>Credit Pull</strong>').replace('verificación de crédito', '<strong>verificación de crédito</strong>') }} />
@@ -134,12 +154,13 @@ function VettingApplicationContent() {
                     <input
                       type="checkbox"
                       checked={consentBackground}
-                      onChange={(e) => setConsentBackground(e.target.checked)}
+                      onChange={(e) => { setConsentBackground(e.target.checked); setConsentError(false); }}
                       className="mt-1 h-4 w-4 shrink-0 rounded border-rule text-accent focus:ring-accent"
                     />
                     <span dangerouslySetInnerHTML={{ __html: v.form.consentBackground.replace('Background Check', '<strong>Background Check</strong>').replace('verificación de antecedentes', '<strong>verificación de antecedentes</strong>') }} />
                   </label>
                 </div>
+                <FormMessage type="error">{consentError ? v.form.consentAlert : null}</FormMessage>
                 
                 <div className="mt-2 flex flex-col items-center gap-3">
                   <span className="text-sm font-bold text-ink-2">{v.feeNotice}: <span className="text-accent text-lg">{v.feeAmount}</span></span>

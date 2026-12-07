@@ -7,6 +7,8 @@ import { API_ROUTES } from "@/app/lib/endpoints";
 import EntityCreation from "./EntityCreation";
 import EntityDetailModal, { EntityBadge, RejectionReason, type EntityWithVerification } from "./EntityDetailModal";
 import type { LenderCompany } from "@/app/types/api";
+import { apiErrorFromBody } from "@/app/lib/apiErrors";
+import { apiErrorText } from "@/app/lib/liveCopy";
 
 export default function EntitiesView() {
   const { t, lang } = useSite();
@@ -39,10 +41,10 @@ export default function EntitiesView() {
         })));
         setError(null);
       } else {
-        throw new Error(json.error?.message || "Error al cargar las entidades");
+        throw apiErrorFromBody(json, res.status);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error de red");
+      setError(apiErrorText(err));
     } finally {
       setIsLoading(false);
     }

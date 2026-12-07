@@ -17,9 +17,9 @@ function OnboardingContent() {
   const [activeTab, setActiveTab] = useState<"verification" | "contact" | "banking">("verification");
 
   const [user, setUser] = useState({
-    name: "Cargando...",
+    name: "",
     roleLabel: appMode === "borrower" ? "Borrower" : "Lender",
-    email: "Cargando...",
+    email: "",
     phone: ""
   });
 
@@ -37,7 +37,7 @@ function OnboardingContent() {
             name: u.name,
             roleLabel: u.role,
             email: u.email,
-            phone: u.phone || "No proporcionado"
+            phone: u.phone || ""
           });
         }
       } catch (err) {
@@ -46,6 +46,12 @@ function OnboardingContent() {
     }
     fetchMe();
   }, []);
+
+  // Textos de carga/vacio desde el diccionario para que sigan el idioma elegido.
+  const loaded = user.email !== "";
+  const nameText = loaded ? user.name : t.messages.loading;
+  const emailText = loaded ? user.email : t.messages.loading;
+  const phoneText = loaded ? (user.phone || t.messages.notProvided) : t.messages.loading;
 
   const handleComplete = () => {
     router.push(appMode === "lender" ? "/lenderDashboard" : "/borrowerDashboard");
@@ -94,7 +100,7 @@ function OnboardingContent() {
           <div className="mb-5 flex items-center gap-2.5 rounded-lg border border-rule bg-surface-2 px-4 py-3 text-[13px] text-ink-2">
             <div className="h-2 w-2 shrink-0 rounded-full bg-green-500" />
             <span>
-              {o.roleBar.signedInAs} <strong className="text-ink">{user.name}</strong> — {user.roleLabel} {o.roleBar.account}
+              {o.roleBar.signedInAs} <strong className="text-ink">{nameText}</strong> — {user.roleLabel} {o.roleBar.account}
             </span>
             <Link href="/login" className="ml-auto text-xs font-medium text-accent hover:underline">
               {o.roleBar.switchRole}
@@ -141,7 +147,7 @@ function OnboardingContent() {
               />
               <MethodRow 
                 title={o.verification.phoneSms}
-                desc={<div className="mt-1 flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-green-500" /> <span className="rounded bg-surface-2 px-2 py-0.5 font-mono text-ink">{user.phone}</span></div>}
+                desc={<div className="mt-1 flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-green-500" /> <span className="rounded bg-surface-2 px-2 py-0.5 font-mono text-ink">{phoneText}</span></div>}
                 badge={<StatusPill status="warning" label={o.badges.lessSecure} />}
                 actionLabel={o.actions.update}
                 secondary
@@ -160,14 +166,14 @@ function OnboardingContent() {
             <div className="flex animate-in fade-in flex-col gap-0 duration-300">
               <MethodRow 
                 title={o.contact.email}
-                desc={<div className="mt-1 flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-green-500" /> <span className="text-ink">{user.email}</span></div>}
+                desc={<div className="mt-1 flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-green-500" /> <span className="text-ink">{emailText}</span></div>}
                 badge={<StatusPill status="success" label={o.badges.verified} />}
                 actionLabel={o.actions.update}
                 secondary
               />
               <MethodRow 
                 title={o.contact.phone}
-                desc={<div className="mt-1 flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-green-500" /> <span className="rounded bg-surface-2 px-2 py-0.5 font-mono text-ink">{user.phone}</span></div>}
+                desc={<div className="mt-1 flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-green-500" /> <span className="rounded bg-surface-2 px-2 py-0.5 font-mono text-ink">{phoneText}</span></div>}
                 actionLabel={o.actions.update}
                 secondary
               />

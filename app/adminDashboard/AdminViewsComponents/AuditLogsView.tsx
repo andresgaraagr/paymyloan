@@ -6,6 +6,7 @@ import type { Paginated } from "@/app/types/api";
 import { useState, useEffect } from "react";
 import { ChevronLeft, ChevronRight, User, Cpu, Calendar } from "lucide-react";
 import { useSite } from "@/app/components/layout/SiteShell";
+import { apiErrorText } from "@/app/lib/liveCopy";
 
 // Forma real de GET /api/audit-logs (el back devuelve el AuditLog de Prisma tal cual,
 // sin nombre ni rol del actor).
@@ -81,7 +82,7 @@ export function AuditLogsView() {
         setTotalCount(data.total || 0);
         setError(null);
       })
-      .catch((err) => vigente && setError(err instanceof Error ? err.message : t.dashboardAdmin.errorNetwork))
+      .catch((err) => vigente && setError(apiErrorText(err)))
       .finally(() => vigente && setIsLoading(false));
     return () => { vigente = false; };
   }, [currentPage, action, entityType, t.dashboardAdmin.errorNetwork]);

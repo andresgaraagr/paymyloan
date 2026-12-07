@@ -8,6 +8,7 @@ import { affText, fmtCents, fmtDate, fmtTerms } from "@/app/lib/affiliates";
 import type { AdminAffiliate, AffiliateCommission, Paginated } from "@/app/types/api";
 import { PagedTable, StatusPill } from "@/app/affiliate-dashboard/ui";
 import { TwoFactorRequiredBanner } from "./TwoFactorRequiredBanner";
+import { apiErrorMessage } from "@/app/lib/apiErrors";
 
 const J = (body: unknown) => ({ method: "POST", body: JSON.stringify(body) });
 const inp = "rounded-lg border border-rule bg-surface px-3 py-2 text-[13px] text-ink outline-none focus:border-accent";
@@ -15,6 +16,7 @@ const btn = "rounded-lg border border-rule bg-surface px-3 py-1.5 text-[12px] fo
 
 // Ejecuta una escritura del admin; devuelve el mensaje de error (o "2FA") y deja al caller refrescar.
 function useWrite(onDone: () => void) {
+  const { t } = useSite();
   const [error, setError] = useState<string | null>(null);
   const [need2fa, setNeed2fa] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -23,13 +25,13 @@ function useWrite(onDone: () => void) {
     try { await api(url, init); onDone(); return true; }
     catch (e) {
       if (e instanceof ApiError && e.code === "TWO_FACTOR_REQUIRED") setNeed2fa(true);
-      else setError(e instanceof Error ? e.message : "error");
+      else setError(apiErrorMessage(t.apiErrors, e));
       return false;
     } finally { setBusy(false); }
   };
   const banner = <>
     {need2fa && <TwoFactorRequiredBanner onEnabled={() => setNeed2fa(false)} />}
-    {error && <div className="mb-3 rounded-lg bg-crit-soft p-3 text-[13px] text-crit">{error}</div>}
+    {error && <div role="alert" className="mb-3 rounded-lg bg-crit-soft p-3 text-[13px] text-crit">{error}</div>}
   </>;
   return { write, busy, banner };
 }
@@ -186,21 +188,22 @@ type Modal =
   | { kind: "force"; c: AffiliateCommission; message: string; body: { paymentReference?: string } };
 
 // Mismo estilo que los modales de UsersTable.
-function CommissionModal({ title, children, onCancel, onConfirm, confirmDisabled, busy, isEs }: {
+function CommissionModal({ title, children, onCancel, onConfirm, confirmDisabled, busy }: {
   title: string; children: React.ReactNode; onCancel: () => void; onConfirm: () => void;
-  confirmDisabled?: boolean; busy: boolean; isEs: boolean;
+  confirmDisabled?: boolean; busy: boolean;
 }) {
+  const { t } = useSite();
   return (
     <div role="dialog" aria-modal="true" className="fixed inset-0 z-[100] flex items-center justify-center bg-ink/80 p-4 backdrop-blur-sm">
-      <form onSubmit={(e) => { e.preventDefault(); onConfirm(); }} className="w-full max-w-[440px] rounded-2xl border border-rule bg-surface p-6 shadow-2xl">
+      <form onSubmit={(e) => { e.preventDefault(); onConfirm(); }} noValidate className="w-full max-w-[440px] rounded-2xl border border-rule bg-surface p-6 shadow-2xl">
         <h2 className="mb-5 text-lg font-black text-ink">{title}</h2>
         {children}
         <div className="mt-6 flex gap-3">
           <button type="button" onClick={onCancel} className="flex-1 rounded-lg border border-rule px-5 py-3 text-sm font-bold text-ink-2 transition-colors hover:bg-surface-2">
-            {isEs ? "Cancelar" : "Cancel"}
+            {t.confirmDialog.cancel}
           </button>
           <button type="submit" disabled={busy || confirmDisabled} className="flex-1 rounded-lg bg-accent px-5 py-3 text-sm font-bold text-accent-ink transition-opacity hover:opacity-90 disabled:opacity-40">
-            {isEs ? "Confirmar" : "Confirm"}
+            {t.confirmDialog.confirm}
           </button>
         </div>
       </form>
@@ -209,9 +212,9 @@ function CommissionModal({ title, children, onCancel, onConfirm, confirmDisabled
 }
 
 function CommissionsList() {
-  const { lang } = useSite();
+  const { t, lang } = useSite();
   const a = affText(lang);
-  const isEs = lang === "es";
+  const fa = t.forms.affiliates;
   const [status, setStatus] = useState("");
   const [payable, setPayable] = useState(false);
   const [reload, setReload] = useState(0);
@@ -230,14 +233,15 @@ function CommissionsList() {
       setReload((k) => k + 1);
     } catch (e) {
       if (e instanceof ApiError && e.code === "AFFILIATE_COMMISSION_NOT_PAYABLE_YET") {
-        open({ kind: "force", c, message: e.message, body });
+        // El texto del back no se muestra: aviso del diccionario.
+        open({ kind: "force", c, message: fa.notPayableYet, body });
         return;
       }
       await write(url, J(body)); // reintenta para reutilizar el manejo de 2FA / error
     }
   }
 
-  async function confirm() {
+  async function confirmModal() {
     if (!modal) return;
     const { c } = modal;
     if (modal.kind === "paid") { close(); await markPaid(c, text); }
@@ -254,12 +258,11 @@ function CommissionsList() {
       {banner}
       {modal && (
         <CommissionModal
-          isEs={isEs}
           busy={busy}
           onCancel={close}
-          onConfirm={confirm}
+          onConfirm={confirmModal}
           confirmDisabled={(modal.kind === "date" || modal.kind === "void") && !text.trim()}
-          title={modal.kind === "paid" ? a.PAID : modal.kind === "date" ? a.payableAt : modal.kind === "void" ? a.VOID : (isEs ? "Forzar pago" : "Force payment")}
+          title={modal.kind === "paid" ? a.PAID : modal.kind === "date" ? a.payableAt : modal.kind === "void" ? a.VOID : fa.forcePayment}
         >
           {modal.kind === "paid" && (<>
             <label className={label}>{a.ref}</label>
@@ -270,7 +273,7 @@ function CommissionsList() {
             <input autoFocus type="date" value={text} onChange={(e) => setText(e.target.value)} className={field} />
           </>)}
           {modal.kind === "void" && (<>
-            <label className={label}>{isEs ? "Nota" : "Note"}</label>
+            <label className={label}>{fa.note}</label>
             <input autoFocus value={text} onChange={(e) => setText(e.target.value)} className={field} />
           </>)}
           {modal.kind === "force" && <p className="text-sm text-ink-2">{modal.message}</p>}

@@ -3,6 +3,9 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useSite } from "@/app/components/layout/SiteShell";
 import { TERM_OPTIONS } from "@/app/components/ambos/QuoteHistory";
+import { FieldError, FormMessage } from "@/app/components/ambos/FormFeedback";
+import { apiErrorMessage, throwIfNotOk } from "@/app/lib/apiErrors";
+import { rules, validate, validationMessage, hasErrors, type ValidationError } from "@/app/lib/validation";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
@@ -22,6 +25,7 @@ export default function SubmitOfferModal({ isOpen, onClose, dealId, requestedAmo
   const { t, lang } = useSite();
   const isEs = lang === "es";
   const m = t.marketplace.dealDetails;
+  const o = t.forms.offer;
 
   const [companies, setCompanies] = useState<any[]>([]);
   const [selectedCompanyId, setSelectedCompanyId] = useState("");
@@ -33,6 +37,10 @@ export default function SubmitOfferModal({ isOpen, onClose, dealId, requestedAmo
   const [structure, setStructure] = useState<"INTEREST_ONLY" | "AMORTIZED">("INTEREST_ONLY");
   const [offerMessage, setOfferMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<"company" | "amount" | "rate", ValidationError>>>({});
+  const [error, setError] = useState<string | null>(null);
+  const fieldMsg = (k: "company" | "amount" | "rate") => validationMessage(t.validation, fieldErrors[k]);
+  const errBorder = (k: "company" | "amount" | "rate") => (fieldErrors[k] ? "border-crit" : "border-rule");
 
   useEffect(() => {
     if (isOpen) {
@@ -42,6 +50,8 @@ export default function SubmitOfferModal({ isOpen, onClose, dealId, requestedAmo
       setTermMonths(initial?.amortizationTermMonths ?? 12);
       setStructure(initial?.structure === "AMORTIZED" ? "AMORTIZED" : "INTEREST_ONLY");
       setOfferMessage("");
+      setFieldErrors({});
+      setError(null);
       if (initial) setSelectedCompanyId(initial.lenderCompanyId);
       fetchCompanies();
     }
@@ -72,10 +82,13 @@ export default function SubmitOfferModal({ isOpen, onClose, dealId, requestedAmo
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedCompanyId) {
-      alert(isEs ? "Selecciona una entidad prestamista" : "Select a lending entity");
-      return;
-    }
+    setError(null);
+    const errs = validate(
+      { company: selectedCompanyId, amount: loanRaw.replace(/[^0-9]/g, ""), rate: rateStr },
+      { company: [rules.select], amount: [rules.required, rules.positive], rate: [rules.required, rules.number, rules.positive] },
+    );
+    setFieldErrors(errs);
+    if (hasErrors(errs)) return;
     setIsSubmitting(true);
     try {
       const token = localStorage.getItem("accessToken") || "";
@@ -100,16 +113,12 @@ export default function SubmitOfferModal({ isOpen, onClose, dealId, requestedAmo
         body: JSON.stringify(body)
       });
 
-      const json = await res.json();
-      if (json.success) {
-        onClose();
-        if (onSent) onSent();
-        else router.push("/lenderDashboard/offers-sent");
-      } else {
-        alert(json.error?.message || (isEs ? "Error al enviar la oferta" : "Failed to submit offer"));
-      }
-    } catch (error) {
-      alert(isEs ? "Error de red" : "Network error");
+      await throwIfNotOk(res);
+      onClose();
+      if (onSent) onSent();
+      else router.push("/lenderDashboard/offers-sent");
+    } catch (err) {
+      setError(apiErrorMessage(t.apiErrors, err, { generic: o.errorSubmit }));
     } finally {
       setIsSubmitting(false);
     }
@@ -131,36 +140,38 @@ export default function SubmitOfferModal({ isOpen, onClose, dealId, requestedAmo
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-ink/80 p-4 backdrop-blur-sm">
       <div className="w-full max-w-[500px] rounded-2xl bg-surface p-6 shadow-xl animate-in fade-in zoom-in-95 duration-200">
         <div className="mb-4 flex items-center justify-between">
-          <h3 className="text-lg font-bold text-ink">{initial ? (isEs ? "Enviar contraoferta" : "Send counteroffer") : m.submitOffer}</h3>
+          <h3 className="text-lg font-bold text-ink">{initial ? o.counterTitle : m.submitOffer}</h3>
           <button onClick={onClose} className="text-ink-3 hover:text-ink transition-colors cursor-pointer">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+          <FormMessage type="error">{error}</FormMessage>
           {isLoadingCompanies ? (
-            <div className="text-sm text-ink-3">Cargando entidades...</div>
+            <div className="text-sm text-ink-3">{o.loadingEntities}</div>
           ) : companies.length === 0 ? (
             <div className="rounded-md bg-amber-soft p-3 text-sm text-amber">
-              {isEs ? "No tienes entidades activas. Crea una en tu perfil primero." : "No active entities found. Create one in your profile first."}
+              {o.noEntities}
             </div>
           ) : (
             <div>
               <label className="mb-1 block text-[11px] font-bold uppercase tracking-[0.5px] text-ink-2">
-                {isEs ? "Entidad Prestamista" : "Lending Entity"}
+                {o.entity}
               </label>
               <select
                 value={selectedCompanyId}
-                onChange={(e) => setSelectedCompanyId(e.target.value)}
-                required
+                onChange={(e) => { setSelectedCompanyId(e.target.value); setFieldErrors((f) => ({ ...f, company: undefined })); }}
                 disabled={!!initial}
-                className="w-full rounded-md border border-rule px-3 py-2 text-[13px] text-ink outline-none transition-colors focus:border-accent bg-white cursor-pointer disabled:cursor-default disabled:opacity-70"
+                aria-invalid={fieldErrors.company ? true : undefined}
+                className={`w-full rounded-md border ${errBorder("company")} px-3 py-2 text-[13px] text-ink outline-none transition-colors focus:border-accent bg-white cursor-pointer disabled:cursor-default disabled:opacity-70`}
               >
-                <option value="" disabled>{isEs ? "Selecciona una entidad" : "Select an entity"}</option>
+                <option value="" disabled>{o.selectEntity}</option>
                 {companies.map(c => (
                   <option key={c.id} value={c.id}>{c.companyName}</option>
                 ))}
               </select>
+              <FieldError message={fieldMsg("company")} />
             </div>
           )}
 
@@ -168,14 +179,16 @@ export default function SubmitOfferModal({ isOpen, onClose, dealId, requestedAmo
             <label className="mb-1 block text-[11px] font-bold uppercase tracking-[0.5px] text-ink-2">{m.formLoanAmount}</label>
             <input
               type="text"
-              required
               value={loanRaw}
               onChange={(e) => {
                 const numStr = e.target.value.replace(/[^0-9]/g, "");
                 setLoanRaw(numStr ? parseInt(numStr).toLocaleString() : "");
+                setFieldErrors((f) => ({ ...f, amount: undefined }));
               }}
-              className="w-full rounded-md border border-rule px-3 py-2 text-[13px] text-ink outline-none transition-colors focus:border-accent"
+              aria-invalid={fieldErrors.amount ? true : undefined}
+              className={`w-full rounded-md border ${errBorder("amount")} px-3 py-2 text-[13px] text-ink outline-none transition-colors focus:border-accent`}
             />
+            <FieldError message={fieldMsg("amount")} />
           </div>
 
           <div>
@@ -189,7 +202,8 @@ export default function SubmitOfferModal({ isOpen, onClose, dealId, requestedAmo
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="mb-1 block text-[11px] font-bold uppercase tracking-[0.5px] text-ink-2">{m.formRate}</label>
-              <input type="number" required step="0.1" value={rateStr} onChange={(e) => setRateStr(e.target.value)} placeholder="Ej. 12" className="w-full rounded-md border border-rule px-3 py-2 text-[13px] text-ink outline-none transition-colors focus:border-accent" />
+              <input type="number" step="0.1" value={rateStr} onChange={(e) => { setRateStr(e.target.value); setFieldErrors((f) => ({ ...f, rate: undefined })); }} placeholder={o.ratePh} aria-invalid={fieldErrors.rate ? true : undefined} className={`w-full rounded-md border ${errBorder("rate")} px-3 py-2 text-[13px] text-ink outline-none transition-colors focus:border-accent`} />
+              <FieldError message={fieldMsg("rate")} />
             </div>
             <div>
               <label className="mb-1 block text-[11px] font-bold uppercase tracking-[0.5px] text-ink-2">{m.formTerm}</label>
@@ -200,11 +214,11 @@ export default function SubmitOfferModal({ isOpen, onClose, dealId, requestedAmo
           </div>
 
           <div>
-            <label className="mb-1 block text-[11px] font-bold uppercase tracking-[0.5px] text-ink-2">{m.formMsg || "Mensaje (Opcional)"}</label>
+            <label className="mb-1 block text-[11px] font-bold uppercase tracking-[0.5px] text-ink-2">{m.formMsg || o.messageLabel}</label>
             <textarea
               value={offerMessage}
               onChange={(e) => setOfferMessage(e.target.value)}
-              placeholder={m.formMsgPh || "Presentate o anota alguna condicion..."}
+              placeholder={m.formMsgPh || o.messagePh}
               className="w-full h-[60px] resize-none rounded-md border border-rule px-3 py-2 text-[13px] text-ink outline-none transition-colors focus:border-accent"
             />
           </div>
@@ -218,10 +232,10 @@ export default function SubmitOfferModal({ isOpen, onClose, dealId, requestedAmo
 
           <div className="mt-2 flex justify-end gap-2">
             <button type="button" onClick={onClose} className="rounded-md border border-rule bg-surface px-4 py-2 text-sm font-semibold text-ink-2 hover:bg-surface-2 transition-colors cursor-pointer">
-              {isEs ? "Cancelar" : "Cancel"}
+              {o.cancel}
             </button>
             <button type="submit" disabled={isSubmitting || companies.length === 0} className="rounded-md bg-accent px-4 py-2 text-sm font-bold text-white hover:bg-blue-700 transition-colors disabled:opacity-50 cursor-pointer">
-              {isSubmitting ? (isEs ? "Enviando..." : "Submitting...") : initial ? (isEs ? "Enviar contraoferta" : "Send counteroffer") : m.btnSubmit}
+              {isSubmitting ? o.submitting : initial ? o.counterTitle : m.btnSubmit}
             </button>
           </div>
         </form>

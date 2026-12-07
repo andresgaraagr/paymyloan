@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Search, ChevronRight } from 'lucide-react';
 import { api, toList } from '@/app/lib/apiFetch';
 import { API_ROUTES } from '@/app/lib/endpoints';
+import { apiErrorText } from "@/app/lib/liveCopy";
 
 export interface LoanItem {
   id: string;
@@ -74,7 +75,7 @@ export default function ActiveLoansView() {
             })
         );
       })
-      .catch((e) => setError(e.message || 'Failed to load loans'))
+      .catch((e) => setError(apiErrorText(e, (t) => ({ generic: t.forms.activeLoans.loadError }))))
       .finally(() => setIsLoading(false));
   }, []);
 

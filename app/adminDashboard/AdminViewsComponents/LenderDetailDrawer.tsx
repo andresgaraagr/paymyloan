@@ -6,6 +6,10 @@ import { API_ROUTES } from "@/app/lib/endpoints";
 import { api, ApiError } from "@/app/lib/apiFetch";
 import type { AdminLender, LenderCompany } from "@/app/types/api";
 import { TwoFactorRequiredBanner } from "./TwoFactorRequiredBanner";
+import { apiErrorMessage } from "@/app/lib/apiErrors";
+import { useConfirm } from "@/app/components/ambos/ConfirmDialog";
+import { FieldError, FormMessage } from "@/app/components/ambos/FormFeedback";
+import { rules, validate, validationMessage, hasErrors, type Rule, type ValidationError } from "@/app/lib/validation";
 
 // Ficha de un lender: GET /api/admin/lenders/:id (lectura, no pide 2FA) + CRUD de
 // sus empresas (escrituras, piden 2FA). Montar con key={lenderId} para que el
@@ -22,6 +26,7 @@ export function LenderDetailDrawer({ lenderId, onClose, onChanged }: { lenderId:
   const [busyId, setBusyId] = useState<string | null>(null);
   const [need2fa, setNeed2fa] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
+  const [confirm, confirmDialog] = useConfirm();
 
   useEffect(() => {
     let vigente = true;
@@ -30,10 +35,10 @@ export function LenderDetailDrawer({ lenderId, onClose, onChanged }: { lenderId:
       .catch((err) => {
         if (!vigente) return;
         if (err instanceof ApiError && err.code === "LENDER_NOT_FOUND") setError(v.notFound);
-        else setError(err instanceof Error ? err.message : t.dashboardAdmin.errorNetwork);
+        else setError(apiErrorMessage(t.apiErrors, err));
       });
     return () => { vigente = false; };
-  }, [lenderId, reloadKey, v.notFound, t.dashboardAdmin.errorNetwork]);
+  }, [lenderId, reloadKey, v.notFound, t.apiErrors]);
 
   function afterChange() {
     setEditing(null);
@@ -42,7 +47,7 @@ export function LenderDetailDrawer({ lenderId, onClose, onChanged }: { lenderId:
   }
 
   async function deleteCompany(c: LenderCompany) {
-    if (!window.confirm(v.deleteCompanyConfirm.replace("{name}", c.companyName))) return;
+    if (!(await confirm({ message: v.deleteCompanyConfirm.replace("{name}", c.companyName), danger: true }))) return;
     setBusyId(c.id);
     setActionError(null);
     try {
@@ -65,7 +70,7 @@ export function LenderDetailDrawer({ lenderId, onClose, onChanged }: { lenderId:
       if (err.code === "LENDER_HAS_ACTIVE_CONTRACTS") return v.errorActiveContracts;
       if (err.code === "LENDER_COMPANY_NOT_FOUND") return v.errorCompanyNotFound;
     }
-    return err instanceof Error ? err.message : t.dashboardAdmin.errorNetwork;
+    return apiErrorMessage(t.apiErrors, err);
   }
 
   useEffect(() => {
@@ -210,6 +215,7 @@ export function LenderDetailDrawer({ lenderId, onClose, onChanged }: { lenderId:
           </>
         )}
       </aside>
+      {confirmDialog}
     </div>
   );
 }
@@ -217,6 +223,17 @@ export function LenderDetailDrawer({ lenderId, onClose, onChanged }: { lenderId:
 const FIELDS = ["companyName", "ein", "contactPhone", "contactEmail", "addressLine1", "addressLine2", "city", "state", "postalCode"] as const;
 type Field = (typeof FIELDS)[number];
 const OPTIONAL: Field[] = ["contactPhone", "contactEmail", "addressLine2"];
+// Mismas reglas que POST/PATCH /admin/lenders/:id/companies (antes: required/pattern nativos).
+const SCHEMA: Partial<Record<Field, Rule[]>> = {
+  companyName: [rules.required],
+  ein: [rules.required, rules.ein],
+  contactPhone: [rules.phone],
+  contactEmail: [rules.email],
+  addressLine1: [rules.required],
+  city: [rules.required],
+  state: [rules.required, rules.state],
+  postalCode: [rules.required],
+};
 
 // Alta (POST) o edicion (PATCH, solo lo que cambio) de una empresa del lender.
 // El back no acepta null: un opcional vacio no se envia (no se puede borrar).
@@ -245,9 +262,16 @@ function CompanyForm({
   const [einError, setEinError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<Field, ValidationError>>>({});
+  const fieldMsg = (k: Field) => validationMessage(t.validation, fieldErrors[k]) ?? (k === "ein" ? einError : null);
+  const invalid = (k: Field) => (fieldMsg(k) ? true : undefined);
+  const errBorder = (k: Field) => (fieldMsg(k) ? "!border-crit" : "");
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    const errs = validate(values, SCHEMA);
+    setFieldErrors(errs);
+    if (hasErrors(errs)) return;
     const body: Record<string, string | boolean> = {};
     for (const k of FIELDS) {
       const val = values[k].trim();
@@ -282,61 +306,66 @@ function CompanyForm({
   const set = (k: Field) => (e: React.ChangeEvent<HTMLInputElement>) => {
     setValues({ ...values, [k]: e.target.value });
     if (k === "ein") setEinError(null);
+    setFieldErrors((fe) => ({ ...fe, [k]: undefined }));
   };
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-3 rounded-lg border border-rule p-4">
+    <form onSubmit={submit} noValidate className="flex flex-col gap-3 rounded-lg border border-rule p-4">
       <h4 className="text-[14px] font-extrabold text-ink">{company ? v.editCompany : v.addCompany}</h4>
-      {error && <div className="rounded-lg bg-crit-soft p-3 text-[13px] font-medium text-crit">{error}</div>}
+      <FormMessage type="error">{error}</FormMessage>
 
       <div>
         <label className={label}>{f.companyName}</label>
-        <input required maxLength={200} value={values.companyName} onChange={set("companyName")} className={input} />
+        <input aria-invalid={invalid("companyName")} maxLength={200} value={values.companyName} onChange={set("companyName")} className={`${input} ${errBorder("companyName")}`} />
+        <FieldError message={fieldMsg("companyName")} />
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label className={label}>EIN</label>
-          <input
-            required
-            pattern="\d{2}-\d{7}"
-            title={f.einHint}
+          <input aria-invalid={invalid("ein")}
             placeholder="12-3456789"
             value={values.ein}
             onChange={set("ein")}
-            aria-invalid={!!einError}
-            className={`${input} font-mono ${einError ? "border-red-500" : ""}`}
+            className={`${input} font-mono ${errBorder("ein")}`}
           />
-          {einError && <span className="mt-1 block text-xs text-red-500">{einError}</span>}
+          <FieldError message={fieldMsg("ein")} />
         </div>
         <div>
           <label className={label}>{f.contactPhone}</label>
-          <input type="tel" inputMode="numeric" pattern="\d{10}" maxLength={10} title={t.adminUsersList.phoneHint} value={values.contactPhone} onChange={set("contactPhone")} className={`${input} font-mono`} />
+          <input aria-invalid={invalid("contactPhone")} type="tel" inputMode="numeric" maxLength={10} value={values.contactPhone} onChange={set("contactPhone")} className={`${input} font-mono ${errBorder("contactPhone")}`} />
+          <FieldError message={fieldMsg("contactPhone")} />
         </div>
         <div className="col-span-2">
           <label className={label}>{f.contactEmail}</label>
-          <input type="email" maxLength={254} value={values.contactEmail} onChange={set("contactEmail")} className={input} />
+          <input type="email" maxLength={254} value={values.contactEmail} onChange={set("contactEmail")} aria-invalid={invalid("contactEmail")} className={`${input} ${errBorder("contactEmail")}`} />
+          <FieldError message={fieldMsg("contactEmail")} />
         </div>
       </div>
       <div>
         <label className={label}>{f.addressLine1}</label>
-        <input required maxLength={200} value={values.addressLine1} onChange={set("addressLine1")} className={input} />
+        <input aria-invalid={invalid("addressLine1")} maxLength={200} value={values.addressLine1} onChange={set("addressLine1")} className={`${input} ${errBorder("addressLine1")}`} />
+        <FieldError message={fieldMsg("addressLine1")} />
       </div>
       <div>
         <label className={label}>{f.addressLine2}</label>
-        <input maxLength={200} value={values.addressLine2} onChange={set("addressLine2")} className={input} />
+        <input aria-invalid={invalid("addressLine2")} maxLength={200} value={values.addressLine2} onChange={set("addressLine2")} className={`${input} ${errBorder("addressLine2")}`} />
+        <FieldError message={fieldMsg("addressLine2")} />
       </div>
       <div className="grid grid-cols-[1fr_70px_100px] gap-3">
         <div>
           <label className={label}>{f.city}</label>
-          <input required maxLength={120} value={values.city} onChange={set("city")} className={input} />
+          <input aria-invalid={invalid("city")} maxLength={120} value={values.city} onChange={set("city")} className={`${input} ${errBorder("city")}`} />
+          <FieldError message={fieldMsg("city")} />
         </div>
         <div>
           <label className={label}>{f.state}</label>
-          <input required pattern="[A-Za-z]{2}" maxLength={2} title={f.stateHint} placeholder="TX" value={values.state} onChange={set("state")} className={`${input} uppercase`} />
+          <input aria-invalid={invalid("state")} maxLength={2} placeholder="TX" value={values.state} onChange={set("state")} className={`${input} uppercase ${errBorder("state")}`} />
+          <FieldError message={fieldMsg("state")} />
         </div>
         <div>
           <label className={label}>{f.postalCode}</label>
-          <input required maxLength={20} value={values.postalCode} onChange={set("postalCode")} className={input} />
+          <input aria-invalid={invalid("postalCode")} maxLength={20} value={values.postalCode} onChange={set("postalCode")} className={`${input} ${errBorder("postalCode")}`} />
+          <FieldError message={fieldMsg("postalCode")} />
         </div>
       </div>
 

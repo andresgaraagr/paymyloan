@@ -3,10 +3,14 @@
 import { useState, useEffect } from "react";
 import { useSite } from "@/app/components/layout/SiteShell";
 import { API_ROUTES } from "@/app/lib/endpoints";
-import { api, ApiError, cerrarSesion } from "@/app/lib/apiFetch";
+import { api, cerrarSesion } from "@/app/lib/apiFetch";
 import type { SafeUser } from "@/app/types/api";
 import { useProfileEdit } from "@/app/components/dashboards/settings/useProfileEdit";
 import TwoFactorSetupModal from "@/app/components/dashboards/settings/TwoFactorSetupModal";
+import { FieldError, INPUT_ERROR_CLASS } from "@/app/components/ambos/FormFeedback";
+import { useConfirm } from "@/app/components/ambos/ConfirmDialog";
+import { apiErrorMessage } from "@/app/lib/apiErrors";
+import { rules, validate, validationMessage, hasErrors, type ValidationError } from "@/app/lib/validation";
 
 const CARD = "mb-4 max-w-[720px] rounded-xl border border-rule bg-surface p-7 shadow-sm";
 const INPUT = "w-full rounded-lg border border-rule bg-surface-2 px-3 py-2 text-[13px] text-ink outline-none focus:border-accent";
@@ -36,9 +40,9 @@ export function SettingsView() {
     let vigente = true;
     api<{ user: SafeUser }>(API_ROUTES.auth.me)
       .then((data) => vigente && setUser(data.user))
-      .catch((err) => vigente && setError(err instanceof Error ? err.message : t.dashboardAdmin.errorNetwork));
+      .catch((err) => vigente && setError(apiErrorMessage(t.apiErrors, err)));
     return () => { vigente = false; };
-  }, [reloadKey, t.dashboardAdmin.errorNetwork]);
+  }, [reloadKey, t.apiErrors]);
 
   return (
     <div className="animate-in fade-in duration-300">
@@ -71,7 +75,10 @@ function ProfileCard({ user, onSaved }: { user: SafeUser; onSaved: (u: SafeUser)
   const VAL = "text-[13px] text-ink-3";
   const IN = "w-[220px] rounded-[6px] border border-rule bg-surface px-[8px] py-[4px] text-[13px] text-ink";
   const field = (k: "name" | "phone" | "email" | "newPassword" | "currentPassword", type = "text", auto?: string) => (
-    <input type={type} autoComplete={auto} value={pe.form[k]} onChange={(e) => pe.setForm({ ...pe.form, [k]: e.target.value })} className={IN} />
+    <div className="flex flex-col items-end">
+      <input type={type} autoComplete={auto} value={pe.form[k]} onChange={(e) => pe.setForm({ ...pe.form, [k]: e.target.value })} aria-invalid={pe.fieldError(k) ? true : undefined} className={`${IN} ${pe.fieldError(k) ? "border-crit" : ""}`} />
+      <FieldError message={pe.fieldError(k)} />
+    </div>
   );
   const BTN_SM = "cursor-pointer rounded-[6px] border border-rule-strong bg-surface px-[14px] py-[6px] font-sans text-[12px] font-[600] text-ink-2 transition-colors hover:border-ink-3";
 
@@ -80,7 +87,8 @@ function ProfileCard({ user, onSaved }: { user: SafeUser; onSaved: (u: SafeUser)
       <div className="flex items-center justify-between p-[18px_22px]">
         <div>
           <div className="text-[14px] font-[700] text-ink">{v.profileTitle}</div>
-          {pe.error && <div className="mt-[2px] text-[12px] text-crit">{pe.error}</div>}
+          {pe.error && <div role="alert" className="mt-[2px] text-[12px] text-crit">{pe.error}</div>}
+          {!pe.editing && pe.saved && <div role="status" className="mt-[2px] text-[12px] font-medium text-success">{t.forms.profile.saved}</div>}
         </div>
         <div className="flex gap-[8px]">
           {pe.editing && <button onClick={pe.cancel} className={BTN_SM}>{ul.cancel}</button>}
@@ -128,20 +136,26 @@ function SecurityCard({ user, onChanged }: { user: SafeUser; onChanged: () => vo
   const [code, setCode] = useState("");
   const [codes, setCodes] = useState<string[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<"password" | "code", ValidationError>>>({});
   const [busy, setBusy] = useState(false);
+  const [confirm, confirmDialog] = useConfirm();
 
   function openStepUp(m: "disable" | "regen") {
     setMode(m);
     setPassword("");
     setCode("");
     setError(null);
+    setFieldErrors({});
     setCodes(null);
   }
 
   async function submitStepUp(e: React.FormEvent) {
     e.preventDefault();
-    setBusy(true);
     setError(null);
+    const errs = validate({ password, code }, { password: [rules.required], code: [rules.required, rules.code] });
+    setFieldErrors(errs);
+    if (hasErrors(errs)) return;
+    setBusy(true);
     try {
       const body = JSON.stringify({ password, code });
       if (mode === "disable") {
@@ -154,15 +168,14 @@ function SecurityCard({ user, onChanged }: { user: SafeUser; onChanged: () => vo
         setMode(null);
       }
     } catch (err) {
-      if (err instanceof ApiError && err.code === "INVALID_CREDENTIALS") setError(v.wrongPasswordOrCode);
-      else setError(err instanceof Error ? err.message : t.dashboardAdmin.errorNetwork);
+      setError(apiErrorMessage(t.apiErrors, err, { INVALID_CREDENTIALS: v.wrongPasswordOrCode, INVALID_2FA_CODE: v.wrongPasswordOrCode }));
     } finally {
       setBusy(false);
     }
   }
 
   async function logoutAll() {
-    if (!window.confirm(v.logoutAllConfirm)) return;
+    if (!(await confirm({ message: v.logoutAllConfirm, danger: true }))) return;
     try {
       await api(API_ROUTES.auth.logoutAll, { method: "POST" });
     } finally {
@@ -194,27 +207,28 @@ function SecurityCard({ user, onChanged }: { user: SafeUser; onChanged: () => vo
       </div>
 
       {mode && (
-        <form onSubmit={submitStepUp} className="mt-4 rounded-lg border border-rule bg-surface-2 p-4">
+        <form onSubmit={submitStepUp} noValidate className="mt-4 rounded-lg border border-rule bg-surface-2 p-4">
           <p className="mb-3 text-[13px] text-ink-2">{mode === "disable" ? v.disableHelp : v.regenHelp}</p>
           {error && <div className="mb-3 rounded-lg bg-crit-soft p-3 text-[13px] font-medium text-crit">{error}</div>}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label className={LABEL}>{v.password}</label>
-              <input required type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className={INPUT} />
+              <input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} aria-invalid={fieldErrors.password ? true : undefined} className={`${INPUT} ${fieldErrors.password ? INPUT_ERROR_CLASS : ""}`} />
+              <FieldError message={validationMessage(t.validation, fieldErrors.password)} />
             </div>
             <div>
               <label className={LABEL}>{v.code}</label>
               <input
-                required
                 inputMode="numeric"
                 autoComplete="one-time-code"
-                pattern="\d{6}"
                 maxLength={6}
                 placeholder="123456"
                 value={code}
                 onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
-                className={`${INPUT} font-mono tracking-widest`}
+                aria-invalid={fieldErrors.code ? true : undefined}
+                className={`${INPUT} font-mono tracking-widest ${fieldErrors.code ? INPUT_ERROR_CLASS : ""}`}
               />
+              <FieldError message={validationMessage(t.validation, fieldErrors.code)} />
             </div>
           </div>
           <div className="mt-4 flex justify-end gap-2">
@@ -243,6 +257,7 @@ function SecurityCard({ user, onChanged }: { user: SafeUser; onChanged: () => vo
       </div>
 
       <TwoFactorSetupModal isOpen={setupOpen} onClose={() => setSetupOpen(false)} onSuccess={onChanged} />
+      {confirmDialog}
     </div>
   );
 }

@@ -4,6 +4,8 @@ import { useParams, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import SiteShell, { useSite } from "@/app/components/layout/SiteShell";
 import { MetricCard } from "@/app/components/ui";
+import { apiErrorFromBody } from "@/app/lib/apiErrors";
+import { apiErrorText } from "@/app/lib/liveCopy";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
@@ -38,10 +40,10 @@ function ProfileContent() {
         if (json.success && json.data) {
           setProfileData(json.data);
         } else {
-          throw new Error(json.error?.message || "Error al cargar perfil");
+          throw apiErrorFromBody(json, res.status);
         }
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Error de red");
+        setError(apiErrorText(err));
       } finally {
         setIsLoading(false);
       }

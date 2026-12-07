@@ -3,6 +3,8 @@
 import { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { useSite } from "@/app/components/layout/SiteShell";
+import { apiErrorFromBody } from "@/app/lib/apiErrors";
+import { apiErrorText } from "@/app/lib/liveCopy";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
@@ -43,7 +45,7 @@ function CommitmentLetterDocContent() {
         if (json.success && json.data) {
           setContract(json.data);
         } else {
-          setError(json.error?.message || "No se pudo cargar el contrato.");
+          setError(apiErrorText(apiErrorFromBody(json)));
         }
       } catch (err) {
         console.error("Error fetching contract:", err);

@@ -9,6 +9,8 @@ import { API_ROUTES } from "@/app/lib/endpoints";
 import ThemeToggle from "@/app/components/ambos/ThemeToggle";
 import LangToggle from "@/app/components/ambos/LangToggle";
 import SiteShell from "@/app/components/layout/SiteShell";
+import { FieldError } from "@/app/components/ambos/FormFeedback";
+import { apiErrorMessage, throwIfNotOk } from "@/app/lib/apiErrors";
 
 type Campo = "intent" | "firstName" | "lastName" | "correo" | "telefono" | "password";
 type Errores = Partial<Record<Campo, string>>;
@@ -53,8 +55,9 @@ function RegisterContent() {
     if (firstName.trim().length < 2) e.firstName = f.errors.firstName;
     if (lastName.trim().length < 2) e.lastName = f.errors.lastName;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(correo.trim())) e.correo = f.errors.email;
-    if (telefono.replace(/\D/g, "").length < 10) e.telefono = f.errors.phone;
-    if (password.length < 8) e.password = f.errors.password;
+    // Mismas reglas que POST /auth/register: telefono de 10 digitos; contraseña 8-72 con mayuscula y numero.
+    if (telefono.replace(/\D/g, "").length !== 10) e.telefono = f.errors.phone;
+    if (password.length < 8 || password.length > 72 || !/[A-Z]/.test(password) || !/\d/.test(password)) e.password = f.errors.password;
     return e;
   }
 
@@ -97,14 +100,13 @@ function RegisterContent() {
           ...(refCode ? { referralCode: refCode } : {}),
         }),
       });
-      const json = await response.json();
-      if (!response.ok) throw new Error(json.error?.message || f.errors.submit);
+      await throwIfNotOk(response);
 
       setCorreoEnviado(correo.trim());
       setEstado("listo");
     } catch (err) {
       setEstado("idle");
-      setErrorEnvio(err instanceof Error ? err.message : f.errors.submit);
+      setErrorEnvio(apiErrorMessage(t.apiErrors, err, { generic: f.errors.submit }));
     }
   }
 
@@ -193,7 +195,7 @@ function RegisterContent() {
           ) : (
             /* PANEL 1: SIGNUP */
             <form ref={formRef} onSubmit={onSubmit} noValidate className="animate-in fade-in duration-300">
-              {refCode && <div className="mb-4 rounded-lg bg-success-soft p-2 text-center text-[12px] font-semibold text-success">{lang === "es" ? "Te invitó un afiliado" : "You were invited by an affiliate"} · {refCode}</div>}
+              {refCode && <div className="mb-4 rounded-lg bg-success-soft p-2 text-center text-[12px] font-semibold text-success">{t.forms.register.invitedBy} · {refCode}</div>}
               <div className="mb-1.5 text-[22px] font-[800] tracking-[-0.4px] text-ink">{f.title}</div>
               <div className="mb-6 text-[13px] leading-[1.5] text-ink-3">{f.subtitle}</div>
 
@@ -214,32 +216,38 @@ function RegisterContent() {
                   );
                 })}
               </div>
+              <div className="-mt-3 mb-4"><FieldError id="register-intent-error" message={errores.intent} /></div>
 
               <div className="mb-3.5 grid grid-cols-2 gap-3">
                 <div>
                   <label className={LABEL}>{f.firstName}</label>
-                  <input type="text" placeholder={f.firstNamePh} value={firstName} onChange={(e) => { setFirstName(e.target.value); limpiar("firstName"); }} aria-invalid={errores.firstName ? true : undefined} className={`${INPUT} ${errores.firstName ? INPUT_ERROR : ""}`} />
+                  <input type="text" placeholder={f.firstNamePh} value={firstName} onChange={(e) => { setFirstName(e.target.value); limpiar("firstName"); }} aria-invalid={errores.firstName ? true : undefined} aria-describedby={errores.firstName ? "register-firstName-error" : undefined} className={`${INPUT} ${errores.firstName ? INPUT_ERROR : ""}`} />
+                <FieldError id="register-firstName-error" message={errores.firstName} />
                 </div>
                 <div>
                   <label className={LABEL}>{f.lastName}</label>
-                  <input type="text" placeholder={f.lastNamePh} value={lastName} onChange={(e) => { setLastName(e.target.value); limpiar("lastName"); }} aria-invalid={errores.lastName ? true : undefined} className={`${INPUT} ${errores.lastName ? INPUT_ERROR : ""}`} />
+                  <input type="text" placeholder={f.lastNamePh} value={lastName} onChange={(e) => { setLastName(e.target.value); limpiar("lastName"); }} aria-invalid={errores.lastName ? true : undefined} aria-describedby={errores.lastName ? "register-lastName-error" : undefined} className={`${INPUT} ${errores.lastName ? INPUT_ERROR : ""}`} />
+                <FieldError id="register-lastName-error" message={errores.lastName} />
                 </div>
               </div>
 
               <div className="mb-3.5">
                 <label className={LABEL}>{f.email}</label>
-                <input type="email" placeholder={f.emailPh} value={correo} onChange={(e) => { setCorreo(e.target.value); limpiar("correo"); }} aria-invalid={errores.correo ? true : undefined} className={`${INPUT} ${errores.correo ? INPUT_ERROR : ""}`} />
+                <input type="email" placeholder={f.emailPh} value={correo} onChange={(e) => { setCorreo(e.target.value); limpiar("correo"); }} aria-invalid={errores.correo ? true : undefined} aria-describedby={errores.correo ? "register-correo-error" : undefined} className={`${INPUT} ${errores.correo ? INPUT_ERROR : ""}`} />
+                <FieldError id="register-correo-error" message={errores.correo} />
               </div>
 
               <div className="mb-3.5">
                 <label className={LABEL}>{f.phone}</label>
-                <input type="tel" placeholder={f.phonePh} value={telefono} onChange={(e) => { setTelefono(e.target.value); limpiar("telefono"); }} aria-invalid={errores.telefono ? true : undefined} className={`${INPUT} ${errores.telefono ? INPUT_ERROR : ""}`} />
+                <input type="tel" placeholder={f.phonePh} value={telefono} onChange={(e) => { setTelefono(e.target.value); limpiar("telefono"); }} aria-invalid={errores.telefono ? true : undefined} aria-describedby={errores.telefono ? "register-telefono-error" : undefined} className={`${INPUT} ${errores.telefono ? INPUT_ERROR : ""}`} />
+                <FieldError id="register-telefono-error" message={errores.telefono} />
                 <div className="mt-[3px] text-[11px] text-ink-3">{f.phoneHint}</div>
               </div>
 
               <div className="mb-[14px]">
                 <label className={LABEL}>{f.password}</label>
-                <input type="password" placeholder={f.passwordPh} value={password} onChange={(e) => { setPassword(e.target.value); limpiar("password"); }} aria-invalid={errores.password ? true : undefined} className={`${INPUT} ${errores.password ? INPUT_ERROR : ""}`} />
+                <input type="password" placeholder={f.passwordPh} value={password} onChange={(e) => { setPassword(e.target.value); limpiar("password"); }} aria-invalid={errores.password ? true : undefined} aria-describedby={errores.password ? "register-password-error" : undefined} className={`${INPUT} ${errores.password ? INPUT_ERROR : ""}`} />
+                <FieldError id="register-password-error" message={errores.password} />
               </div>
 
               {errorEnvio && (
@@ -256,7 +264,7 @@ function RegisterContent() {
                 <div className="h-px flex-1 bg-rule"></div>
               </div>
 
-              <button type="button" onClick={() => alert("Google Auth mockeado. (Falta API)")} className="flex w-full items-center justify-center gap-2 rounded-[6px] border-[1.5px] border-rule bg-bg p-[10px] text-[13px] font-semibold text-ink transition-colors hover:border-ink-3">
+              <button type="button" onClick={() => setErrorEnvio(t.messages.comingSoon)} className="flex w-full items-center justify-center gap-2 rounded-[6px] border-[1.5px] border-rule bg-bg p-[10px] text-[13px] font-semibold text-ink transition-colors hover:border-ink-3">
                 <svg width="16" height="16" viewBox="0 0 16 16"><path d="M15.5 8.2c0-.6-.1-1.1-.2-1.7H8v3.2h4.2c-.2 1-.8 1.8-1.6 2.4v2h2.6c1.5-1.4 2.3-3.4 2.3-5.9z" fill="#4285F4"/><path d="M8 16c2.1 0 3.9-.7 5.2-1.9l-2.6-2c-.7.5-1.6.8-2.6.8-2 0-3.7-1.4-4.3-3.2H1v2.1C2.3 14.2 5 16 8 16z" fill="#34A853"/><path d="M3.7 9.7C3.5 9.1 3.4 8.6 3.4 8s.1-1.1.3-1.7V4.2H1C.4 5.4 0 6.7 0 8s.4 2.6 1 3.8l2.7-2.1z" fill="#FBBC05"/><path d="M8 3.2c1.1 0 2.1.4 2.9 1.1L13.2 2C11.8.8 10.1 0 8 0 5 0 2.3 1.8 1 4.5l2.7 2.1C4.3 4.6 6 3.2 8 3.2z" fill="#EA4335"/></svg>
                 {f.googleAuth}
               </button>

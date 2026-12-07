@@ -6,6 +6,8 @@ import { API_ROUTES } from "@/app/lib/endpoints";
 import { api, ApiError, toList } from "@/app/lib/apiFetch";
 import type { VerificationRequest } from "@/app/types/api";
 import { TwoFactorRequiredBanner } from "./TwoFactorRequiredBanner";
+import { apiErrorMessage } from "@/app/lib/apiErrors";
+import { useConfirm, usePrompt } from "@/app/components/ambos/ConfirmDialog";
 
 // El KPI "verificaciones pendientes" de Overview no necesita aviso: Overview se
 // vuelve a montar (y a pedir /admin/overview) cada vez que se cambia de pestaña.
@@ -22,6 +24,8 @@ export function VerificationsView() {
   const [statusFilter, setStatusFilter] = useState("PENDING");
   const [reloadKey, setReloadKey] = useState(0);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [confirm, confirmDialog] = useConfirm();
+  const [prompt, promptDialog] = usePrompt();
   const es = lang === "es";
   const sel = verifications.find((r) => r.id === openId);
 
@@ -34,10 +38,10 @@ export function VerificationsView() {
         setVerifications(toList<VerificationRequest>(data));
         setError(null);
       })
-      .catch((err) => vigente && setError(err instanceof Error ? err.message : t.dashboardAdmin.errorNetwork))
+      .catch((err) => vigente && setError(apiErrorMessage(t.apiErrors, err)))
       .finally(() => vigente && setIsLoading(false));
     return () => { vigente = false; };
-  }, [statusFilter, reloadKey, t.dashboardAdmin.errorNetwork]);
+  }, [statusFilter, reloadKey, t.apiErrors]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpenId(null);
@@ -48,10 +52,16 @@ export function VerificationsView() {
   const handleAction = async (req: VerificationRequest, action: "approve" | "reject") => {
     let body: string | undefined;
     if (action === "approve") {
-      if (!window.confirm(v.approveConfirm.replace("{name}", req.entityName))) return;
+      if (!(await confirm({ message: v.approveConfirm.replace("{name}", req.entityName), confirmLabel: v.approve }))) return;
     } else {
-      // El back exige `reason` al rechazar; se le muestra al solicitante.
-      const reason = window.prompt(v.rejectPrompt.replace("{name}", req.entityName))?.trim();
+      // El back exige `reason` al rechazar; se le muestra al solicitante. Obligatorio en el modal.
+      const reason = await prompt({
+        label: v.rejectPrompt.replace("{name}", req.entityName),
+        required: true,
+        multiline: true,
+        confirmLabel: v.reject,
+        danger: true,
+      });
       if (!reason) return;
       body = JSON.stringify({ reason });
     }
@@ -68,7 +78,7 @@ export function VerificationsView() {
       else if (err instanceof ApiError && err.code === "VERIFICATION_NOT_PENDING") {
         setNotice(v.alreadyReviewed);
         setReloadKey((k) => k + 1);
-      } else setError(err instanceof Error ? err.message : t.dashboardAdmin.errorNetwork);
+      } else setError(apiErrorMessage(t.apiErrors, err));
     } finally {
       setBusyId(null);
     }
@@ -223,6 +233,8 @@ export function VerificationsView() {
           </aside>
         </div>
       )}
+      {confirmDialog}
+      {promptDialog}
     </div>
   );
 }

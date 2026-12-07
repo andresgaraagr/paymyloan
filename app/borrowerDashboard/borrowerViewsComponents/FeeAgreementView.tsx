@@ -3,6 +3,7 @@
 import { useSite } from "@/app/components/layout/SiteShell";
 import LangToggle from "@/app/components/ambos/LangToggle";
 import ThemeToggle from "@/app/components/ambos/ThemeToggle";
+import { notify } from "@/app/components/ambos/Toast";
 
 export default function FeeAgreementView() {
   const { t } = useSite();
@@ -162,7 +163,7 @@ export default function FeeAgreementView() {
               {fa.action.note}
             </div>
             <button
-              onClick={() => alert("Agreement signed. Your deal is now live.")}
+              onClick={() => notify("success", t.forms.toasts.agreementSigned)}
               className="w-full rounded-md bg-accent px-7 py-3 font-sans text-[14px] font-bold text-white transition-colors hover:bg-blue-700 sm:w-auto"
             >
               {fa.action.btn}

@@ -5,9 +5,11 @@ import { useState, Suspense, useEffect } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import SiteShell, { useSite } from "@/app/components/layout/SiteShell";
 import { API_ROUTES } from "@/app/lib/endpoints";
+import { FormMessage } from "@/app/components/ambos/FormFeedback";
+import { apiErrorMessage, throwIfNotOk } from "@/app/lib/apiErrors";
 
 function LeaveReviewContent() {
-  const { t, lang } = useSite();
+  const { t } = useSite();
   const lr = t.leaveReview;
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -51,23 +53,18 @@ function LeaveReviewContent() {
     }
   };
 
+  const rv = t.forms.review;
+  const [reviewError, setReviewError] = useState<string | null>(null);
+
   const handleSubmit = async () => {
-    if (!rating) {
-      alert(lang === "es" ? "Por favor selecciona una calificación en estrellas." : "Please select a star rating.");
-      return;
-    }
-    if (!reviewText.trim()) {
-      alert(lang === "es" ? "Por favor escribe una breve reseña." : "Please write a brief review.");
-      return;
-    }
+    if (!rating) return setReviewError(rv.ratingRequired);
+    if (!reviewText.trim()) return setReviewError(rv.textRequired);
     
     // Verificación de información de contacto (mismas regex del HTML)
     const phoneRegex = /\d{7,}/;
     const emailRegex = /\S+@\S+\.\S+/;
-    if (phoneRegex.test(reviewText) || emailRegex.test(reviewText)) {
-      alert(lang === "es" ? "Por favor elimina la información de contacto de tu reseña." : "Please remove contact information from your review.");
-      return;
-    }
+    if (phoneRegex.test(reviewText) || emailRegex.test(reviewText)) return setReviewError(rv.noContact);
+    setReviewError(null);
 
     setIsSubmitting(true);
     try {
@@ -84,15 +81,11 @@ function LeaveReviewContent() {
         })
       });
 
-      const json = await res.json();
-      if (json.success) {
-        setIsSubmitted(true);
-      } else {
-        alert(json.error?.message || (lang === "es" ? "Error al enviar la resena" : "Error submitting review"));
-      }
+      await throwIfNotOk(res);
+      setIsSubmitted(true);
     } catch (e) {
       console.error(e);
-      alert(lang === "es" ? "Error de red al enviar la resena" : "Network error submitting review");
+      setReviewError(apiErrorMessage(t.apiErrors, e, { generic: rv.errorSubmit }));
     } finally {
       setIsSubmitting(false);
     }
@@ -194,6 +187,7 @@ function LeaveReviewContent() {
             <strong className="text-[#0a2540]">{lr.importantNote.split(":")[0]}:</strong>{lr.importantNote.split(":")[1]}
           </div>
 
+          <FormMessage type="error" className="mt-[16px]">{reviewError}</FormMessage>
           <button 
             onClick={handleSubmit}
             disabled={isSubmitting}

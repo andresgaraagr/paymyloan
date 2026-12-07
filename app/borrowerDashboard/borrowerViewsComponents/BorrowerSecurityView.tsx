@@ -6,6 +6,8 @@ import React, { useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useSite } from "@/app/components/layout/SiteShell";
+import { notify } from "@/app/components/ambos/Toast";
+import { useConfirm } from "@/app/components/ambos/ConfirmDialog";
 
 function SecurityContent() {
   const { t } = useSite();
@@ -19,6 +21,8 @@ function SecurityContent() {
 
   const [isFreezing, setIsFreezing] = useState(false);
   const [isRevokingAll, setIsRevokingAll] = useState(false);
+  const [confirm, confirmDialog] = useConfirm();
+  const fs = t.forms.sessions;
 
   // El back revoca todas las sesiones (tambien la actual): cierra y manda a /login.
   const cerrarTodas = async (setBusy: (v: boolean) => void) => {
@@ -29,13 +33,13 @@ function SecurityContent() {
       cerrarSesion();
     } catch (error) {
       console.error(error);
-      alert("Could not sign out of all devices. Try again.");
+      notify("error", fs.logoutAllError);
       setBusy(false);
     }
   };
 
   const handleFreeze = async () => {
-    if (!confirm('Sign out of ALL devices, including this one? You will need to log in again.')) return;
+    if (!(await confirm({ message: fs.logoutAllConfirm, confirmLabel: fs.logoutAllLabel, danger: true }))) return;
     await cerrarTodas(setIsFreezing);
   };
 
@@ -47,7 +51,7 @@ function SecurityContent() {
   };
 
   const handleRevokeAll = async () => {
-    if (!confirm('Sign out of ALL devices, including this one? You will need to log in again.')) return;
+    if (!(await confirm({ message: fs.logoutAllConfirm, confirmLabel: fs.logoutAllLabel, danger: true }))) return;
     await cerrarTodas(setIsRevokingAll);
   };
 
@@ -222,6 +226,7 @@ function SecurityContent() {
         </div>
       </div>
 
+      {confirmDialog}
     </div>
   );
 }

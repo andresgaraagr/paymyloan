@@ -8,6 +8,8 @@ import { API_ROUTES } from "@/app/lib/endpoints";
 import { fetchLatestMessages } from "@/app/lib/messages";
 import { MESSAGES_READ_EVENT } from "@/app/lib/useUnreadMessages";
 import type { Message, MessageThread } from "@/app/types/api";
+import { apiErrorMessage } from "@/app/lib/apiErrors";
+import { apiErrorText } from "@/app/lib/liveCopy";
 
 const POLL_MS = 8000;
 const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
@@ -63,7 +65,7 @@ export default function BorrowerMessagesView() {
           setSelectedId((cur) => cur ?? list[0]?.lenderCompany?.id ?? null);
           setThreadsError("");
         })
-        .catch((e) => setThreadsError(e instanceof Error ? e.message : "Error"));
+        .catch((e) => setThreadsError(apiErrorText(e)));
     load();
     const tick = () => !document.hidden && load();
     const id = setInterval(tick, POLL_MS);
@@ -92,7 +94,7 @@ export default function BorrowerMessagesView() {
           window.dispatchEvent(new Event(MESSAGES_READ_EVENT));
           setThreads((ts) => ts && ts.map((th) => (th.lenderCompany?.id === selectedId ? { ...th, unreadCount: 0 } : th)));
         })
-        .catch((e) => setSendError(e instanceof Error ? e.message : "Error"));
+        .catch((e) => setSendError(apiErrorText(e)));
     load();
     const tick = () => !document.hidden && load();
     const id = setInterval(tick, POLL_MS);
@@ -126,7 +128,7 @@ export default function BorrowerMessagesView() {
       setText("");
     } catch (e) {
       if (e instanceof ApiError && e.code === "MESSAGING_NOT_ALLOWED") setNotAllowed(true);
-      else setSendError(e instanceof Error ? e.message : "Error");
+      else setSendError(apiErrorMessage(t.apiErrors, e));
     }
   };
 

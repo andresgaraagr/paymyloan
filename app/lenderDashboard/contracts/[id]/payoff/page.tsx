@@ -4,6 +4,9 @@ import { useParams, useRouter } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useSite } from "@/app/components/layout/SiteShell";
+import { apiErrorMessage, apiErrorFromBody } from "@/app/lib/apiErrors";
+import { notify } from "@/app/components/ambos/Toast";
+import { apiErrorText } from "@/app/lib/liveCopy";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
@@ -50,13 +53,13 @@ function PayoffRequestContent() {
         const contractJson = await contractRes.json();
         const balanceJson = await balanceRes.json();
 
-        if (!contractJson.success) throw new Error(contractJson.error?.message || "Error al cargar contrato");
-        if (!balanceJson.success) throw new Error(balanceJson.error?.message || "Error al cargar saldo");
+        if (!contractJson.success) throw apiErrorFromBody(contractJson, contractRes.status);
+        if (!balanceJson.success) throw apiErrorFromBody(balanceJson, balanceRes.status);
 
         setContract(contractJson.data);
         setBalance(balanceJson.data);
       } catch (err) {
-        setError(err instanceof Error ? err.message : po.errorNetwork);
+        setError(apiErrorText(err));
       } finally {
         setIsLoading(false);
       }
@@ -80,10 +83,10 @@ function PayoffRequestContent() {
       };
       
       await html2pdf().set(opt).from(contentRef.current).save();
-      alert(isEs ? "PDF de liquidación generado y descargado." : "Payoff PDF generated and downloaded.");
+      notify("success", t.forms.toasts.payoffPdf);
       router.push(`/lenderDashboard/contracts/${contractId || ''}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : po.errorNetwork);
+      setError(apiErrorMessage(t.apiErrors, err));
     } finally {
       setIsSubmitting(false);
     }

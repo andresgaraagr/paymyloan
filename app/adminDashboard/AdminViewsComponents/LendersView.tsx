@@ -6,6 +6,7 @@ import { API_ROUTES } from "@/app/lib/endpoints";
 import { api } from "@/app/lib/apiFetch";
 import type { AdminLender, Paginated } from "@/app/types/api";
 import { LenderDetailDrawer } from "./LenderDetailDrawer";
+import { apiErrorText } from "@/app/lib/liveCopy";
 
 const PAGE_SIZE = 20;
 
@@ -46,7 +47,7 @@ export function LendersView() {
         setTotal(data.total ?? 0);
         setError(null);
       })
-      .catch((err) => vigente && setError(err instanceof Error ? err.message : d.errorNetwork))
+      .catch((err) => vigente && setError(apiErrorText(err)))
       .finally(() => vigente && setIsLoading(false));
     return () => { vigente = false; };
   }, [page, search, reloadKey, d.errorNetwork]);

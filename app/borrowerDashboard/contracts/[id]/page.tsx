@@ -7,6 +7,9 @@ import { useParams } from "next/navigation";
 import { useState, useEffect } from "react";
 import SiteShell, { useSite } from "@/app/components/layout/SiteShell";
 import DocumentVault from "@/app/components/ambos/DocumentVault";
+import { apiErrorFromBody } from "@/app/lib/apiErrors";
+import { notify } from "@/app/components/ambos/Toast";
+import { apiErrorText } from "@/app/lib/liveCopy";
 
 
 // Interfaces basadas en la respuesta del backend
@@ -88,7 +91,7 @@ function ContractDetailContent() {
         if (contractJson.success) {
           setContract(contractJson.data);
         } else {
-          throw new Error(contractJson.error?.message || cd.errorFetch);
+          throw apiErrorFromBody(contractJson, contractRes.status, cd.errorFetch);
         }
 
         // Intentamos cargar el calendario de pagos (schedule) si el endpoint existe
@@ -105,7 +108,7 @@ function ContractDetailContent() {
         }
 
       } catch (err) {
-        setError(err instanceof Error ? err.message : cd.errorNetwork);
+        setError(apiErrorText(err));
       } finally {
         setIsLoading(false);
       }
@@ -320,7 +323,7 @@ if (isLoading) {
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-sm font-bold uppercase tracking-widest text-ink-3">{cd.breakdownTitle}</h2>
             <button 
-              onClick={() => alert(cd.generateReportAlert)}
+              onClick={() => notify("success", cd.generateReportAlert)}
               className="inline-flex items-center justify-center rounded-lg border border-rule-strong bg-surface px-4 py-2 text-xs font-bold text-ink transition-colors hover:border-accent hover:text-accent shadow-sm"
             >
               {cd.exportReport} &darr;

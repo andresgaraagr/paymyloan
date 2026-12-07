@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Star, CheckCircle2 } from "lucide-react";
 import { useSite } from "@/app/components/layout/SiteShell";
 import Link from "next/link";
+import { FormMessage } from "@/app/components/ambos/FormFeedback";
 
 export default function BorrowerLeaveReview() {
   const { t } = useSite();
@@ -14,6 +15,8 @@ export default function BorrowerLeaveReview() {
   const [reviewText, setReviewText] = useState("");
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [reviewError, setReviewError] = useState<string | null>(null);
+  const rv = t.forms.review;
 
   // Datos estaticos del mock del HTML original
   const lenderName = "James R.";
@@ -31,19 +34,11 @@ export default function BorrowerLeaveReview() {
   };
 
   const handleSubmit = () => {
-    if (!rating) {
-      alert("Please select a star rating.");
-      return;
-    }
-    if (!reviewText.trim()) {
-      alert("Please write a brief review.");
-      return;
-    }
+    if (!rating) return setReviewError(rv.ratingRequired);
+    if (!reviewText.trim()) return setReviewError(rv.textRequired);
     // Validacion simple para prevenir informacion de contacto
-    if (/\d{7,}/.test(reviewText) || /\S+@\S+\.\S+/.test(reviewText)) {
-      alert("Please remove contact information from your review.");
-      return;
-    }
+    if (/\d{7,}/.test(reviewText) || /\S+@\S+\.\S+/.test(reviewText)) return setReviewError(rv.noContact);
+    setReviewError(null);
 
     // Simular el envio a la API
     setIsSubmitted(true);
@@ -162,6 +157,7 @@ export default function BorrowerLeaveReview() {
           </div>
 
           {/* Botones de Accion */}
+          <FormMessage type="error" className="mb-3">{reviewError}</FormMessage>
           <button
             onClick={handleSubmit}
             className="w-full bg-accent text-accent-ink font-bold text-[15px] py-3.5 rounded-lg hover:opacity-90 transition-opacity mb-2.5"

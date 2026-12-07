@@ -2,11 +2,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useSite } from "@/app/components/layout/SiteShell";
-import { api, ApiError } from "@/app/lib/apiFetch";
+import { api } from "@/app/lib/apiFetch";
 import { API_ROUTES } from "@/app/lib/endpoints";
 import { NOTIFICATIONS_EVENT } from "@/app/lib/useUnreadNotifications";
 import { HOME_BY_ROLE, roleForPath } from "@/app/lib/roles";
 import type { Notification, Paginated } from "@/app/types/api";
+import { apiErrorMessage } from "@/app/lib/apiErrors";
+import { apiErrorText } from "@/app/lib/liveCopy";
 
 const PAGE_SIZE = 20;
 const avisarCampana = () => window.dispatchEvent(new Event(NOTIFICATIONS_EVENT));
@@ -60,7 +62,7 @@ export default function NotificationsList() {
         setPage(d.page);
         setTotalPages(d.totalPages);
       } catch (e) {
-        setError(e instanceof ApiError || e instanceof Error ? e.message : "Error");
+        setError(apiErrorText(e));
       } finally {
         setCargando(false);
       }
@@ -82,7 +84,7 @@ export default function NotificationsList() {
       );
       avisarCampana();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Error");
+      setError(apiErrorMessage(t.apiErrors, e));
     }
   };
 
@@ -92,7 +94,7 @@ export default function NotificationsList() {
       setItems((prev) => (soloNoLeidas ? [] : prev.map((i) => ({ ...i, isRead: true }))));
       avisarCampana();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Error");
+      setError(apiErrorMessage(t.apiErrors, e));
     }
   };
 

@@ -7,6 +7,8 @@ import { CheckCircle2, Hourglass } from "lucide-react";
 import SiteShell, { useSite } from "@/app/components/layout/SiteShell";
 import ThemeToggle from "@/app/components/ambos/ThemeToggle";
 import LangToggle from "@/app/components/ambos/LangToggle";
+import { FieldError, FormMessage, INPUT_ERROR_CLASS } from "@/app/components/ambos/FormFeedback";
+import { rules, validate, validationMessage, type ValidationError } from "@/app/lib/validation";
 
 function VerifyEmailContent() {
   const { t } = useSite();
@@ -15,12 +17,16 @@ function VerifyEmailContent() {
   const stateParam = searchParams?.get("state") || "borrower";
   
   const [email, setEmail] = useState("");
+  const [emailError, setEmailError] = useState<ValidationError | undefined>();
+  const [sentTo, setSentTo] = useState<string | null>(null);
 
   const handleResend = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email) return;
+    const errs = validate({ email }, { email: [rules.required, rules.email] });
+    setEmailError(errs.email);
+    if (errs.email) return;
     // TODO: POST /api/auth/resend-verification
-    alert(`${v.expired.sentAlert} ${email}`);
+    setSentTo(email.trim());
   };
 
   return (
@@ -114,15 +120,17 @@ function VerifyEmailContent() {
             <h1 className="mb-2 text-2xl font-extrabold text-crit">{v.expired.title}</h1>
             <p className="mb-8 text-[14px] leading-relaxed text-ink-3">{v.expired.sub}</p>
             
-            <form onSubmit={handleResend} className="mb-4">
+            <form onSubmit={handleResend} noValidate className="mb-4">
+              {sentTo && <FormMessage type="success" className="mb-3">{v.expired.sentAlert} {sentTo}</FormMessage>}
               <input
                 type="email"
-                required
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => { setEmail(e.target.value); setEmailError(undefined); }}
                 placeholder={v.expired.emailPh}
-                className="mb-3 w-full rounded-lg border border-rule-strong bg-bg px-4 py-3.5 text-[14px] text-ink outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/10"
+                aria-invalid={emailError ? true : undefined}
+                className={`w-full rounded-lg border border-rule-strong bg-bg px-4 py-3.5 text-[14px] text-ink outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/10 ${emailError ? INPUT_ERROR_CLASS : ""}`}
               />
+              <div className="mb-3 text-left"><FieldError message={validationMessage(t.validation, emailError)} /></div>
               <button type="submit" className="block w-full rounded-lg bg-accent p-3.5 text-[15px] font-bold text-white transition-colors hover:bg-blue-700">
                 {v.expired.btnPrimary}
               </button>

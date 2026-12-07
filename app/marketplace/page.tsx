@@ -8,6 +8,8 @@ import SiteShell, { useSite } from "@/app/components/layout/SiteShell";
 import MapLoader from "@/app/components/map/MapLoader";
 import { FilterChip, DealCard } from "@/app/components/ui";
 import { API_ROUTES } from "@/app/lib/endpoints";
+import { apiErrorFromBody } from "@/app/lib/apiErrors";
+import { apiErrorText } from "@/app/lib/liveCopy";
 interface PropertyData {
   addressLine1?: string;
   city: string;
@@ -59,10 +61,10 @@ function MarketplaceContent() {
           const items = json.data.items || [];
           setDeals(items);
         } else {
-          throw new Error(json.error?.message || m.errorFetch);
+          throw apiErrorFromBody(json, response.status, m.errorFetch);
         }
       } catch (err) {
-        setError(err instanceof Error ? err.message : m.errorNetwork);
+        setError(apiErrorText(err));
       } finally {
         setIsLoading(false);
       }

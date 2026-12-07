@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useSite } from "@/app/components/layout/SiteShell";
 import { apiFetch } from "@/app/lib/apiFetch";
 import { API_ROUTES } from "@/app/lib/endpoints";
+import { FormMessage } from "@/app/components/ambos/FormFeedback";
+import { apiErrorMessage, apiErrorFromBody } from "@/app/lib/apiErrors";
 
 function PreQualificationContent() {
   const { t, lang } = useSite();
@@ -31,11 +33,13 @@ function PreQualificationContent() {
   const [entity, setEntity] = useState("");
   const [bankruptcy, setBankruptcy] = useState("");
   const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const nextStep = async () => {
     if (step < 4) {
       setStep(step + 1);
     } else {
+      setSubmitError(null);
       setIsSubmitting(true);
       try {
         // Mapear la seleccion de la UI al enum esperado por la API
@@ -64,14 +68,15 @@ function PreQualificationContent() {
           const text = await res.text();
           try {
             const errJson = JSON.parse(text);
-            alert(errJson.error?.message || (lang === "es" ? "Error al enviar pre-calificacion" : "Error submitting pre-qualification"));
+            setSubmitError(apiErrorMessage(t.apiErrors, apiErrorFromBody(errJson, res.status, t.forms.preQualification.errorSubmit)));
           } catch (parseError) {
-            console.error("Error del servidor (no JSON):", text);
-            alert(lang === "es" ? "Error del servidor. Revisa la consola para mas detalles." : "Server error. Check console for details.");
+            console.error("Error del servidor (no JSON):", text, parseError);
+            setSubmitError(apiErrorMessage(t.apiErrors, apiErrorFromBody(null, res.status, t.forms.preQualification.errorSubmit)));
           }
         }
       } catch (e) {
         console.error("Error en pre-calificacion:", e);
+        setSubmitError(apiErrorMessage(t.apiErrors, e));
       } finally {
         setIsSubmitting(false);
       }
@@ -382,6 +387,7 @@ function PreQualificationContent() {
 
           </div>
 
+          {submitError && <div className="px-[32px] pb-[16px]"><FormMessage type="error">{submitError}</FormMessage></div>}
           {/* Footer Navigation */}
           <div className="p-[20px_32px] border-t border-[#e6ebf1] bg-[#fafbfc] flex justify-between items-center">
             <button 

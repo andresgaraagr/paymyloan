@@ -6,6 +6,10 @@ import Link from "next/link";
 import SiteShell, { useSite } from "@/app/components/layout/SiteShell";
 import { ShieldCheck, Lock, CheckCircle2, AlertCircle, ChevronLeft, Image as ImageIcon } from "lucide-react";
 import MapLoader from "@/app/components/map/MapLoader";
+import { apiErrorMessage, apiErrorFromBody } from "@/app/lib/apiErrors";
+import { notify } from "@/app/components/ambos/Toast";
+import { FormMessage } from "@/app/components/ambos/FormFeedback";
+import { apiErrorText } from "@/app/lib/liveCopy";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
@@ -38,6 +42,7 @@ function MarketplaceDetailContent() {
   const [drawStruct, setDrawStruct] = useState("full");
   const [offerMessage, setOfferMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [offerError, setOfferError] = useState<string | null>(null);
 
   useEffect(() => {
     async function fetchDealData() {
@@ -63,7 +68,7 @@ function MarketplaceDetailContent() {
             }
           }
         } else {
-          setError(dealJson.error?.message || t.marketplace.errorFetch);
+          setError(apiErrorText(apiErrorFromBody(dealJson, 0, t.marketplace.errorFetch)));
         }
       } catch (e) {
         setError(t.marketplace.errorNetwork);
@@ -75,10 +80,11 @@ function MarketplaceDetailContent() {
   }, [params.id, t.marketplace.errorFetch, t.marketplace.errorNetwork]);
 
   const handleRequestDocs = () => {
-    alert("Request sent   borrower will be notified to complete their deal documents before closing.");
+    notify("success", t.forms.toasts.docsRequested);
   };
 
   const handleSubmitOffer = async () => {
+    setOfferError(null);
     setIsSubmitting(true);
     try {
       const token = localStorage.getItem("accessToken") || "";
@@ -106,10 +112,10 @@ function MarketplaceDetailContent() {
       if (json.success) {
         router.push("/lenderDashboard/offers-sent");
       } else {
-        alert(json.error?.message || (isEs ? "Error al enviar la oferta" : "Failed to submit offer"));
+        setOfferError(apiErrorMessage(t.apiErrors, apiErrorFromBody(json, res.status, t.forms.offer.errorSubmit)));
       }
     } catch (e) {
-      alert(isEs ? "Error de red" : "Network error");
+      setOfferError(apiErrorMessage(t.apiErrors, e));
     } finally {
       setIsSubmitting(false);
     }
@@ -480,6 +486,7 @@ function MarketplaceDetailContent() {
               </div>
             </div>
 
+            {offerError && <FormMessage type="error" className="mb-2">{offerError}</FormMessage>}
             <button disabled={isSubmitting} onClick={handleSubmitOffer} className="mb-2 w-full rounded-md bg-accent py-3 text-[14px] font-bold text-white transition-colors hover:bg-[#524ddb] disabled:opacity-50">
               {isSubmitting ? "Enviando..." : m.btnSubmit}
             </button>

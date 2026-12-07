@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { X, Copy, CheckCircle2, Mail } from "lucide-react";
 import { useSite } from "@/app/components/layout/SiteShell";
+import { FieldError, INPUT_ERROR_CLASS } from "@/app/components/ambos/FormFeedback";
+import { rules, validate, validationMessage, type ValidationError } from "@/app/lib/validation";
 
 interface InviteModalProps {
   onClose: () => void;
@@ -17,6 +19,7 @@ export default function InviteModal({ onClose, dealId }: InviteModalProps) {
   const [isCopied, setIsCopied] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [emailError, setEmailError] = useState<ValidationError | undefined>();
 
   // TODO: MOCK TEMPORAL. 
   // La URL real debera ser generada por el backend con un token unico de invitacion.
@@ -36,6 +39,9 @@ export default function InviteModal({ onClose, dealId }: InviteModalProps) {
 
   const handleSendEmail = (e: React.FormEvent) => {
     e.preventDefault();
+    const errs = validate({ email }, { email: [rules.required, rules.email] });
+    setEmailError(errs.email);
+    if (errs.email) return;
     setIsSubmitting(true);
     
     // TODO: BACKEND - Llamada a la API para enviar el correo electronico (ej. SendGrid/Resend)
@@ -108,7 +114,7 @@ export default function InviteModal({ onClose, dealId }: InviteModalProps) {
               </p>
             </div>
           ) : (
-            <form onSubmit={handleSendEmail} className="flex flex-col gap-3">
+            <form onSubmit={handleSendEmail} noValidate className="flex flex-col gap-3">
               <label className="text-[11px] font-bold uppercase tracking-widest text-ink-3">
                 {im.emailLabel}
               </label>
@@ -117,12 +123,13 @@ export default function InviteModal({ onClose, dealId }: InviteModalProps) {
                 <input
                   type="email"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => { setEmail(e.target.value); setEmailError(undefined); }}
                   placeholder={im.emailPh}
-                  required
-                  className="w-full rounded-lg border border-rule bg-surface-2 py-3 pl-10 pr-4 text-[14px] text-ink outline-none transition-colors focus:border-accent"
+                  aria-invalid={emailError ? true : undefined}
+                  className={`w-full rounded-lg border border-rule bg-surface-2 py-3 pl-10 pr-4 text-[14px] text-ink outline-none transition-colors focus:border-accent ${emailError ? INPUT_ERROR_CLASS : ""}`}
                 />
               </div>
+              <FieldError message={validationMessage(t.validation, emailError)} />
               <button
                 type="submit"
                 disabled={isSubmitting}

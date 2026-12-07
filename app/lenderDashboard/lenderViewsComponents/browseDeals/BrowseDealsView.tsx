@@ -6,6 +6,8 @@ import Link from "next/link";
 import { useSite } from "@/app/components/layout/SiteShell";
 import { API_ROUTES } from "@/app/lib/endpoints";
 import OffersSentView from "../OffersSentView";
+import { apiErrorFromBody } from "@/app/lib/apiErrors";
+import { apiErrorText } from "@/app/lib/liveCopy";
 
 // Interfaces para mapear los datos del backend a la vista
 interface PropertyData {
@@ -74,10 +76,10 @@ export default function BrowseDealsView() {
         if (json.success) {
           setDeals(json.data.items || []);
         } else {
-          throw new Error(json.error?.message || m.errorFetch);
+          throw apiErrorFromBody(json, response.status, m.errorFetch);
         }
       } catch (err) {
-        setError(err instanceof Error ? err.message : m.errorNetwork);
+        setError(apiErrorText(err));
       } finally {
         setIsLoading(false);
       }

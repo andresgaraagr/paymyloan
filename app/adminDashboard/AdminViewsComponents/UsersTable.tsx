@@ -7,6 +7,10 @@ import { API_ROUTES } from "@/app/lib/endpoints";
 import { api, ApiError, toList } from "@/app/lib/apiFetch";
 import type { SafeUser, UserRole } from "@/app/types/api";
 import { TwoFactorRequiredBanner } from "./TwoFactorRequiredBanner";
+import { FieldError, FormMessage, INPUT_ERROR_CLASS } from "@/app/components/ambos/FormFeedback";
+import { useConfirm } from "@/app/components/ambos/ConfirmDialog";
+import { apiErrorMessage } from "@/app/lib/apiErrors";
+import { rules, validate, validationMessage, hasErrors, type ValidationError } from "@/app/lib/validation";
 
 const ROLES: UserRole[] = ["ADMIN", "LENDER", "BORROWER", "BOOKKEEPER", "INSURANCE_COMPANY"];
 
@@ -29,9 +33,12 @@ export function UsersTable({ role }: { role?: UserRole }) {
   const [form, setForm] = useState({ name: "", email: "", phone: "" });
   const [editError, setEditError] = useState<{ field?: "email"; message: string } | null>(null);
   const [saving, setSaving] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<"name" | "email" | "phone", ValidationError>>>({});
+  const fieldMsg = (k: "name" | "email" | "phone") => validationMessage(t.validation, fieldErrors[k]);
+  const [confirm, confirmDialog] = useConfirm();
 
   async function deleteUser(user: SafeUser) {
-    if (!window.confirm(u.deleteConfirm.replace("{name}", user.name))) return;
+    if (!(await confirm({ message: u.deleteConfirm.replace("{name}", user.name), confirmLabel: u.delete, danger: true }))) return;
     setBusyId(user.id);
     setError(null);
     try {
@@ -40,7 +47,7 @@ export function UsersTable({ role }: { role?: UserRole }) {
       setUsers((prev) => prev.filter((x) => x.id !== user.id));
     } catch (err) {
       if (err instanceof ApiError && err.code === "TWO_FACTOR_REQUIRED") setNeed2fa(true);
-      else setError(err instanceof Error ? err.message : u.errorNetwork);
+      else setError(apiErrorMessage(t.apiErrors, err));
     } finally {
       setBusyId(null);
     }
@@ -50,11 +57,15 @@ export function UsersTable({ role }: { role?: UserRole }) {
     setEditing(user);
     setForm({ name: user.name, email: user.email, phone: user.phone ?? "" });
     setEditError(null);
+    setFieldErrors({});
   }
 
   async function saveEdit(e: React.FormEvent) {
     e.preventDefault();
     if (!editing) return;
+    const errs = validate(form, { name: [rules.required], email: [rules.required, rules.email], phone: [rules.phone] });
+    setFieldErrors(errs);
+    if (hasErrors(errs)) return;
     // Solo los campos que cambiaron. El back no permite borrar el telefono (sin null).
     const body: Record<string, string> = {};
     if (form.name.trim() !== editing.name) body.name = form.name.trim();
@@ -74,7 +85,7 @@ export function UsersTable({ role }: { role?: UserRole }) {
     } catch (err) {
       if (err instanceof ApiError && err.code === "EMAIL_TAKEN") setEditError({ field: "email", message: u.errorEmailTaken });
       else if (err instanceof ApiError && err.code === "TWO_FACTOR_REQUIRED") setNeed2fa(true);
-      else setEditError({ message: err instanceof Error ? err.message : u.errorNetwork });
+      else setEditError({ message: apiErrorMessage(t.apiErrors, err) });
     } finally {
       setSaving(false);
     }
@@ -99,7 +110,7 @@ export function UsersTable({ role }: { role?: UserRole }) {
       setUsers((prev) => prev.map((x) => (x.id === user.id ? { ...x, isActive: updated.isActive } : x)));
     } catch (err) {
       if (err instanceof ApiError && err.code === "TWO_FACTOR_REQUIRED") setNeed2fa(true);
-      else setError(err instanceof Error ? err.message : u.errorNetwork);
+      else setError(apiErrorMessage(t.apiErrors, err));
     } finally {
       setBusyId(null);
     }
@@ -111,14 +122,14 @@ export function UsersTable({ role }: { role?: UserRole }) {
         setUsers(toList<SafeUser>(await api<unknown>(API_ROUTES.users.base)));
       } catch (err) {
         if (err instanceof ApiError && err.status === 403) setError(u.errorAuth);
-        else setError(err instanceof Error ? err.message : u.errorNetwork);
+        else setError(apiErrorMessage(t.apiErrors, err));
       } finally {
         setIsLoading(false);
       }
     }
 
     fetchUsers();
-  }, [u.errorAuth, u.errorNetwork]);
+  }, [u.errorAuth, t.apiErrors]);
 
   // `roles` incluye el rol adquirido de un usuario dual (lender que tambien es borrower o al reves).
   const q = search.trim().toLowerCase();
@@ -239,40 +250,39 @@ export function UsersTable({ role }: { role?: UserRole }) {
 
       {editing && (
         <div role="dialog" aria-modal="true" className="fixed inset-0 z-[100] flex items-center justify-center bg-ink/80 p-4 backdrop-blur-sm">
-          <form onSubmit={saveEdit} className="w-full max-w-[440px] rounded-2xl border border-rule bg-surface p-6 shadow-2xl">
+          <form onSubmit={saveEdit} noValidate className="w-full max-w-[440px] rounded-2xl border border-rule bg-surface p-6 shadow-2xl">
             <h2 className="mb-5 text-lg font-black text-ink">{u.editTitle}</h2>
             {need2fa && <TwoFactorRequiredBanner onEnabled={() => setNeed2fa(false)} />}
-            {editError && !editError.field && (
-              <div className="mb-4 rounded-lg border border-red-900/50 bg-red-900/20 px-4 py-3 text-sm text-red-500">{editError.message}</div>
-            )}
+            <FormMessage type="error" className="mb-4">{editError && !editError.field ? editError.message : null}</FormMessage>
             <label className="mb-1 block text-xs font-bold text-ink-3">{u.table.name}</label>
             <input
-              required
               maxLength={120}
               value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-              className="mb-4 w-full rounded-lg border border-rule bg-surface-2 px-4 py-2.5 text-sm text-ink outline-none focus:border-accent"
+              onChange={(e) => { setForm({ ...form, name: e.target.value }); setFieldErrors((f) => ({ ...f, name: undefined })); }}
+              aria-invalid={fieldErrors.name ? true : undefined}
+              className={`w-full rounded-lg border border-rule bg-surface-2 px-4 py-2.5 text-sm text-ink outline-none focus:border-accent ${fieldErrors.name ? INPUT_ERROR_CLASS : ""}`}
             />
+            <div className="mb-4"><FieldError message={fieldMsg("name")} /></div>
             <label className="mb-1 block text-xs font-bold text-ink-3">{u.table.email}</label>
             <input
-              required
               type="email"
               value={form.email}
-              onChange={(e) => { setForm({ ...form, email: e.target.value }); if (editError?.field) setEditError(null); }}
-              className={`w-full rounded-lg border bg-surface-2 px-4 py-2.5 text-sm text-ink outline-none focus:border-accent ${editError?.field === "email" ? "border-red-500" : "border-rule"}`}
+              onChange={(e) => { setForm({ ...form, email: e.target.value }); if (editError?.field) setEditError(null); setFieldErrors((f) => ({ ...f, email: undefined })); }}
+              aria-invalid={editError?.field === "email" || fieldErrors.email ? true : undefined}
+              className={`w-full rounded-lg border bg-surface-2 px-4 py-2.5 text-sm text-ink outline-none focus:border-accent ${editError?.field === "email" || fieldErrors.email ? "border-crit" : "border-rule"}`}
             />
-            {editError?.field === "email" && <span className="mt-1 block text-xs text-red-500">{editError.message}</span>}
+            <FieldError message={fieldMsg("email") ?? (editError?.field === "email" ? editError.message : null)} />
             <label className="mb-1 mt-4 block text-xs font-bold text-ink-3">{u.table.phone}</label>
             <input
               type="tel"
               inputMode="numeric"
-              pattern="\d{10}"
               maxLength={10}
-              title={u.phoneHint}
               value={form.phone}
-              onChange={(e) => setForm({ ...form, phone: e.target.value })}
-              className="w-full rounded-lg border border-rule bg-surface-2 px-4 py-2.5 text-sm text-ink outline-none focus:border-accent"
+              onChange={(e) => { setForm({ ...form, phone: e.target.value }); setFieldErrors((f) => ({ ...f, phone: undefined })); }}
+              aria-invalid={fieldErrors.phone ? true : undefined}
+              className={`w-full rounded-lg border border-rule bg-surface-2 px-4 py-2.5 text-sm text-ink outline-none focus:border-accent ${fieldErrors.phone ? INPUT_ERROR_CLASS : ""}`}
             />
+            <FieldError message={fieldMsg("phone")} />
             <span className="mb-6 mt-1 block text-[10px] text-ink-3">{u.phoneHint}</span>
             <div className="flex gap-3">
               <button
@@ -313,6 +323,7 @@ export function UsersTable({ role }: { role?: UserRole }) {
           </div>
         </div>
       )}
+      {confirmDialog}
     </div>
   );
 }

@@ -4,6 +4,9 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useSite } from "@/app/components/layout/SiteShell";
 import TwoFactorSetupModal from "@/app/components/dashboards/settings/TwoFactorSetupModal";
+import { notify } from "@/app/components/ambos/Toast";
+import { useConfirm } from "@/app/components/ambos/ConfirmDialog";
+import { apiErrorMessage, apiErrorFromBody } from "@/app/lib/apiErrors";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
@@ -66,10 +69,12 @@ export default function AccountSecurityView() {
     fetchData();
   }, []);
 
-  const handleFreeze = () => alert(s.freezeTitle + " OK.");
+  const [confirm, confirmDialog] = useConfirm();
+  const fs = t.forms.sessions;
+  const handleFreeze = () => notify("success", t.forms.toasts.mockAction.replace("{action}", s.freezeTitle));
   
   const handleRevokeAll = async () => {
-    if (!confirm(isEs ? "¿Seguro que deseas cerrar todas tus sesiones?" : "Are you sure you want to log out all other sessions?")) return;
+    if (!(await confirm({ message: fs.revokeAllConfirm, confirmLabel: fs.logoutAllLabel, danger: true }))) return;
     setIsRevoking(true);
     try {
       const token = localStorage.getItem("accessToken") || "";
@@ -78,12 +83,13 @@ export default function AccountSecurityView() {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (res.ok) {
-        alert(isEs ? "Sesiones revocadas exitosamente." : "Sessions revoked successfully.");
+        notify("success", fs.revoked);
       } else {
-        alert(isEs ? "Error al revocar sesiones." : "Failed to revoke sessions.");
+        notify("error", apiErrorMessage(t.apiErrors, apiErrorFromBody(await res.json().catch(() => null), res.status, fs.revokeError)));
       }
     } catch (err) {
       console.error(err);
+      notify("error", apiErrorMessage(t.apiErrors, err));
     } finally {
       setIsRevoking(false);
     }
@@ -258,6 +264,7 @@ export default function AccountSecurityView() {
         onClose={() => setIsTwoFactorModalOpen(false)}
         onSuccess={handleTwoFactorSuccess}
       />
+      {confirmDialog}
     </div>
   );
 }

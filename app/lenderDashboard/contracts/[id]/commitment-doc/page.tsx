@@ -6,6 +6,9 @@ import { useParams } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useSite } from "@/app/components/layout/SiteShell";
+import { apiErrorFromBody } from "@/app/lib/apiErrors";
+import { notify } from "@/app/components/ambos/Toast";
+import { apiErrorText } from "@/app/lib/liveCopy";
 
 interface FeeItem {
   id: string;
@@ -80,10 +83,10 @@ function CommitmentLetterDocContent() {
         if (json.success) {
           setContract(json.data);
         } else {
-          throw new Error(json.error?.message || "Error al cargar contrato");
+          throw apiErrorFromBody(json, response.status);
         }
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Error de red desconocido");
+        setError(apiErrorText(err));
       } finally {
         setIsLoading(false);
       }
@@ -121,7 +124,7 @@ function CommitmentLetterDocContent() {
       await html2pdf().set(opt).from(contentRef.current).save();
     } catch (err) {
       console.error("Error generating PDF:", err);
-      alert("Hubo un error al generar el PDF. Por favor, intenta de nuevo.");
+      notify("error", t.forms.toasts.pdfError);
     } finally {
       setIsGeneratingPDF(false);
     }

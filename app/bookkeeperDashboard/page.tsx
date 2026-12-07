@@ -5,6 +5,8 @@ import SiteShell, { useSite } from "@/app/components/layout/SiteShell";
 import { MetricCard } from "@/app/components/ui";
 import Link from "next/link";
 import { Download } from "lucide-react";
+import { notify } from "@/app/components/ambos/Toast";
+import { apiErrorText } from "@/app/lib/liveCopy";
 
 // URL base de la API
 
@@ -39,7 +41,7 @@ function BookkeeperDashboardContent() {
         await new Promise(resolve => setTimeout(resolve, 800));
         setIsLoading(false);
       } catch (err) {
-        setError(err instanceof Error ? err.message : b.errorNetwork);
+        setError(apiErrorText(err));
         setIsLoading(false);
       }
     };
@@ -48,7 +50,7 @@ function BookkeeperDashboardContent() {
 
   const handleExport = () => {
     // TODO: Llamada a la API para generar y descargar el CSV/PDF
-    alert("Generando reporte de fin de año (CSV)...");
+    notify("success", t.forms.bookkeeper.exporting);
   };
 
   if (isLoading) {

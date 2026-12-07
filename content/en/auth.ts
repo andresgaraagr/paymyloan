@@ -36,7 +36,7 @@ export const auth: typeof Es = {
       lastName: "Enter your last name.",
       email: "Enter a valid email address.",
       phone: "Enter a 10-digit phone number.",
-      password: "Password must be at least 8 characters.",
+      password: "Use 8 to 72 characters, with at least one uppercase letter and one number.",
       intent: "Choose your account type.",
       submit: "Error creating account. Try again.",
     },

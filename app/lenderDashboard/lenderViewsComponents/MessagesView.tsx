@@ -7,6 +7,8 @@ import { API_ROUTES } from "@/app/lib/endpoints";
 import { fetchLatestMessages } from "@/app/lib/messages";
 import { MESSAGES_READ_EVENT } from "@/app/lib/useUnreadMessages";
 import type { Message, MessageThread } from "@/app/types/api";
+import { apiErrorMessage } from "@/app/lib/apiErrors";
+import { apiErrorText } from "@/app/lib/liveCopy";
 
 const POLL_MS = 8000;
 const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
@@ -81,7 +83,7 @@ export default function MessagesView() {
         setSelectedKey((cur) => cur ?? (combinedList[0] ? threadKey(combinedList[0]) : null));
         setThreadsError("");
       } catch (e) {
-        setThreadsError(e instanceof Error ? e.message : "Error");
+        setThreadsError(apiErrorText(e));
       }
     };
     
@@ -119,7 +121,7 @@ export default function MessagesView() {
             // Ignoramos el error 404 para las conversaciones nuevas (contactos elegibles sin mensajes)
             setMessages([]);
           } else {
-            setSendError(e instanceof Error ? e.message : "Error");
+            setSendError(apiErrorText(e));
           }
         });
     load();
@@ -157,7 +159,7 @@ export default function MessagesView() {
       setText("");
     } catch (e) {
       if (e instanceof ApiError && e.code === "MESSAGING_NOT_ALLOWED") setNotAllowed(true);
-      else setSendError(e instanceof Error ? e.message : "Error");
+      else setSendError(apiErrorMessage(t.apiErrors, e));
     }
   };
 

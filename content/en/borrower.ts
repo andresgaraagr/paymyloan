@@ -62,6 +62,21 @@ export const borrower: typeof Es = {
       rateLender: "Rate Lender"
     },
     loading: "Loading dashboard...",
+    checklist: {
+      heroPrefix: "It's time to ",
+      heroAccent: "get fired.",
+      title: "To-do",
+      progress: "{done} of {total} done",
+      items: { deal: "Post your first deal", entity: "Add your entity", bank: "Link a bank account", credit: "Credit Score" },
+      comingSoon: "Coming soon",
+      statusDone: "Completed",
+      statusPending: "Pending",
+      contactsTitle: "Add title, insurance and bookkeeping contacts",
+      contactsHint: "Add them once. Use them on every deal.",
+      contacts: { title: "Title company", insurance: "Insurance agent", bookkeeper: "Bookkeeper" },
+      addContact: "Add contact",
+      mascotAlt: "Mascot"
+    },
     errorAuth: "Invalid or expired session.",
     errorFetch: "Error loading dashboard information",
     errorNetwork: "Unknown network error",
@@ -72,6 +87,14 @@ export const borrower: typeof Es = {
     emptyCompleted: "No completed loans",
     reviewCommitment: "REVIEW COMMITMENT",
     paidOff: "Paid off:"
+  },
+
+  borrowerSidebar: {
+    tabLabel: "Open menu",
+    openAria: "Open the navigation menu",
+    closeAria: "Close the navigation menu",
+    drawerTitle: "Menu",
+    navAria: "Dashboard navigation"
   },
 
   feeAgreement: {
@@ -194,7 +217,7 @@ export const borrower: typeof Es = {
     mapPrompt: "Enter the full address and press \"View\" to see the facade.",
     mapSearching: "Searching address…",
     mapNoFacade: "No street view available for this exact address.",
-    mapUnavailable: "Street View unavailable:",
+    mapUnavailable: "Street View isn't available for this address.",
     mapAdjustHint: "Drag the pin or click on the exact property location.",
     mapCancel: "Cancel",
     mapConfirm: "Confirm Location",

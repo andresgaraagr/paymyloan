@@ -6,6 +6,9 @@ import { useParams, useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useSite } from "@/app/components/layout/SiteShell";
+import { apiErrorMessage, apiErrorFromBody } from "@/app/lib/apiErrors";
+import { usePrompt } from "@/app/components/ambos/ConfirmDialog";
+import { FormMessage } from "@/app/components/ambos/FormFeedback";
 
 // URL base de la API
 
@@ -47,6 +50,7 @@ function CommitmentLetterContent() {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isRejecting, setIsRejecting] = useState(false);
+  const [prompt, promptDialog] = usePrompt();
 
   useEffect(() => {
     async function fetchContract() {
@@ -59,23 +63,23 @@ function CommitmentLetterContent() {
             cerrarSesion();
             return;
           }
-          throw new Error(`HTTP ${response.status}: ${cl.errorFetch}`);
+          throw apiErrorFromBody(null, response.status, cl.errorFetch);
         }
 
         const json = await response.json();
         if (json.success) {
           setContract(json.data);
         } else {
-          throw new Error(json.error?.message || cl.errorFetch);
+          throw apiErrorFromBody(json, response.status, cl.errorFetch);
         }
       } catch (err) {
-        setError(err instanceof Error ? err.message : cl.errorNetwork);
+        setError(apiErrorMessage(t.apiErrors, err));
       } finally {
         setIsLoading(false);
       }
     }
     fetchContract();
-  }, [contractId, cl.errorAuth, cl.errorFetch, cl.errorNetwork]);
+  }, [contractId, cl.errorAuth, cl.errorFetch, t.apiErrors]);
 
   const handleConfirmSign = async () => {
     if (!contract?.currentTerms?.id) return;
@@ -90,10 +94,10 @@ function CommitmentLetterContent() {
       });
 
       const json = await response.json();
-      if (!response.ok) throw new Error(json.error?.message || cl.errorAccept);
+      if (!response.ok) throw apiErrorFromBody(json, response.status, cl.errorAccept);
       router.push(`/borrowerDashboard`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : cl.errorNetwork);
+      setError(apiErrorMessage(t.apiErrors, err));
       setIsSubmitting(false);
     }
   };
@@ -101,8 +105,16 @@ function CommitmentLetterContent() {
   const handleReject = async () => {
     if (!contract?.currentTerms?.id) return;
     
-    const comment = window.prompt(cl.rejectCommentPh);
-    if (comment === null) return; // El usuario canceló el prompt
+    // Comentario opcional en el modal del sitio (antes window.prompt).
+    const comment = await prompt({
+      title: t.forms.commitment.rejectTitle,
+      label: t.forms.commitment.rejectLabel,
+      placeholder: cl.rejectCommentPh,
+      confirmLabel: t.forms.commitment.rejectConfirm,
+      multiline: true,
+      danger: true,
+    });
+    if (comment === null) return; // El usuario canceló
 
     setIsRejecting(true);
     setError(null);
@@ -115,10 +127,10 @@ function CommitmentLetterContent() {
       });
 
       const json = await response.json();
-      if (!response.ok) throw new Error(json.error?.message || cl.errorReject);
+      if (!response.ok) throw apiErrorFromBody(json, response.status, cl.errorReject);
       router.push(`/borrowerDashboard`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : cl.errorNetwork);
+      setError(apiErrorMessage(t.apiErrors, err));
       setIsRejecting(false);
     }
   };
@@ -160,11 +172,7 @@ function CommitmentLetterContent() {
             <p className="text-ink-2 mt-2">REF: {contract?.contractNumber || contractId}</p>
           </header>
 
-          {error && (
-            <div className="mb-6 rounded-lg border border-red-900/50 bg-red-900/20 px-4 py-3 text-sm text-red-500 text-center">
-              {error}
-            </div>
-          )}
+          <FormMessage type="error" className="mb-6 text-center">{error}</FormMessage>
 
           {contract?.currentTerms && (
             <dl className="mb-8 grid grid-cols-1 gap-4 rounded-xl border border-rule p-5 text-sm sm:grid-cols-2">
@@ -234,6 +242,7 @@ function CommitmentLetterContent() {
           </div>
         </div>
       </div>
+      {promptDialog}
     </div>
   );
 }

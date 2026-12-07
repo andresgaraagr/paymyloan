@@ -2,6 +2,10 @@
 
 import { useState, useEffect } from "react";
 import { useSite } from "@/app/components/layout/SiteShell";
+import { notify } from "@/app/components/ambos/Toast";
+import { apiErrorMessage, apiErrorFromBody } from "@/app/lib/apiErrors";
+import { FieldError, FormMessage } from "@/app/components/ambos/FormFeedback";
+import { rules, validate, validationMessage, hasErrors, type ValidationError } from "@/app/lib/validation";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
@@ -13,7 +17,7 @@ interface RegisterManualPaymentProps {
 }
 
 export default function RegisterManualPayment({ isOpen, onClose, selectedRow, onSuccess }: RegisterManualPaymentProps) {
-  const { lang } = useSite();
+  const { lang, t } = useSite();
   const isEs = lang === "es";
 
   const [paymentAmount, setPaymentAmount] = useState("");
@@ -21,6 +25,12 @@ export default function RegisterManualPayment({ isOpen, onClose, selectedRow, on
   const [paymentDate, setPaymentDate] = useState(() => new Date().toISOString().split('T')[0]);
   const [paymentNotes, setPaymentNotes] = useState("");
   const [isSubmittingPayment, setIsSubmittingPayment] = useState(false);
+  type PayField = "paymentAmount" | "paymentDate";
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<PayField, ValidationError>>>({});
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const fieldMsg = (k: PayField) => validationMessage(t.validation, fieldErrors[k]);
+  const invalid = (k: PayField) => (fieldErrors[k] ? true : undefined);
+  const errBorder = (k: PayField) => (fieldErrors[k] ? "!border-crit" : "");
 
   // Inicializar los valores cuando se abre el modal con una fila seleccionada
   useEffect(() => {
@@ -29,6 +39,8 @@ export default function RegisterManualPayment({ isOpen, onClose, selectedRow, on
       setPaymentDate(new Date().toISOString().split('T')[0]);
       setPaymentMethod("MANUAL");
       setPaymentNotes("");
+      setFieldErrors({});
+      setSubmitError(null);
     }
   }, [isOpen, selectedRow]);
 
@@ -36,6 +48,13 @@ export default function RegisterManualPayment({ isOpen, onClose, selectedRow, on
 
   const handleRegisterPayment = async () => {
     if (!selectedRow || !selectedRow.contract) return;
+    const errs = validate(
+      { paymentAmount, paymentDate },
+      { paymentAmount: [rules.required, rules.number, rules.positive], paymentDate: [rules.required] },
+    );
+    setFieldErrors(errs);
+    setSubmitError(null);
+    if (hasErrors(errs)) return;
     setIsSubmittingPayment(true);
     try {
       const token = localStorage.getItem("accessToken") || "";
@@ -54,15 +73,15 @@ export default function RegisterManualPayment({ isOpen, onClose, selectedRow, on
       });
       const json = await res.json();
       if (json.success) {
-        alert(isEs ? "Pago registrado exitosamente" : "Payment registered successfully");
+        notify("success", t.forms.payment.registered);
         onSuccess();
         onClose();
       } else {
-        alert(json.error?.message || (isEs ? "Error al registrar el pago" : "Error registering payment"));
+        setSubmitError(apiErrorMessage(t.apiErrors, apiErrorFromBody(json, res.status, t.forms.payment.error)));
       }
     } catch (err) {
       console.error(err);
-      alert(isEs ? "Error de red" : "Network error");
+      setSubmitError(apiErrorMessage(t.apiErrors, err));
     } finally {
       setIsSubmittingPayment(false);
     }
@@ -80,13 +99,14 @@ export default function RegisterManualPayment({ isOpen, onClose, selectedRow, on
 
         <div className="mb-4">
           <label className="mb-1 block text-xs font-bold uppercase text-[#8898aa]">{isEs ? "Monto a registrar" : "Amount to post"}</label>
-          <input 
+          <input aria-invalid={invalid("paymentAmount")} 
             type="number" 
             step="0.01" 
             value={paymentAmount} 
             onChange={e => setPaymentAmount(e.target.value)} 
-            className="w-full rounded-md border border-[#e6ebf1] px-3 py-2 text-sm outline-none focus:border-[#635bff]" 
+            className={`w-full rounded-md border border-[#e6ebf1] px-3 py-2 text-sm outline-none focus:border-[#635bff] ${errBorder("paymentAmount")}`} 
           />
+          <FieldError message={fieldMsg("paymentAmount")} />
         </div>
 
         <div className="mb-4">
@@ -104,15 +124,16 @@ export default function RegisterManualPayment({ isOpen, onClose, selectedRow, on
 
         <div className="mb-4">
           <label className="mb-1 block text-xs font-bold uppercase text-[#8898aa]">{isEs ? "Fecha de pago" : "Payment Date"}</label>
-          <input 
+          <input aria-invalid={invalid("paymentDate")} 
             type="date" 
             value={paymentDate} 
             onChange={e => setPaymentDate(e.target.value)} 
-            className="w-full rounded-md border border-[#e6ebf1] px-3 py-2 text-sm outline-none focus:border-[#635bff]" 
+            className={`w-full rounded-md border border-[#e6ebf1] px-3 py-2 text-sm outline-none focus:border-[#635bff] ${errBorder("paymentDate")}`} 
           />
+          <FieldError message={fieldMsg("paymentDate")} />
         </div>
 
-        
+        {submitError && <FormMessage type="error" className="mb-4">{submitError}</FormMessage>}
         <div className="flex justify-end gap-2">
           <button 
             onClick={onClose} 

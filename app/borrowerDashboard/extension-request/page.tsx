@@ -5,6 +5,7 @@ import { useState, useEffect, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import SiteShell, { useSite } from "@/app/components/layout/SiteShell";
 import { API_ROUTES } from "@/app/lib/endpoints";
+import { notify } from "@/app/components/ambos/Toast";
 
 function ExtensionRequestContent() {
   const { t } = useSite();
@@ -52,7 +53,7 @@ function ExtensionRequestContent() {
       // await fetch(`/api/contracts/${contractId}/extension-requests`, { method: "POST" ... })
       await new Promise(resolve => setTimeout(resolve, 1000));
       
-      alert("Extension request submitted successfully!");
+      notify("success", t.forms.toasts.extensionRequested);
       router.push("/borrowerDashboard");
     } catch (e) {
       console.error(e);

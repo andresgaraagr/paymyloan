@@ -7,6 +7,7 @@ import { formatCurrency, formatShortCurrency } from "./utils";
 import { API_ROUTES } from "@/app/lib/endpoints";
 import { api } from "@/app/lib/apiFetch";
 import type { AdminOverview } from "@/app/types/api";
+import { apiErrorText } from "@/app/lib/liveCopy";
 
 export function OverviewView() {
   const { t, lang } = useSite();
@@ -21,7 +22,7 @@ export function OverviewView() {
       try {
         setOverview(await api<AdminOverview>(API_ROUTES.admin.overview));
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Error de red");
+        setError(apiErrorText(err));
       } finally {
         setIsLoading(false);
       }

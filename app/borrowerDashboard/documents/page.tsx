@@ -5,6 +5,9 @@ import FileDropzone from "@/app/components/ui/FileDropzone";
 import { api, apiFetch, toList } from "@/app/lib/apiFetch";
 import { API_ROUTES } from "@/app/lib/endpoints";
 import { openDoc } from "@/app/lib/documents";
+import { apiErrorMessage } from "@/app/lib/apiErrors";
+import { notify } from "@/app/components/ambos/Toast";
+import { useConfirm } from "@/app/components/ambos/ConfirmDialog";
 
 type DocMeta = { id: string; originalFileName: string; mimeType: string; sizeBytes: number; uploadedByUserId: string; createdAt: string; signedAt?: string | null };
 type Row = { id: string; status: string; contractNumber?: string; property?: { addressLine1?: string } };
@@ -13,6 +16,9 @@ type Parent = { id: string; title: string; subtitle: string; status: string; kin
 const fmtSize = (b: number) => (b > 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
 
 function DocGroup({ parent, meId, isEs }: { parent: Parent; meId: string; isEs: boolean }) {
+  const { t } = useSite();
+  const fd = t.forms.documents;
+  const [confirm, confirmDialog] = useConfirm();
   const [docs, setDocs] = useState<DocMeta[] | null>(null);
   const [adding, setAdding] = useState(false);
   const [files, setFiles] = useState<File[]>([]);
@@ -34,15 +40,15 @@ function DocGroup({ parent, meId, isEs }: { parent: Parent; meId: string; isEs: 
       await api(url, { method: "POST", body: fd });
       setFiles([]); setAdding(false); await load();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Error");
+      setError(apiErrorMessage(t.apiErrors, e));
     } finally { setBusy(false); }
   };
 
   const remove = async (d: DocMeta) => {
-    if (!confirm(isEs ? `¿Eliminar "${d.originalFileName}"?` : `Delete "${d.originalFileName}"?`)) return;
+    if (!(await confirm({ message: fd.deleteConfirm.replace("{name}", d.originalFileName), confirmLabel: fd.delete, danger: true }))) return;
     const res = await apiFetch(API_ROUTES.documents.byId(d.id), { method: "DELETE" });
     if (res.ok) setDocs((p) => p && p.filter((x) => x.id !== d.id));
-    else alert(isEs ? "No se pudo eliminar" : "Could not delete");
+    else notify("error", fd.deleteError);
   };
 
   const btn = "rounded-md border border-rule bg-surface px-2.5 py-1 text-[11px] font-bold text-ink-2 hover:border-ink-3 cursor-pointer";
@@ -65,7 +71,7 @@ function DocGroup({ parent, meId, isEs }: { parent: Parent; meId: string; isEs: 
       {adding && (
         <div className="mb-5">
           <FileDropzone files={files} onChange={setFiles} isEs={isEs} disabled={busy} />
-          {error && <div className="mt-2 text-[12px] text-red-600">{error}</div>}
+          {error && <div role="alert" className="mt-2 text-[12px] text-red-600">{error}</div>}
           <button
             onClick={upload}
             disabled={busy || !files.length}
@@ -103,6 +109,7 @@ function DocGroup({ parent, meId, isEs }: { parent: Parent; meId: string; isEs: 
           ))}
         </div>
       )}
+      {confirmDialog}
     </div>
   );
 }

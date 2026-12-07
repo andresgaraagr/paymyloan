@@ -5,6 +5,8 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useSite } from "@/app/components/layout/SiteShell";
 import { ChevronLeft } from "lucide-react";
+import { apiErrorFromBody } from "@/app/lib/apiErrors";
+import { apiErrorText, liveCopy } from "@/app/lib/liveCopy";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
@@ -43,10 +45,10 @@ export default function ActiveLoanDetailView() {
           if (scheduleJson.success) setSchedule(scheduleJson.data || []);
           if (balanceJson.success) setBalance(balanceJson.data);
         } else {
-          setError(contractJson.error?.message || (isEs ? "Error al cargar el contrato" : "Failed to load contract"));
+          setError(apiErrorText(apiErrorFromBody(contractJson, contractRes.status, liveCopy().forms.activeLoans.contractLoadError)));
         }
       } catch (err) {
-        setError(isEs ? "Error de red" : "Network error");
+        setError(apiErrorText(err));
       } finally {
         setIsLoading(false);
       }

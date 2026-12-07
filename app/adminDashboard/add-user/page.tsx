@@ -9,6 +9,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSite } from "@/app/components/layout/SiteShell";
 import { CheckCircle2 } from "lucide-react";
+import { FieldError, FormMessage, INPUT_ERROR_CLASS } from "@/app/components/ambos/FormFeedback";
+import { apiErrorMessage } from "@/app/lib/apiErrors";
+import { rules, validate, validationMessage, hasErrors, type ValidationError } from "@/app/lib/validation";
 
 function AddUserContent() {
   const { t } = useSite();
@@ -30,14 +33,19 @@ function AddUserContent() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [emailError, setEmailError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<"name" | "email" | "phone", ValidationError>>>({});
+  const fieldMsg = (k: "name" | "email" | "phone") => validationMessage(t.validation, fieldErrors[k]);
   const [need2fa, setNeed2fa] = useState(false);
   const [successData, setSuccessData] = useState<{ email: string; temporaryPassword?: string; emailSent?: boolean } | null>(null);
 
   const handleAddUser = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
     setError(null);
     setEmailError(null);
+    const errs = validate({ name, email, phone }, { name: [rules.required], email: [rules.required, rules.email], phone: [rules.phone] });
+    setFieldErrors(errs);
+    if (hasErrors(errs)) return;
+    setIsSubmitting(true);
 
     try {
       const data = await api<SafeUser & { temporaryPassword?: string; emailSent?: boolean }>(API_ROUTES.users.base, {
@@ -54,7 +62,7 @@ function AddUserContent() {
     } catch (err) {
       if (err instanceof ApiError && err.code === "EMAIL_TAKEN") setEmailError(ul.errorEmailTaken);
       else if (err instanceof ApiError && err.code === "TWO_FACTOR_REQUIRED") setNeed2fa(true);
-      else setError(err instanceof Error ? err.message : u.errorNetwork);
+      else setError(apiErrorMessage(t.apiErrors, err));
     } finally {
       setIsSubmitting(false);
     }
@@ -83,11 +91,7 @@ function AddUserContent() {
           
           {need2fa && <TwoFactorRequiredBanner onEnabled={() => setNeed2fa(false)} />}
 
-          {error && (
-            <div className="mb-6 rounded-lg border border-red-900/50 bg-red-900/20 px-4 py-3 text-sm text-red-500">
-              {error}
-            </div>
-          )}
+          <FormMessage type="error" className="mb-6">{error}</FormMessage>
 
           {successData ? (
             <div className="flex flex-col items-center justify-center py-6 text-center">
@@ -126,7 +130,7 @@ function AddUserContent() {
               </div>
             </div>
           ) : (
-            <form className="flex flex-col gap-6" onSubmit={handleAddUser}>
+            <form className="flex flex-col gap-6" onSubmit={handleAddUser} noValidate>
               
               {/* ROL */}
               <div>
@@ -150,11 +154,12 @@ function AddUserContent() {
                 <input 
                    type="text" 
                    value={name}
-                   onChange={(e) => setName(e.target.value)}
+                   onChange={(e) => { setName(e.target.value); setFieldErrors((f) => ({ ...f, name: undefined })); }}
                    placeholder={u.namePh}
-                   className={INPUT}
-                   required 
+                   aria-invalid={fieldErrors.name ? true : undefined}
+                   className={`${INPUT} ${fieldErrors.name ? INPUT_ERROR_CLASS : ""}`}
                  />
+                <FieldError message={fieldMsg("name")} />
               </div>
 
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
@@ -164,13 +169,12 @@ function AddUserContent() {
                   <input 
                      type="email" 
                      value={email}
-                     onChange={(e) => { setEmail(e.target.value); setEmailError(null); }}
+                     onChange={(e) => { setEmail(e.target.value); setEmailError(null); setFieldErrors((f) => ({ ...f, email: undefined })); }}
                      placeholder={u.emailPh}
-                     className={`${INPUT} ${emailError ? "border-red-500" : ""}`}
-                     aria-invalid={!!emailError}
-                     required 
+                     className={`${INPUT} ${emailError || fieldErrors.email ? INPUT_ERROR_CLASS : ""}`}
+                     aria-invalid={emailError || fieldErrors.email ? true : undefined}
                    />
-                  {emailError && <span className="mt-1 block text-xs text-red-500">{emailError}</span>}
+                  <FieldError message={fieldMsg("email") ?? emailError} />
                 </div>
 
                 {/* TELEFONO */}
@@ -179,14 +183,14 @@ function AddUserContent() {
                   <input 
                      type="tel" 
                      value={phone}
-                     onChange={(e) => setPhone(e.target.value)}
+                     onChange={(e) => { setPhone(e.target.value); setFieldErrors((f) => ({ ...f, phone: undefined })); }}
                      placeholder={u.phonePh}
                      maxLength={10}
                      inputMode="numeric"
-                     pattern="\d{10}"
-                     title={u.phoneHint}
-                     className={INPUT}
+                     aria-invalid={fieldErrors.phone ? true : undefined}
+                     className={`${INPUT} ${fieldErrors.phone ? INPUT_ERROR_CLASS : ""}`}
                    />
+                  <FieldError message={fieldMsg("phone")} />
                   <span className="text-[10px] text-ink-3 mt-1 block">{u.phoneHint}</span>
                 </div>
               </div>

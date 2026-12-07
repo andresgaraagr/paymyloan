@@ -8,6 +8,7 @@ import { enviarCRM } from "@/app/lib/crm";
 import ThemeToggle from "@/app/components/ambos/ThemeToggle";
 import LangToggle from "@/app/components/ambos/LangToggle";
 import SiteShell from "@/app/components/layout/SiteShell";
+import { FieldError } from "@/app/components/ambos/FormFeedback";
 
 type Campo = "intent" | "firstName" | "lastName" | "correo" | "telefono";
 type Errores = Partial<Record<Campo, string>>;
@@ -144,26 +145,31 @@ function PreRegisterContent() {
                   );
                 })}
               </div>
+              <div className="-mt-3 mb-4"><FieldError id="preregister-intent-error" message={errores.intent} /></div>
 
               <div className="mb-3.5 grid grid-cols-2 gap-3">
                 <div>
                   <label className={LABEL}>{f.firstName}</label>
-                  <input type="text" placeholder={f.firstNamePh} value={firstName} onChange={(e) => { setFirstName(e.target.value); limpiar("firstName"); }} aria-invalid={errores.firstName ? true : undefined} className={`${INPUT} ${errores.firstName ? INPUT_ERROR : ""}`} />
+                  <input type="text" placeholder={f.firstNamePh} value={firstName} onChange={(e) => { setFirstName(e.target.value); limpiar("firstName"); }} aria-invalid={errores.firstName ? true : undefined} aria-describedby={errores.firstName ? "preregister-firstName-error" : undefined} className={`${INPUT} ${errores.firstName ? INPUT_ERROR : ""}`} />
+                <FieldError id="preregister-firstName-error" message={errores.firstName} />
                 </div>
                 <div>
                   <label className={LABEL}>{f.lastName}</label>
-                  <input type="text" placeholder={f.lastNamePh} value={lastName} onChange={(e) => { setLastName(e.target.value); limpiar("lastName"); }} aria-invalid={errores.lastName ? true : undefined} className={`${INPUT} ${errores.lastName ? INPUT_ERROR : ""}`} />
+                  <input type="text" placeholder={f.lastNamePh} value={lastName} onChange={(e) => { setLastName(e.target.value); limpiar("lastName"); }} aria-invalid={errores.lastName ? true : undefined} aria-describedby={errores.lastName ? "preregister-lastName-error" : undefined} className={`${INPUT} ${errores.lastName ? INPUT_ERROR : ""}`} />
+                <FieldError id="preregister-lastName-error" message={errores.lastName} />
                 </div>
               </div>
 
               <div className="mb-3.5">
                 <label className={LABEL}>{f.email}</label>
-                <input type="email" placeholder={f.emailPh} value={correo} onChange={(e) => { setCorreo(e.target.value); limpiar("correo"); }} aria-invalid={errores.correo ? true : undefined} className={`${INPUT} ${errores.correo ? INPUT_ERROR : ""}`} />
+                <input type="email" placeholder={f.emailPh} value={correo} onChange={(e) => { setCorreo(e.target.value); limpiar("correo"); }} aria-invalid={errores.correo ? true : undefined} aria-describedby={errores.correo ? "preregister-correo-error" : undefined} className={`${INPUT} ${errores.correo ? INPUT_ERROR : ""}`} />
+                <FieldError id="preregister-correo-error" message={errores.correo} />
               </div>
 
               <div className="mb-[24px]">
                 <label className={LABEL}>{f.phone}</label>
-                <input type="tel" placeholder={f.phonePh} value={telefono} onChange={(e) => { setTelefono(e.target.value); limpiar("telefono"); }} aria-invalid={errores.telefono ? true : undefined} className={`${INPUT} ${errores.telefono ? INPUT_ERROR : ""}`} />
+                <input type="tel" placeholder={f.phonePh} value={telefono} onChange={(e) => { setTelefono(e.target.value); limpiar("telefono"); }} aria-invalid={errores.telefono ? true : undefined} aria-describedby={errores.telefono ? "preregister-telefono-error" : undefined} className={`${INPUT} ${errores.telefono ? INPUT_ERROR : ""}`} />
+                <FieldError id="preregister-telefono-error" message={errores.telefono} />
                 <div className="mt-[3px] text-[11px] text-ink-3">{f.phoneHint}</div>
               </div>
 

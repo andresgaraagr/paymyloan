@@ -3,8 +3,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Building2, Plus, ChevronDown } from 'lucide-react';
-import { api, ApiError } from '@/app/lib/apiFetch';
+import { api } from '@/app/lib/apiFetch';
 import { API_ROUTES } from '@/app/lib/endpoints';
+import { useSite } from "@/app/components/layout/SiteShell";
+import { apiErrorMessage } from "@/app/lib/apiErrors";
+import { apiErrorText } from "@/app/lib/liveCopy";
 
 interface EntityOption {
   id: string;
@@ -36,6 +39,8 @@ const toNumber = (v: string) => Number(v.replace(/[^0-9]/g, ''));
 const fmt = (n: number) => n.toLocaleString('en-US');
 
 export default function PreferencesView() {
+  const { t } = useSite();
+  const fp = t.forms.preferences;
   const [entities, setEntities] = useState<EntityOption[]>([]);
   const [selectedEntityId, setSelectedEntityId] = useState<string>('');
   const [loaded, setLoaded] = useState<LendingPreferences>(DEFAULTS);
@@ -72,7 +77,7 @@ export default function PreferencesView() {
         setEntities(list);
         if (list[0]) setSelectedEntityId(list[0].id);
       } catch (e) {
-        setMessage({ ok: false, text: e instanceof ApiError ? e.message : 'Could not load your entities.' });
+        setMessage({ ok: false, text: apiErrorText(e, (t) => ({ generic: t.forms.preferences.loadEntitiesError })) });
       } finally {
         setIsLoading(false);
       }
@@ -93,7 +98,7 @@ export default function PreferencesView() {
         applyPrefs(p);
         setMessage(null);
       } catch (e) {
-        if (!cancelled) setMessage({ ok: false, text: e instanceof ApiError ? e.message : 'Could not load preferences.' });
+        if (!cancelled) setMessage({ ok: false, text: apiErrorText(e, (t) => ({ generic: t.forms.preferences.loadError })) });
       }
     })();
     return () => { cancelled = true; };
@@ -123,9 +128,9 @@ export default function PreferencesView() {
         body: JSON.stringify(payload),
       });
       setLoaded(saved);
-      setMessage({ ok: true, text: 'Preferences saved.' });
+      setMessage({ ok: true, text: fp.saved });
     } catch (e) {
-      setMessage({ ok: false, text: e instanceof ApiError ? e.message : 'Could not save preferences.' });
+      setMessage({ ok: false, text: apiErrorMessage(t.apiErrors, e, { generic: fp.saveError }) });
     } finally {
       setIsSaving(false);
     }

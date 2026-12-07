@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useSite } from "@/app/components/layout/SiteShell";
 import { apiFetch } from "@/app/lib/apiFetch";
 import { API_ROUTES } from "@/app/lib/endpoints";
+import { computeChecklist } from "@/app/lib/borrowerChecklist";
 import { ToDo } from './BorrowerMainDashboard/ToDo';
 import { PaymentsTable } from './BorrowerMainDashboard/PaymentsTable';
 import { BorrowerCard } from './BorrowerMainDashboard/BorrowerCard';
@@ -20,10 +21,17 @@ export default function BorrowerDashboardView() {
     async function fetchDashboard() {
       try {
         // Consulta de perfil y contratos al backend usando la API de referencia
-        const [meRes, contractsRes] = await Promise.all([
+        // Las llamadas del checklist (tratos y entidad) van en el mismo Promise.all: sin parpadeo.
+        // Si una falla queda en null y ese item queda pendiente.
+        const [meRes, contractsRes, requestsRes, verificationRes] = await Promise.all([
           apiFetch(API_ROUTES.auth.me).catch(() => null),
-          apiFetch(API_ROUTES.contracts.base).catch(() => null)
+          apiFetch(API_ROUTES.contracts.base).catch(() => null),
+          apiFetch(`${API_ROUTES.borrowers.meLoanRequests}?pageSize=100`).catch(() => null),
+          apiFetch(API_ROUTES.borrowers.meVerification).catch(() => null)
         ]);
+        const dataOf = async (res: Response | null) =>
+          res && res.ok ? ((await res.json().catch(() => null))?.data ?? null) : null;
+        const checklist = computeChecklist(await dataOf(requestsRes), await dataOf(verificationRes));
 
         let userInitials = "US";
         let dealsClosed = 0;
@@ -53,12 +61,7 @@ export default function BorrowerDashboardView() {
             activeLoans,
             reportStatus: isEs ? "No iniciado" : "Not started"
           },
-          todoTasks: [
-            { label: isEs ? "Publica tu primer trato" : "Post your first deal", done: true },
-            { label: isEs ? "Agrega tu entidad" : "Add your entity", done: false },
-            { label: isEs ? "Vincula tu banco" : "Link a bank account", done: true },
-            { label: isEs ? "Puntaje de Credito" : "Credit Score", done: false }
-          ],
+          checklist,
           payments: { upcoming: [], recent: [] },
           alerts: [
             { message: isEs ? "Verifica tu entidad para publicar." : "Verify entity to post deals.", actionText: isEs ? "Verificar" : "Verify" }
@@ -79,10 +82,11 @@ export default function BorrowerDashboardView() {
       {/* Columna Principal (Izquierda) */}
       <div className="lg:col-span-2 flex flex-col gap-6">
         <h1 className="text-2xl font-bold text-ink mb-2">
-          {isEs ? "Es hora de " : "It's time to "}<span className="text-brand-purple">{isEs ? "arrancar." : "get fired."}</span>
+          {dict.dashboardBorrower.checklist.heroPrefix}<span className="text-brand-purple">{dict.dashboardBorrower.checklist.heroAccent}</span>
         </h1>
 
-        <ToDo dict={dict} tasks={data.todoTasks} />
+        {/* Con trato y entidad completos se oculta toda la tarjeta (checklist, contactos y mascota). El h1 queda. */}
+        {!data.checklist.allDone && <ToDo dict={dict} checklist={data.checklist} />}
 
         {/* Banner estatico: Got a new deal? */}
         <div className="bg-surface border border-rule-strong rounded-xl p-6 flex justify-between items-center shadow-card">
@@ -121,7 +125,7 @@ export default function BorrowerDashboardView() {
       </div>
 
       {/* Sidebar (Derecha) */}
-      <div className="flex flex-col gap-6 mt-14">
+      <div className="flex flex-col gap-6 lg:mt-14">
         <BorrowerCard dict={dict} user={data.user} stats={data.stats} />
         <BorrowerWaitingOnYou dict={dict} alerts={data.alerts} />
       </div>

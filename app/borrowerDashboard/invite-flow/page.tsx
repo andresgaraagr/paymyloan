@@ -4,6 +4,9 @@ import { apiFetch } from "@/app/lib/apiFetch";
 import { useState } from "react";
 import SiteShell, { useSite } from "@/app/components/layout/SiteShell";
 import { API_ROUTES } from "@/app/lib/endpoints";
+import { FieldError, FormMessage } from "@/app/components/ambos/FormFeedback";
+import { apiErrorMessage } from "@/app/lib/apiErrors";
+import { rules, validate, validationMessage, type ValidationError } from "@/app/lib/validation";
 
 function InviteFlowContent() {
   const { t } = useSite();
@@ -12,10 +15,15 @@ function InviteFlowContent() {
   const [inviteEmail, setInviteEmail] = useState("");
   const [isInviting, setIsInviting] = useState(false);
   const [lenderFound, setLenderFound] = useState(false);
+  const [emailError, setEmailError] = useState<ValidationError | undefined>();
+  const [error, setError] = useState<string | null>(null);
 
   const handleInviteLender = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!inviteEmail) return;
+    setError(null);
+    const errs = validate({ email: inviteEmail }, { email: [rules.required, rules.email] });
+    setEmailError(errs.email);
+    if (errs.email) return;
 
     setIsInviting(true);
 
@@ -35,6 +43,7 @@ function InviteFlowContent() {
       setInviteEmail("");
     } catch (e) {
       console.error("Error al invitar prestamista:", e);
+      setError(apiErrorMessage(t.apiErrors, e));
     } finally {
       setIsInviting(false);
     }
@@ -169,14 +178,15 @@ function InviteFlowContent() {
             </div>
             <div className="text-[12px] text-[#8898aa] mb-[10px]">{inv.view2.haveLenderHint}</div>
             
-            <form onSubmit={handleInviteLender} className="flex flex-col sm:flex-row gap-[8px]">
+            <form onSubmit={handleInviteLender} noValidate className="flex flex-col sm:flex-row gap-[8px]">
               <input 
                 type="email" 
                 placeholder="lender@email.com" 
                 value={inviteEmail}
-                onChange={(e) => setInviteEmail(e.target.value)}
+                onChange={(e) => { setInviteEmail(e.target.value); setEmailError(undefined); }}
                 disabled={lenderFound || isInviting}
-                className="flex-1 w-full p-[10px_14px] border border-[#e6ebf1] rounded-[6px] text-[13px] outline-none text-[#0a2540] focus:border-[#635bff] disabled:bg-[#f6f9fc]" 
+                aria-invalid={emailError ? true : undefined}
+                className={`flex-1 w-full p-[10px_14px] border ${emailError ? "border-crit" : "border-[#e6ebf1]"} rounded-[6px] text-[13px] outline-none text-[#0a2540] focus:border-[#635bff] disabled:bg-[#f6f9fc]`} 
               />
               <button 
                 disabled={lenderFound || isInviting}
@@ -185,6 +195,8 @@ function InviteFlowContent() {
                 {isInviting ? t.inviteModal.sending : inv.view2.inviteBtn}
               </button>
             </form>
+            <FieldError message={validationMessage(t.validation, emailError)} />
+            <FormMessage type="error" className="mt-[8px]">{error}</FormMessage>
           </div>
 
           {/* State: lender found / invited */}

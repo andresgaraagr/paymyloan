@@ -10,6 +10,10 @@ import { API_ROUTES } from "@/app/lib/endpoints";
 import QuoteHistory from "@/app/components/ambos/QuoteHistory";
 import PropertyGallery from "@/app/components/ambos/PropertyGallery";
 import NegotiateForm from "./NegotiateForm";
+import { apiErrorMessage, apiErrorFromBody } from "@/app/lib/apiErrors";
+import { notify } from "@/app/components/ambos/Toast";
+import { useConfirm } from "@/app/components/ambos/ConfirmDialog";
+import { apiErrorText } from "@/app/lib/liveCopy";
 
 export default function DealView() {
   const params = useParams();
@@ -65,7 +69,7 @@ export default function DealView() {
             setDeal(dJson.data);
           } else {
             console.error("Error lógico en la API de Deal:", dJson);
-            setErrorMsg(dJson.error?.message || "Error al cargar el trato");
+            setErrorMsg(apiErrorText(apiErrorFromBody(dJson)));
           }
         } else {
           console.error(`Error HTTP ${dealRes.status} al pedir el trato:`, await dealRes.text());
@@ -105,9 +109,10 @@ export default function DealView() {
       })
       .catch(() => {});
   }, [id, deal?.status]);
+  const [confirm, confirmDialog] = useConfirm();
 
   const handleSelectQuote = async (quoteId: string, offerRoundId?: string) => {
-    if (!confirm(isEs ? "¿Estás seguro de aceptar esta oferta? Esto creará el contrato formal automáticamente." : "Are you sure you want to accept this offer? This will automatically create the formal contract.")) return;
+    if (!(await confirm({ title: t.forms.acceptOffer.title, message: t.forms.acceptOffer.confirm, confirmLabel: t.forms.acceptOffer.confirmLabel }))) return;
     
     setIsSelecting(true);
     try {
@@ -115,15 +120,16 @@ export default function DealView() {
       const res = await apiFetch(selectUrl, { method: "POST", body: JSON.stringify({ offerRoundId }) });
       
       if (res.ok) {
-        alert(isEs ? "¡Oferta aceptada con éxito! Redirigiendo a tus contratos..." : "Offer accepted successfully! Redirecting to your contracts...");
+        notify("success", t.forms.acceptOffer.accepted);
         router.push("/borrowerDashboard");
       } else {
         const err = await res.json();
-        alert(err.error?.message || "Error al aceptar la oferta");
+        notify("error", apiErrorMessage(t.apiErrors, apiErrorFromBody(err, res.status, t.forms.acceptOffer.error)));
         setReloadKey((k) => k + 1); // la oferta pudo cambiar: mostrar la vigente
       }
     } catch (error) {
       console.error("Error seleccionando la oferta:", error);
+      notify("error", apiErrorMessage(t.apiErrors, error));
     } finally {
       setIsSelecting(false);
     }
@@ -520,6 +526,7 @@ export default function DealView() {
           </div>
         </div>
       )}
+      {confirmDialog}
     </div>
   );
 }

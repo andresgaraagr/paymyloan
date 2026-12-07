@@ -4,6 +4,7 @@ import { api, ApiError } from "@/app/lib/apiFetch";
 import type { Paginated } from "@/app/types/api";
 import { useSite } from "@/app/components/layout/SiteShell";
 import { affText } from "@/app/lib/affiliates";
+import { apiErrorMessage } from "@/app/lib/apiErrors";
 
 export function Title({ children }: { children: React.ReactNode }) {
   return <h1 className="mb-6 text-[22px] font-[800] tracking-[-0.3px] text-ink">{children}</h1>;
@@ -41,7 +42,7 @@ export function PagedTable<T>({ url, extra = {}, cols, row }: {
   url: string; extra?: Record<string, string>;
   cols: string[]; row: (item: T) => React.ReactNode[];
 }) {
-  const { lang } = useSite();
+  const { t, lang } = useSite();
   const a = affText(lang);
   const [page, setPage] = useState(1);
   const [data, setData] = useState<Paginated<T> | null>(null);
@@ -57,7 +58,7 @@ export function PagedTable<T>({ url, extra = {}, cols, row }: {
         if (!vigente) return;
         // 404 = sin datos / modulo no disponible: lista vacia, no error.
         if (e instanceof ApiError && e.status === 404) { setData({ items: [], page: 1, pageSize: 20, total: 0, totalPages: 1 }); setError(null); }
-        else setError(e instanceof Error ? e.message : "error");
+        else setError(apiErrorMessage(t.apiErrors, e));
       });
     return () => { vigente = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps

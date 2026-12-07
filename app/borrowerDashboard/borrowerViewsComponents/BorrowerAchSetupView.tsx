@@ -6,12 +6,13 @@ import Link from "next/link";
 import { useSite } from "@/app/components/layout/SiteShell";
 import { API_ROUTES } from "@/app/lib/endpoints";
 import { apiFetch } from "@/app/lib/apiFetch";
+import { notify } from "@/app/components/ambos/Toast";
 
 export default function BorrowerAchSetupView() {
   const params = useParams();
   const contractId = params?.id as string;
   const router = useRouter();
-  const { lang } = useSite();
+  const { lang, t } = useSite();
   const isEs = lang === "es";
 
   const [contract, setContract] = useState<any>(null);
@@ -64,7 +65,7 @@ export default function BorrowerAchSetupView() {
     setIsSubmitting(true);
     // Simula el POST a un endpoint de ACH
     setTimeout(() => {
-      alert(isEs ? "Pagos automaticos configurados con exito." : "Automatic payments configured successfully.");
+      notify("success", t.forms.toasts.autopaySet);
       router.push("/borrowerDashboard");
     }, 1500);
   };

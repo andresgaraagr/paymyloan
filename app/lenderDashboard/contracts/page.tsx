@@ -5,6 +5,7 @@ import { api, toList } from "@/app/lib/apiFetch";
 import Link from "next/link";
 import { useSite } from "@/app/components/layout/SiteShell";
 import { useEffect, useState } from "react";
+import { apiErrorText } from "@/app/lib/liveCopy";
 
 // Interfaces basadas en la respuesta de Prisma / Backend
 interface PropertyData {
@@ -55,7 +56,7 @@ function ContractsContent() {
         const page = await api<any>(`${API_ROUTES.contracts.base}?pageSize=100`);
         setContracts(toList<ContractItem>(page));
       } catch (err) {
-        setError(err instanceof Error ? err.message : c.errorNetwork);
+        setError(apiErrorText(err));
       } finally {
         setIsLoading(false);
       }

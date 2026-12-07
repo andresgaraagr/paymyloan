@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { api, ApiError } from "./apiFetch";
 import { API_ROUTES } from "./endpoints";
 import type { MyAffiliate } from "@/app/types/api";
+import { apiErrorText } from "@/app/lib/liveCopy";
 
 export const fmtCents = (c = 0, currency = "USD") =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: currency.toUpperCase() }).format(c / 100);
@@ -26,7 +27,7 @@ export function useAffiliate() {
     } catch (e) {
       // 404 = el back aun no tiene el modulo o no hay perfil: se trata como "no afiliado", sin error.
       if (e instanceof ApiError && e.status === 404) setMe({ isAffiliate: false, status: null });
-      else setError(e instanceof Error ? e.message : "error");
+      else setError(apiErrorText(e));
     }
   }, []);
   useEffect(() => { void reload(); }, [reload]);
@@ -37,7 +38,7 @@ export function useAffiliate() {
       await api(url, { method });
       await reload();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "error");
+      setError(apiErrorText(e));
     } finally {
       setBusy(false);
     }

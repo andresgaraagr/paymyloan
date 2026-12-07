@@ -7,6 +7,8 @@ import { Lock } from "lucide-react";
 import { api } from "@/app/lib/apiFetch";
 import { API_ROUTES } from "@/app/lib/endpoints";
 import type { SubscriptionView } from "@/app/types/api";
+import { apiErrorMessage } from "@/app/lib/apiErrors";
+import { apiErrorText } from "@/app/lib/liveCopy";
 
 export default function BillingPage() {
   return (
@@ -26,7 +28,7 @@ function BillingContent() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    api<SubscriptionView>(API_ROUTES.subscription.me).then(setSub).catch((e) => setError(e.message));
+    api<SubscriptionView>(API_ROUTES.subscription.me).then(setSub).catch((e) => setError(apiErrorText(e)));
   }, []);
 
   const act = async (url: string) => {
@@ -36,7 +38,7 @@ function BillingContent() {
       await api(url, { method: "POST" });
       setSub(await api<SubscriptionView>(API_ROUTES.subscription.me));
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Error");
+      setError(apiErrorMessage(t.apiErrors, e));
     } finally {
       setBusy(false);
     }

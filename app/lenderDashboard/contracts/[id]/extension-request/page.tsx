@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useSite } from "@/app/components/layout/SiteShell";
 import { API_ROUTES } from "@/app/lib/endpoints";
 import { ChevronLeft } from "lucide-react";
+import { notify } from "@/app/components/ambos/Toast";
 
 export default function LenderExtensionPage() {
   return <LenderExtensionContent />;
@@ -42,7 +43,7 @@ function LenderExtensionContent() {
     setIsSubmitting(true);
     try {
       await new Promise(resolve => setTimeout(resolve, 1000));
-      alert(isEs ? "Oferta de extensión enviada al prestatario." : "Extension offer sent to borrower.");
+      notify("success", t.forms.toasts.extensionOfferSent);
       router.push(`/lenderDashboard/contracts/${contractId}`);
     } catch (e) {
       console.error(e);

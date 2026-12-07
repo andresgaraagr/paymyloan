@@ -8,6 +8,11 @@ import { useState, useEffect } from "react";
 import { useSite } from "@/app/components/layout/SiteShell";
 import DocumentVault from "@/app/components/ambos/DocumentVault";
 import ContractDates from "./ContractDates";
+import { apiErrorMessage, apiErrorFromBody } from "@/app/lib/apiErrors";
+import { notify } from "@/app/components/ambos/Toast";
+import { useConfirm } from "@/app/components/ambos/ConfirmDialog";
+import { FieldError, FormMessage } from "@/app/components/ambos/FormFeedback";
+import { apiErrorText } from "@/app/lib/liveCopy";
 
 
 // Interfaces basadas en la respuesta del backend
@@ -68,6 +73,10 @@ function ContractDetailContent() {
   const [isResending, setIsResending] = useState(false);
   const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
   const [cancelReason, setCancelReason] = useState("");
+  const [cancelReasonError, setCancelReasonError] = useState<string | null>(null);
+  const [cancelError, setCancelError] = useState<string | null>(null);
+  const [confirm, confirmDialog] = useConfirm();
+  const fc = t.forms.contract;
   const [isCanceling, setIsCanceling] = useState(false);
 
   useEffect(() => {
@@ -90,7 +99,7 @@ function ContractDetailContent() {
         if (contractJson.success) {
           setContract(contractJson.data);
         } else {
-          throw new Error(contractJson.error?.message || cd.errorFetch);
+          throw apiErrorFromBody(contractJson, contractRes.status, cd.errorFetch);
         }
 
         // Intentamos cargar el calendario de pagos (schedule) si el endpoint existe
@@ -107,7 +116,7 @@ function ContractDetailContent() {
         }
 
       } catch (err) {
-        setError(err instanceof Error ? err.message : cd.errorNetwork);
+        setError(apiErrorText(err));
       } finally {
         setIsLoading(false);
       }
@@ -161,17 +170,19 @@ function ContractDetailContent() {
       await api(API_ROUTES.contracts.terms(contractId), { method: "POST", body: JSON.stringify(body) });
       setReload((n) => n + 1);
     } catch (err) {
-      alert(err instanceof Error ? err.message : "Error");
+      notify("error", apiErrorMessage(t.apiErrors, err));
     } finally {
       setIsResending(false);
     }
   };
 
   const handleConfirmCancel = async () => {
+    setCancelError(null);
     if (!cancelReason.trim()) {
-      alert(lang === "es" ? "Por favor ingresa un motivo." : "Please enter a reason.");
+      setCancelReasonError(t.validation.required);
       return;
     }
+    setCancelReasonError(null);
     setIsCanceling(true);
     try {
       const token = localStorage.getItem("accessToken") || "";
@@ -182,15 +193,15 @@ function ContractDetailContent() {
       });
       const json = await res.json();
       if (json.success) {
-        alert(lang === "es" ? "Contrato cancelado exitosamente." : "Contract canceled successfully.");
+        notify("success", fc.canceled);
         setContract(prev => prev ? { ...prev, status: "CANCELLED" } : null);
         setIsCancelModalOpen(false);
         setCancelReason("");
       } else {
-        alert(json.error?.message || (lang === "es" ? "Error al cancelar" : "Error canceling contract"));
+        setCancelError(apiErrorMessage(t.apiErrors, apiErrorFromBody(json, res.status, fc.cancelError)));
       }
     } catch (err) {
-      alert(lang === "es" ? "Error de red" : "Network error");
+      setCancelError(apiErrorMessage(t.apiErrors, err));
     } finally {
       setIsCanceling(false);
     }
@@ -219,8 +230,8 @@ function ContractDetailContent() {
   const currentPayments = payments.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
   const handleMarkAsPaid = async (payment: PaymentData) => {
-    const confirmMsg = lang === "es" ? `¿Registrar pago por ${formatCurrency(payment.totalDue)}?` : `Log payment for ${formatCurrency(payment.totalDue)}?`;
-    if (!window.confirm(confirmMsg)) return;
+    const confirmMsg = fc.markPaidConfirm.replace("{amount}", formatCurrency(payment.totalDue));
+    if (!(await confirm({ message: confirmMsg, confirmLabel: fc.markPaidLabel }))) return;
 
     try {
       const token = localStorage.getItem("accessToken") || "";
@@ -239,21 +250,21 @@ function ContractDetailContent() {
       
       const json = await res.json();
       if (json.success) {
-        alert(lang === "es" ? "Pago registrado exitosamente" : "Payment registered successfully");
+        notify("success", t.forms.payment.registered);
         // Refrescamos el estado localmente para reflejar el cambio sin recargar la página
         setPayments(prev => prev.map(p => p.id === payment.id ? { ...p, status: "PAID" } : p));
       } else {
-        alert(json.error?.message || (lang === "es" ? "Error al registrar el pago" : "Error registering payment"));
+        notify("error", apiErrorMessage(t.apiErrors, apiErrorFromBody(json, res.status, t.forms.payment.error)));
       }
     } catch (err) {
       console.error(err);
-      alert(lang === "es" ? "Error de red" : "Network error");
+      notify("error", apiErrorMessage(t.apiErrors, err));
     }
   };
 
   const handleExportCSV = () => {
     if (!payments || payments.length === 0) {
-      alert(lang === "es" ? "No hay pagos para exportar." : "No payments to export.");
+      notify("warning", fc.noPaymentsToExport);
       return;
     }
 
@@ -576,13 +587,17 @@ function ContractDetailContent() {
             </p>
             <textarea
               value={cancelReason}
-              onChange={(e) => setCancelReason(e.target.value)}
+              onChange={(e) => { setCancelReason(e.target.value); setCancelReasonError(null); }}
               placeholder={lang === "es" ? "Motivo de cancelación..." : "Reason for cancellation..."}
-              className="mb-4 h-[80px] w-full resize-none rounded-md border border-rule px-3 py-2 text-[13px] text-ink outline-none transition-colors focus:border-crit"
+              aria-invalid={cancelReasonError ? true : undefined}
+              className={`h-[80px] w-full resize-none rounded-md border border-rule px-3 py-2 text-[13px] text-ink outline-none transition-colors focus:border-crit ${cancelReasonError ? "!border-crit" : ""}`}
             />
+            <FieldError message={cancelReasonError} />
+            {cancelError && <FormMessage type="error" className="mt-3">{cancelError}</FormMessage>}
+            <div className="mb-4" />
             <div className="flex justify-end gap-2">
               <button
-                onClick={() => setIsCancelModalOpen(false)}
+                onClick={() => { setIsCancelModalOpen(false); setCancelError(null); setCancelReasonError(null); }}
                 disabled={isCanceling}
                 className="cursor-pointer rounded-md border border-rule bg-surface px-4 py-2 text-sm font-semibold text-ink-2 transition-colors hover:bg-surface-2"
               >
@@ -599,6 +614,7 @@ function ContractDetailContent() {
           </div>
         </div>
       )}
+      {confirmDialog}
     </div>
   );
 }

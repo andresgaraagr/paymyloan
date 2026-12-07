@@ -7,6 +7,10 @@ import Link from "next/link";
 import { useSite } from "@/app/components/layout/SiteShell";
 import { API_ROUTES } from "@/app/lib/endpoints";
 import { ChevronLeft } from "lucide-react";
+import { FieldError, FormMessage } from "@/app/components/ambos/FormFeedback";
+import { rules, validate, validationMessage, hasErrors, type ValidationError } from "@/app/lib/validation";
+
+type DrawField = "drawAmount" | "drawDate" | "workDesc";
 
 export default function LenderDrawsPage() {
   return <LenderDrawsContent />;
@@ -27,6 +31,11 @@ function LenderDrawsContent() {
   const [workDesc, setWorkDesc] = useState("");
   const [isLogging, setIsLogging] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<DrawField, ValidationError>>>({});
+  const [logged, setLogged] = useState(false);
+  const fieldMsg = (k: DrawField) => validationMessage(t.validation, fieldErrors[k]);
+  const invalid = (k: DrawField) => (fieldErrors[k] ? true : undefined);
+  const errBorder = (k: DrawField) => (fieldErrors[k] ? "!border-crit" : "");
 
   useEffect(() => {
     if (contractId) {
@@ -47,13 +56,19 @@ function LenderDrawsContent() {
 
   const handleLogDraw = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!drawAmount || !drawDate || !workDesc.trim()) return;
+    const errs = validate(
+      { drawAmount, drawDate, workDesc },
+      { drawAmount: [rules.required, rules.number, rules.positive], drawDate: [rules.required], workDesc: [rules.required] },
+    );
+    setFieldErrors(errs);
+    if (hasErrors(errs)) return;
+    setLogged(false);
     
     setIsLogging(true);
     try {
       // Mock log action (Aquí iría la llamada POST real a la API en el futuro)
       await new Promise(resolve => setTimeout(resolve, 800));
-      alert(isEs ? "¡Retiro registrado exitosamente!" : "Draw logged successfully!");
+      setLogged(true);
       setDrawAmount("");
       setDrawDate("");
       setWorkDesc("");
@@ -189,7 +204,8 @@ function LenderDrawsContent() {
         <div className="text-[15px] font-[800] text-[#0a2540] mb-[4px]">{text.formTitle}</div>
         <div className="text-[13px] text-[#8898aa] mb-[20px]">{text.formSub}</div>
 
-        <form onSubmit={handleLogDraw}>
+        <form onSubmit={handleLogDraw} noValidate>
+          {logged && <FormMessage type="success" className="mb-[16px]">{t.forms.draw.logged}</FormMessage>}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-[14px] mb-[16px]">
             <div>
               <label className="block text-[11px] font-[700] text-[#8898aa] mb-[6px] uppercase tracking-[0.4px]">Draw #</label>
@@ -200,34 +216,37 @@ function LenderDrawsContent() {
             </div>
             <div>
               <label className="block text-[11px] font-[700] text-[#8898aa] mb-[6px] uppercase tracking-[0.4px]">{text.amount}</label>
-              <input 
+              <input aria-invalid={invalid("drawAmount")} 
                 type="number" 
                 value={drawAmount}
                 onChange={(e) => setDrawAmount(e.target.value)}
                 placeholder="Ej. 5000" 
-                className="w-full p-[10px_12px] border border-[#e6ebf1] rounded-[6px] text-[13px] font-sans text-[#0a2540] bg-white outline-none focus:border-[#635bff]"
+                className={`w-full p-[10px_12px] border border-[#e6ebf1] rounded-[6px] text-[13px] font-sans text-[#0a2540] bg-white outline-none focus:border-[#635bff] ${errBorder("drawAmount")}`}
               />
+              <FieldError message={fieldMsg("drawAmount")} />
             </div>
           </div>
 
           <div className="mb-[16px]">
             <label className="block text-[11px] font-[700] text-[#8898aa] mb-[6px] uppercase tracking-[0.4px]">{text.date}</label>
-            <input 
+            <input aria-invalid={invalid("drawDate")} 
               type="date" 
               value={drawDate}
               onChange={(e) => setDrawDate(e.target.value)}
-              className="w-full p-[10px_12px] border border-[#e6ebf1] rounded-[6px] text-[13px] font-sans text-[#0a2540] bg-white outline-none focus:border-[#635bff]"
+              className={`w-full p-[10px_12px] border border-[#e6ebf1] rounded-[6px] text-[13px] font-sans text-[#0a2540] bg-white outline-none focus:border-[#635bff] ${errBorder("drawDate")}`}
             />
+            <FieldError message={fieldMsg("drawDate")} />
           </div>
 
           <div className="mb-[16px]">
             <label className="block text-[11px] font-[700] text-[#8898aa] mb-[6px] uppercase tracking-[0.4px]">{text.workDesc}</label>
-            <textarea 
+            <textarea aria-invalid={invalid("workDesc")} 
               value={workDesc}
               onChange={(e) => setWorkDesc(e.target.value)}
               placeholder={isEs ? "Breve descripción de lo inspeccionado y fondeado..." : "Brief description of inspected and funded work..."} 
-              className="w-full p-[10px_12px] border border-[#e6ebf1] rounded-[6px] text-[13px] font-sans text-[#0a2540] bg-white h-[90px] resize-none outline-none focus:border-[#635bff]"
+              className={`w-full p-[10px_12px] border border-[#e6ebf1] rounded-[6px] text-[13px] font-sans text-[#0a2540] bg-white h-[90px] resize-none outline-none focus:border-[#635bff] ${errBorder("workDesc")}`}
             ></textarea>
+            <FieldError message={fieldMsg("workDesc")} />
           </div>
 
           <div className="flex gap-[10px] mt-4">

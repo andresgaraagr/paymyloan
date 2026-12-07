@@ -6,9 +6,11 @@ import { useSite } from "@/app/components/layout/SiteShell";
 import { API_ROUTES } from "@/app/lib/endpoints";
 import { apiFetch } from "@/app/lib/apiFetch";
 import CreateDealBanner from "./CreateDealBanner";
+import { apiErrorFromBody } from "@/app/lib/apiErrors";
+import { apiErrorText } from "@/app/lib/liveCopy";
 
 export default function BorrowerDealsListView() {
-  const { lang } = useSite();
+  const { lang, t } = useSite();
   const isEs = lang === "es";
 
   // Estados separados para Solicitudes (Loan Requests) y Contratos
@@ -32,7 +34,7 @@ export default function BorrowerDealsListView() {
   // ponytail: el backend puede ignorar sortBy/sortOrder; el sort local solo ordena dentro de la pagina
   const SORT = "sortBy=createdAt&sortOrder=desc";
   const byNewest = (a: any, b: any) => +new Date(b.createdAt || 0) - +new Date(a.createdAt || 0);
-  const errMsg = isEs ? "No se pudo cargar. Intenta de nuevo." : "Could not load. Please try again.";
+  const errMsg = t.forms.lists.loadError;
 
   // Fetch Loan Requests
   useEffect(() => {
@@ -49,7 +51,7 @@ export default function BorrowerDealsListView() {
             const activeRequests = (json.data.items || []).filter((req: any) => req.status !== "MATCHED").sort(byNewest);
             setLoanRequests(activeRequests);
             setReqTotalPages(json.data.totalPages || 1);
-          } else setReqError(json.message || errMsg);
+          } else setReqError(apiErrorText(apiErrorFromBody(json, res.status, errMsg)));
         } else setReqError(errMsg);
       } catch (error) {
         console.error("Error fetching loan requests:", error);
@@ -74,7 +76,7 @@ export default function BorrowerDealsListView() {
           if (json.success) {
             setContracts([...(json.data.items || [])].sort(byNewest));
             setContractTotalPages(json.data.totalPages || 1);
-          } else setContractError(json.message || errMsg);
+          } else setContractError(apiErrorText(apiErrorFromBody(json, res.status, errMsg)));
         } else setContractError(errMsg);
       } catch (error) {
         console.error("Error fetching contracts:", error);

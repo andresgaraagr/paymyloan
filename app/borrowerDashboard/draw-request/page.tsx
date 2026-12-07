@@ -5,6 +5,9 @@ import { useState, useEffect, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import SiteShell, { useSite } from "@/app/components/layout/SiteShell";
 import { API_ROUTES } from "@/app/lib/endpoints";
+import { FieldError, FormMessage } from "@/app/components/ambos/FormFeedback";
+import { notify } from "@/app/components/ambos/Toast";
+import { rules, validate, validationMessage, hasErrors, type ValidationError } from "@/app/lib/validation";
 
 function DrawRequestContent() {
   const { t, lang } = useSite();
@@ -22,6 +25,9 @@ function DrawRequestContent() {
   const [workDesc, setWorkDesc] = useState("");
   const [isLogging, setIsLogging] = useState(false);
   const [isNotifying, setIsNotifying] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<"amount" | "date" | "work", ValidationError>>>({});
+  const [logged, setLogged] = useState(false);
+  const fieldMsg = (k: "amount" | "date" | "work") => validationMessage(t.validation, fieldErrors[k]);
 
   useEffect(() => {
     if (contractId) {
@@ -40,13 +46,19 @@ function DrawRequestContent() {
 
   const handleLogDraw = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!drawAmount || !drawDate || !workDesc.trim()) return;
+    const errs = validate(
+      { amount: drawAmount, date: drawDate, work: workDesc },
+      { amount: [rules.required, rules.number, rules.positive], date: [rules.required], work: [rules.required] },
+    );
+    setFieldErrors(errs);
+    if (hasErrors(errs)) return;
+    setLogged(false);
     
     setIsLogging(true);
     try {
       // Mock log action
       await new Promise(resolve => setTimeout(resolve, 800));
-      alert("Draw logged successfully!");
+      setLogged(true);
       setDrawAmount("");
       setDrawDate("");
       setWorkDesc("");
@@ -62,7 +74,7 @@ function DrawRequestContent() {
     try {
       // Mock email notification trigger
       await new Promise(resolve => setTimeout(resolve, 800));
-      alert(dr.contactCard.successAlert);
+      notify("success", dr.contactCard.successAlert);
     } catch (error) {
       console.error(error);
     } finally {
@@ -152,7 +164,8 @@ function DrawRequestContent() {
         <div className="text-[15px] font-[800] text-[#0a2540] mb-[4px]">{dr.form.title}</div>
         <div className="text-[13px] text-[#8898aa] mb-[20px]">{dr.form.sub}</div>
 
-        <form onSubmit={handleLogDraw}>
+        <form onSubmit={handleLogDraw} noValidate>
+          {logged && <FormMessage type="success" className="mb-[16px]">{t.forms.draw.logged}</FormMessage>}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-[14px] mb-[16px]">
             <div>
               <label className="block text-[11px] font-[700] text-[#8898aa] mb-[6px] uppercase tracking-[0.4px]">{dr.form.drawNum}</label>
@@ -166,10 +179,12 @@ function DrawRequestContent() {
               <input 
                 type="number" 
                 value={drawAmount}
-                onChange={(e) => setDrawAmount(e.target.value)}
+                onChange={(e) => { setDrawAmount(e.target.value); setFieldErrors((f) => ({ ...f, amount: undefined })); }}
                 placeholder={dr.form.phAmount} 
-                className="w-full p-[10px_12px] border border-[#e6ebf1] rounded-[6px] text-[13px] font-sans text-[#0a2540] bg-white outline-none focus:border-[#635bff]"
+                aria-invalid={fieldErrors.amount ? true : undefined}
+                className={`w-full p-[10px_12px] border ${fieldErrors.amount ? "border-crit" : "border-[#e6ebf1]"} rounded-[6px] text-[13px] font-sans text-[#0a2540] bg-white outline-none focus:border-[#635bff]`}
               />
+              <FieldError message={fieldMsg("amount")} />
             </div>
           </div>
 
@@ -179,9 +194,11 @@ function DrawRequestContent() {
               <input 
                 type="date" 
                 value={drawDate}
-                onChange={(e) => setDrawDate(e.target.value)}
-                className="w-full p-[10px_12px] border border-[#e6ebf1] rounded-[6px] text-[13px] font-sans text-[#0a2540] bg-white outline-none focus:border-[#635bff]"
+                onChange={(e) => { setDrawDate(e.target.value); setFieldErrors((f) => ({ ...f, date: undefined })); }}
+                aria-invalid={fieldErrors.date ? true : undefined}
+                className={`w-full p-[10px_12px] border ${fieldErrors.date ? "border-crit" : "border-[#e6ebf1]"} rounded-[6px] text-[13px] font-sans text-[#0a2540] bg-white outline-none focus:border-[#635bff]`}
               />
+              <FieldError message={fieldMsg("date")} />
             </div>
             <div>
               <label className="block text-[11px] font-[700] text-[#8898aa] mb-[6px] uppercase tracking-[0.4px]">{dr.form.approvedVia}</label>
@@ -201,10 +218,12 @@ function DrawRequestContent() {
             <label className="block text-[11px] font-[700] text-[#8898aa] mb-[6px] uppercase tracking-[0.4px]">{dr.form.workCompleted}</label>
             <textarea 
               value={workDesc}
-              onChange={(e) => setWorkDesc(e.target.value)}
+              onChange={(e) => { setWorkDesc(e.target.value); setFieldErrors((f) => ({ ...f, work: undefined })); }}
               placeholder={dr.form.phWork} 
-              className="w-full p-[10px_12px] border border-[#e6ebf1] rounded-[6px] text-[13px] font-sans text-[#0a2540] bg-white h-[90px] resize-none outline-none focus:border-[#635bff]"
+              aria-invalid={fieldErrors.work ? true : undefined}
+              className={`w-full p-[10px_12px] border ${fieldErrors.work ? "border-crit" : "border-[#e6ebf1]"} rounded-[6px] text-[13px] font-sans text-[#0a2540] bg-white h-[90px] resize-none outline-none focus:border-[#635bff]`}
             ></textarea>
+            <FieldError message={fieldMsg("work")} />
           </div>
 
           <div className="flex gap-[10px]">

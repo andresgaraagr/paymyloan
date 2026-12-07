@@ -5,6 +5,8 @@ import { apiFetch, cerrarSesion } from "@/app/lib/apiFetch";
 import Link from "next/link";
 import { useSite } from "@/app/components/layout/SiteShell";
 import { useEffect, useState } from "react";
+import { apiErrorFromBody } from "@/app/lib/apiErrors";
+import { apiErrorText } from "@/app/lib/liveCopy";
 
 // Interfaces basadas en la respuesta de Prisma / Backend
 interface PropertyData {
@@ -66,10 +68,10 @@ function ContractsContent() {
         if (json.success) {
           setContracts(json.data.items || []);
         } else {
-          throw new Error(json.error?.message || c.errorFetch);
+          throw apiErrorFromBody(json, response.status, c.errorFetch);
         }
       } catch (err) {
-        setError(err instanceof Error ? err.message : c.errorNetwork);
+        setError(apiErrorText(err));
       } finally {
         setIsLoading(false);
       }

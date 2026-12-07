@@ -2,7 +2,9 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSite } from "@/app/components/layout/SiteShell";
+import { FieldError } from "@/app/components/ambos/FormFeedback";
 import { useProfileEdit } from "@/app/components/dashboards/settings/useProfileEdit";
+import AddRoleCard from "@/app/components/ambos/AddRoleCard";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
@@ -88,38 +90,41 @@ export default function SettingsView() {
           <div>
             <div className="text-[14px] font-[700] text-[#0a2540]">{s.profile.title}</div>
             <div className="mt-[2px] text-[12px] text-[#8898aa]">{s.profile.sub}</div>
-            {pe.error && <div className="text-[12px] text-[#dc2626]">{pe.error}</div>}
+            {pe.error && <div role="alert" className="text-[12px] text-[#dc2626]">{pe.error}</div>}
+            {!pe.editing && pe.saved && <div role="status" className="text-[12px] font-medium text-success">{t.forms.profile.saved}</div>}
           </div>
           <div className="flex gap-[8px]">
-            {pe.editing && <button onClick={pe.cancel} className="cursor-pointer rounded-[6px] border border-[#e6ebf1] bg-white px-[14px] py-[6px] font-sans text-[12px] font-[600] text-[#425466] hover:border-[#aab7c4]">Cancel</button>}
+            {pe.editing && <button onClick={pe.cancel} className="cursor-pointer rounded-[6px] border border-[#e6ebf1] bg-white px-[14px] py-[6px] font-sans text-[12px] font-[600] text-[#425466] hover:border-[#aab7c4]">{t.profileEdit.cancel}</button>}
             <button onClick={pe.editing ? pe.save : pe.start} disabled={pe.saving} className="cursor-pointer rounded-[6px] border border-[#e6ebf1] bg-white px-[14px] py-[6px] font-sans text-[12px] font-[600] text-[#425466] hover:border-[#aab7c4]">
-              {pe.editing ? (pe.saving ? "…" : "Save") : s.profile.edit}
+              {pe.editing ? (pe.saving ? "…" : t.profileEdit.save) : s.profile.edit}
             </button>
           </div>
         </div>
         <div className="flex items-center justify-between border-[#f0f4f8] p-[14px_22px]">
           <div className="text-[13px] font-[500] text-[#0a2540]">{s.profile.name}</div>
-          {pe.editing ? <input value={pe.form.name} onChange={(e) => pe.setForm({ ...pe.form, name: e.target.value })} className="w-[220px] rounded-[6px] border border-[#e6ebf1] px-[8px] py-[4px] text-[13px]" /> : <div className="text-[13px] text-[#8898aa]">{user?.name || "N/A"}</div>}
+          {pe.editing ? <div className="flex flex-col items-end"><input value={pe.form.name} onChange={(e) => pe.setForm({ ...pe.form, name: e.target.value })} className={`w-[220px] rounded-[6px] border ${pe.fieldError("name") ? "border-crit" : "border-[#e6ebf1]"} px-[8px] py-[4px] text-[13px]`} aria-invalid={pe.fieldError("name") ? true : undefined} /><FieldError message={pe.fieldError("name")} /></div> : <div className="text-[13px] text-[#8898aa]">{user?.name || "N/A"}</div>}
         </div>
         <div className="flex items-center justify-between border-t border-[#f0f4f8] p-[14px_22px]">
           <div className="text-[13px] font-[500] text-[#0a2540]">{s.profile.phone}</div>
-          {pe.editing ? <input value={pe.form.phone} onChange={(e) => pe.setForm({ ...pe.form, phone: e.target.value })} className="w-[220px] rounded-[6px] border border-[#e6ebf1] px-[8px] py-[4px] text-[13px]" /> : <div className="text-[13px] text-[#8898aa]">{user?.phone || s.profile.unassigned}</div>}
+          {pe.editing ? <div className="flex flex-col items-end"><input value={pe.form.phone} onChange={(e) => pe.setForm({ ...pe.form, phone: e.target.value })} className={`w-[220px] rounded-[6px] border ${pe.fieldError("phone") ? "border-crit" : "border-[#e6ebf1]"} px-[8px] py-[4px] text-[13px]`} aria-invalid={pe.fieldError("phone") ? true : undefined} /><FieldError message={pe.fieldError("phone")} /></div> : <div className="text-[13px] text-[#8898aa]">{user?.phone || s.profile.unassigned}</div>}
         </div>
         <div className="flex items-center justify-between border-t border-[#f0f4f8] p-[14px_22px]">
           <div className="text-[13px] font-[500] text-[#0a2540]">{s.profile.email}</div>
-          {pe.editing ? <input type="text" placeholder="" value={pe.form.email} onChange={(e) => pe.setForm({ ...pe.form, email: e.target.value })} className="w-[220px] rounded-[6px] border border-[#e6ebf1] px-[8px] py-[4px] text-[13px]" /> : <div className="text-[13px] text-[#8898aa]">{user?.email || "N/A"}</div>}
+          {pe.editing ? <div className="flex flex-col items-end"><input type="text" placeholder="" value={pe.form.email} onChange={(e) => pe.setForm({ ...pe.form, email: e.target.value })} className={`w-[220px] rounded-[6px] border ${pe.fieldError("email") ? "border-crit" : "border-[#e6ebf1]"} px-[8px] py-[4px] text-[13px]`} aria-invalid={pe.fieldError("email") ? true : undefined} /><FieldError message={pe.fieldError("email")} /></div> : <div className="text-[13px] text-[#8898aa]">{user?.email || "N/A"}</div>}
         </div>
         <div className="flex items-center justify-between border-t border-[#f0f4f8] p-[14px_22px]">
           <div className="text-[13px] font-[500] text-[#0a2540]">{s.profile.pass}</div>
-          {pe.editing ? <input type="password" placeholder="New password" value={pe.form.newPassword} onChange={(e) => pe.setForm({ ...pe.form, newPassword: e.target.value })} className="w-[220px] rounded-[6px] border border-[#e6ebf1] px-[8px] py-[4px] text-[13px]" /> : <div className="text-[13px] text-[#8898aa]">••••••••</div>}
+          {pe.editing ? <div className="flex flex-col items-end"><input type="password" placeholder={t.forms.profile.newPasswordPh} value={pe.form.newPassword} onChange={(e) => pe.setForm({ ...pe.form, newPassword: e.target.value })} className={`w-[220px] rounded-[6px] border ${pe.fieldError("newPassword") ? "border-crit" : "border-[#e6ebf1]"} px-[8px] py-[4px] text-[13px]`} aria-invalid={pe.fieldError("newPassword") ? true : undefined} /><FieldError message={pe.fieldError("newPassword")} /></div> : <div className="text-[13px] text-[#8898aa]">••••••••</div>}
         </div>
         {pe.needsCurrent && (
           <div className="flex items-center justify-between border-t border-[#f0f4f8] p-[14px_22px]">
-            <div className="text-[13px] font-[500] text-[#0a2540]">Current password</div>
-            <input type="password" placeholder="Required for email/password" value={pe.form.currentPassword} onChange={(e) => pe.setForm({ ...pe.form, currentPassword: e.target.value })} className="w-[220px] rounded-[6px] border border-[#e6ebf1] px-[8px] py-[4px] text-[13px]" />
+            <div className="text-[13px] font-[500] text-[#0a2540]">{t.profileEdit.currentPassword}</div>
+            <div className="flex flex-col items-end"><input type="password" placeholder={t.forms.profile.currentPasswordPh} value={pe.form.currentPassword} onChange={(e) => pe.setForm({ ...pe.form, currentPassword: e.target.value })} className={`w-[220px] rounded-[6px] border ${pe.fieldError("currentPassword") ? "border-crit" : "border-[#e6ebf1]"} px-[8px] py-[4px] text-[13px]`} aria-invalid={pe.fieldError("currentPassword") ? true : undefined} /><FieldError message={pe.fieldError("currentPassword")} /></div>
           </div>
         )}
       </div>
+
+      <AddRoleCard />
 
       {/* Verification */}
       <div className="mb-[16px] overflow-hidden rounded-[10px] border border-[#e6ebf1] bg-white">

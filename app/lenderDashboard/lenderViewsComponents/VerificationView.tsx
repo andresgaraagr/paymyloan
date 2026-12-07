@@ -3,11 +3,14 @@
 import { useState, useEffect } from "react";
 import { useSite } from "@/app/components/layout/SiteShell";
 import type { LenderCompany } from "@/app/types/api";
+import { apiErrorMessage, apiErrorFromBody } from "@/app/lib/apiErrors";
+import { notify } from "@/app/components/ambos/Toast";
+import { apiErrorText } from "@/app/lib/liveCopy";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
 export default function VerificationView() {
-  const { lang } = useSite();
+  const { t, lang } = useSite();
   const isEs = lang === "es";
 
   const [selectedTier, setSelectedTier] = useState<"business" | "full">("business");
@@ -60,7 +63,7 @@ export default function VerificationView() {
         const token = localStorage.getItem("accessToken") || "";
         const res = await fetch(`${BASE_URL}/api/lenders/me/companies/${companyId}/verification`, { headers: { Authorization: `Bearer ${token}` } });
         const json = await res.json();
-        if (!json.success) throw new Error(json.error?.message || "Error");
+        if (!json.success) throw apiErrorFromBody(json, res.status);
         if (!current) return;
         const v = json.data;
         setError(null);
@@ -77,7 +80,7 @@ export default function VerificationView() {
         setLoadedId(companyId);
       } catch (err) {
         console.error("Error fetching verification status", err);
-        if (current) setError(err instanceof Error ? err.message : "Error");
+        if (current) setError(apiErrorText(err));
       } finally {
         if (current) setIsLoading(false);
       }
@@ -114,7 +117,7 @@ export default function VerificationView() {
           })
         });
         const createJson = await createRes.json();
-        if (!createJson.success) throw new Error(createJson.error?.message || "Error al crear la entidad");
+        if (!createJson.success) throw apiErrorFromBody(createJson, createRes.status);
         currentCompanyId = createJson.data.id;
         // Si el envío de abajo falla, el reintento reutiliza esta empresa
         setCompanyId(currentCompanyId);
@@ -138,12 +141,12 @@ export default function VerificationView() {
       
       if (verifJson.success) {
         setVerificationStatus(verifJson.data.status);
-        alert(isEs ? "Solicitud de verificación enviada exitosamente" : "Verification request submitted successfully");
+        notify("success", t.forms.toasts.verificationSent);
       } else {
-        throw new Error(verifJson.error?.message || "Error al enviar la verificación");
+        throw apiErrorFromBody(verifJson, verifRes.status);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error de red desconocido");
+      setError(apiErrorMessage(t.apiErrors, err));
     } finally {
       setIsSubmitting(false);
     }

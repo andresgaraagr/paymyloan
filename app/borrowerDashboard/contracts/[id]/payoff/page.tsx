@@ -6,6 +6,9 @@ import Link from "next/link";
 import SiteShell, { useSite } from "@/app/components/layout/SiteShell";
 import { apiFetch } from "@/app/lib/apiFetch";
 import { API_ROUTES } from "@/app/lib/endpoints";
+import { apiErrorMessage, apiErrorFromBody } from "@/app/lib/apiErrors";
+import { notify } from "@/app/components/ambos/Toast";
+import { apiErrorText } from "@/app/lib/liveCopy";
 
 export default function PayoffRequestPage() {
   return (
@@ -49,13 +52,13 @@ function PayoffRequestContent() {
         const contractJson = await contractRes.json();
         const balanceJson = await balanceRes.json();
 
-        if (!contractJson.success) throw new Error(contractJson.error?.message || "Error al cargar contrato");
-        if (!balanceJson.success) throw new Error(balanceJson.error?.message || "Error al cargar saldo");
+        if (!contractJson.success) throw apiErrorFromBody(contractJson, contractRes.status);
+        if (!balanceJson.success) throw apiErrorFromBody(balanceJson, balanceRes.status);
 
         setContract(contractJson.data);
         setBalance(balanceJson.data);
       } catch (err) {
-        setError(err instanceof Error ? err.message : po.errorNetwork);
+        setError(apiErrorText(err));
       } finally {
         setIsLoading(false);
       }
@@ -69,10 +72,10 @@ function PayoffRequestContent() {
     try {
       // Simulacion de la peticion de generacion del PDF (la API no expone un POST de payoff directo por ahora)
       await new Promise(resolve => setTimeout(resolve, 1000));
-      alert(po.successAlert);
+      notify("success", po.successAlert);
       router.push(`/borrowerDashboard/contracts/${contractId || ''}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : po.errorNetwork);
+      setError(apiErrorMessage(t.apiErrors, err));
     } finally {
       setIsSubmitting(false);
     }

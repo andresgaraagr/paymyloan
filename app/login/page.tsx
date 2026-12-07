@@ -9,6 +9,9 @@ import SiteShell, { useSite } from "@/app/components/layout/SiteShell";
 import PreRegisterForm from "@/app/components/landing/PreRegisterForm";
 import { API_ROUTES } from "@/app/lib/endpoints";
 import { api, cerrarSesion } from "@/app/lib/apiFetch";
+import { apiErrorMessage, throwIfNotOk } from "@/app/lib/apiErrors";
+import { rules, validate, validationMessage, hasErrors, type ValidationError } from "@/app/lib/validation";
+import { FieldError, INPUT_ERROR_CLASS } from "@/app/components/ambos/FormFeedback";
 import { ACTIVE_DASHBOARD_KEY, HOME_BY_ROLE, isDualLenderBorrower, savedDashboardFor } from "@/app/lib/roles";
 import type { Me } from "@/app/types/api";
 
@@ -26,6 +29,8 @@ function LoginContent() {
   // Estados de UI
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<"email" | "password" | "code", ValidationError>>>({});
+  const fieldMsg = (k: "email" | "password" | "code") => validationMessage(siteT.validation, fieldErrors[k]);
 
   // Estados para 2FA
   const [needs2FA, setNeeds2FA] = useState(false);
@@ -120,8 +125,11 @@ function LoginContent() {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsLoading(true);
     setError(null);
+    const errs = validate({ email, password }, { email: [rules.required, rules.email], password: [rules.required] });
+    setFieldErrors(errs);
+    if (hasErrors(errs)) return;
+    setIsLoading(true);
 
     try {
       const response = await fetch(API_ROUTES.auth.login, {
@@ -129,11 +137,8 @@ function LoginContent() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
       });
+      await throwIfNotOk(response);
       const json = await response.json();
-
-      if (!response.ok) {
-        throw new Error(json.error?.message || t.errorDefault);
-      }
 
       if (json.data.requiresTwoFactor) {
         setNeeds2FA(true);
@@ -142,7 +147,7 @@ function LoginContent() {
         await processSuccessfulLogin(json.data);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : t.errorNetwork);
+      setError(apiErrorMessage(siteT.apiErrors, err));
     } finally {
       setIsLoading(false);
     }
@@ -150,8 +155,11 @@ function LoginContent() {
 
   const handle2FASubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsLoading(true);
     setError(null);
+    const errs = validate({ code: totpCode }, { code: [rules.required, rules.code] });
+    setFieldErrors(errs);
+    if (hasErrors(errs)) return;
+    setIsLoading(true);
 
     try {
       const response = await fetch(API_ROUTES.auth.login2fa, {
@@ -159,15 +167,13 @@ function LoginContent() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ pendingToken, code: totpCode }),
       });
+      await throwIfNotOk(response);
       const json = await response.json();
-
-      if (!response.ok) {
-        throw new Error(json.error?.message || t.error2FA);
-      }
 
       await processSuccessfulLogin(json.data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : t.errorNetwork);
+      // pendingToken vencido (2 min): hay que volver a escribir la contraseña.
+      setError(apiErrorMessage(siteT.apiErrors, err, { INVALID_2FA_CODE: t.error2FA, INVALID_TOKEN: siteT.forms.login.pendingExpired }));
     } finally {
       setIsLoading(false);
     }
@@ -217,7 +223,7 @@ function LoginContent() {
           )}
 
           {!needs2FA ? (
-            <form onSubmit={handleLogin} className="flex flex-col gap-5">
+            <form onSubmit={handleLogin} noValidate className="flex flex-col gap-5">
               
               {/* Selector de Rol para SSO */}
               <div className="grid grid-cols-2 gap-2">
@@ -268,11 +274,13 @@ function LoginContent() {
                 <input
                   type="email"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => { setEmail(e.target.value); setFieldErrors((f) => ({ ...f, email: undefined })); }}
                   placeholder={t.emailPlaceholder}
-                  className={INPUT}
-                  required
+                  className={`${INPUT} ${fieldErrors.email ? INPUT_ERROR_CLASS : ""}`}
+                  aria-invalid={fieldErrors.email ? true : undefined}
+                  aria-describedby={fieldErrors.email ? "login-email-error" : undefined}
                 />
+                <FieldError id="login-email-error" message={fieldMsg("email")} />
               </div>
               
               <div>
@@ -285,11 +293,13 @@ function LoginContent() {
                 <input
                   type="password"
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={(e) => { setPassword(e.target.value); setFieldErrors((f) => ({ ...f, password: undefined })); }}
                   placeholder={t.passwordPlaceholder}
-                  className={INPUT}
-                  required
+                  className={`${INPUT} ${fieldErrors.password ? INPUT_ERROR_CLASS : ""}`}
+                  aria-invalid={fieldErrors.password ? true : undefined}
+                  aria-describedby={fieldErrors.password ? "login-password-error" : undefined}
                 />
+                <FieldError id="login-password-error" message={fieldMsg("password")} />
               </div>
 
               <button
@@ -312,18 +322,20 @@ function LoginContent() {
               </div>
             </form>
           ) : (
-            <form className="flex animate-in fade-in flex-col gap-5" onSubmit={handle2FASubmit}>
+            <form className="flex animate-in fade-in flex-col gap-5" onSubmit={handle2FASubmit} noValidate>
               <div>
                 <label className={LABEL}>{t.twoFactorLabel}</label>
                 <input
                   type="text"
                   value={totpCode}
-                  onChange={(e) => setTotpCode(e.target.value)}
+                  onChange={(e) => { setTotpCode(e.target.value); setFieldErrors((f) => ({ ...f, code: undefined })); }}
                   placeholder={t.twoFactorPlaceholder}
-                  className={`${INPUT} text-center font-mono tracking-widest`}
+                  className={`${INPUT} text-center font-mono tracking-widest ${fieldErrors.code ? INPUT_ERROR_CLASS : ""}`}
+                  aria-invalid={fieldErrors.code ? true : undefined}
+                  aria-describedby={fieldErrors.code ? "login-code-error" : undefined}
                   autoFocus
-                  required
                 />
+                <FieldError id="login-code-error" message={fieldMsg("code")} />
               </div>
 
               <button

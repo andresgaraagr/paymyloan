@@ -296,7 +296,7 @@ export default function PropertyMap({
   const msg = !KEY ? sd.mapMissingKey
     : !enabled ? sd.mapPrompt
     : isLoading || res?.key !== reqKey ? sd.mapSearching
-    : !res.sv ? (res.err ? `${sd.mapUnavailable} ${res.err}` : sd.mapNoFacade)
+    : !res.sv ? (res.err ? sd.mapUnavailable : sd.mapNoFacade)
     : null;
 
   return (
