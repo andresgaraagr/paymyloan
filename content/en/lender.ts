@@ -11,15 +11,40 @@ export const lender: typeof Es = {
         rate: "Proposed Rate",
         status: "Status",
         date: "Date Sent",
-        action: "View Deal"
+        action: "View Deal",
+        propertyPlan: "Property & Plan", lendingEntity: "Lending Entity", terms: "Terms", nextStep: "Next Step"
       },
       status: {
         SUBMITTED: "Submitted",
         SELECTED: "Accepted",
         DECLINED: "Declined",
-        WITHDRAWN: "Withdrawn"
+        WITHDRAWN: "Withdrawn",
+        EXPIRED: "Expired", DRAFT: "Draft"
       },
-      empty: "You haven't sent any offers yet."
+      empty: "You haven't sent any offers yet.",
+      tabs: { all: "All", draft: "Draft", sent: "Sent", accepted: "Accepted", notSelected: "Not Selected" },
+      tabsAria: "Filter offers by status",
+      plans: { RENTAL: "Rental", FIX_AND_FLIP: "Fix & flip", SLOW_FLIP: "Slow flip", COMMERCIAL: "Commercial", NEW_CONSTRUCTION: "New construction" },
+      nextStep: { DRAFT: "Finish & Make an Offer", SUBMITTED: "Waiting on borrower", SELECTED: "Sign commitment letter", DECLINED: "Another lender was selected", WITHDRAWN: "Offer withdrawn", EXPIRED: "Offer expired" },
+      monthsShort: "mo",
+      negotiating: "Negotiating",
+      addressHidden: "Address hidden",
+      noData: "—",
+      emptyTab: "No offers in this tab."
+    },
+    contactsTable: {
+      roles: { BORROWER: "Borrower", TITLE: "Title Co.", INSURANCE: "Insurance", BOOKKEEPER: "Bookkeeper", VENDOR: "Vendor" },
+      loading: "Loading contacts...",
+      empty: "No contacts found in your network.",
+      msgNotAllowed: "Messaging not available",
+      table: { contact: "Contact", role: "Role", note: "Note", action: "Action" },
+      noteOneDeal: "1 associated deal",
+      noteDeals: "{n} associated deals",
+      messageAction: "Message",
+      contactInfo: "Contact info",
+      noEmail: "No email on file",
+      noPhone: "No phone on file",
+      noData: "—",
     },
     actions: { marketplace: "Browse Marketplace", viewContracts: "View my contracts", viewContractBtn: "View contract" }, toggle: { open: "Open to deals", closed: "Not taking loans" }, table: { date: "Date", borrower: "Borrower", property: "Property", total: "Total Payment", principal: "Principal", interest: "Interest" }, emptyHistory: "The rest of the history will be rendered here.", loading: "Loading dashboard...", errorAuth: "Invalid or expired session.", errorFetch: "Error loading dashboard information", errorNetwork: "Unknown network error", unassigned: "Unassigned", borrowerFallback: "Borrower", emptyCommitments: "No pending commitments", emptyClosings: "No upcoming closings in the system.", emptyLoans: "No active loans", emptyPayments: "No recently processed payments.", mimic: { greeting: "Good morning, {name}.", portfolioSub: "{company} — lender portfolio overview.", stats: { capitalDeployed: "Capital deployed", acrossActive: "Across {n} active loans", monthlyIncome: "Monthly income", interestPayments: "Interest payments", newDeals: "New deals today", matchCriteria: "Match your criteria", maturingSoon: "Maturing soon", within60: "Within 60 days" }, alerts: { maturityTitle: "Maturity alert", maturityMsg: "{address} matures in {days} days — {date}", maturitySub: "{amount} @ {rate}% · Contact borrower to discuss payoff or extension." }, cards: { activeLoans: "Active loans", viewAll: "View all", upcomingPayments: "Upcoming payments", allPayments: "All payments" }, browseCta: { title: "{n} new deals match your criteria", sub: "Memphis · TN · MS · Up to 75% LTV · 12%+", btn: "Browse deals" }, badges: { active: "Active", closing: "Closing", maturity: "{n}d to maturity", pending: "Pending", received: "Received" }, data: { loan1Addr: "3802 University Cove", loan1Sub: "Funded Sept 22 · 12 months", loan1Amt: "$115,000", loan1Rate: "12% · $1,150/mo", loan2Addr: "1144 Oakwood Dr", loan2Sub: "Funded Aug 3 · 12 months", loan2Amt: "$95,000", loan2Rate: "12% · $950/mo", loan3Addr: "4215 Raleigh Ave", loan3Sub: "Closing in progress", loan3Amt: "$75,000", loan3Rate: "11% · $687.50/mo", pay1Date: "Due Oct 1", pay2Date: "Due Oct 1", pay3Date: "Paid Sept 1", pay4Date: "Paid Sept 1" },
     sidebar: { menu: "Menu", dashboard: "Dashboard", browse: "Browse deals", active: "Active loans", payments: "Payments", offers: "Offers sent", settings: "Settings", preferences: "Preferences", entities: "Entities", verifyMsg: "Complete verification", deals: "Deals", contacts: "Contacts", documents: "Documents", affiliates: "Affiliates", reviewDeals: "Review Deals", inviteBorrower: "Invite a Borrower", support: "Support", askLendy: "Ask Lendy", comingSoon: "Coming soon", viewContracts: "View all contracts", messages: "Messages", notifications: "Notifications", navAria: "Lender portal navigation", dealsStagesAria: "Deal stages", stageInbox: "New Deal Inbox", stageOffers: "Offers Sent", stageActive: "Active & Funded Loans" },
@@ -181,7 +206,7 @@ dashboardBorrower: { title: "Borrower Dashboard", subtitle: "Your loans, propert
     msgNotAllowed: "Messaging not available",
     roles: { lender: "Borrower" },
     associatedDeals: "Associated deals",
-    errorFetch: "Error loading contacts."
+    errorFetch: "Error loading contacts.",
   },
   commitmentLetter: { title: "Commitment Letter", subtitle: "Binding agreement between borrower and lender.", fees: { title: "Closing Fee Summary", origination: "Origination Points", processing: "Processing Fee", underwriting: "Underwriting Fee", platform: "PML Connection Fee", totalDue: "Total Due at Closing (Borrower)" }, actions: { accept: "Accept & Sign", decline: "Decline" }, achModal: { title: "Set Up Autopay (ACH)", subtitle: "To complete the signature, select the bank account from which your monthly payments will be automatically deducted starting on the commencement date.", selectAccount: "Select a linked account", confirmBtn: "Confirm ACH & Sign", cancel: "Cancel" }, disclaimer: "Upon acceptance, this letter will be automatically sent to the Title Company and Insurance Company. Dueño a Dueño LLC operates as a technology connector, and does not originate, fund, or service the loan itself.", loading: "Loading commitment letter...", errorAuth: "You don't have permission to view this commitment letter or your session expired.", errorFetch: "Failed to fetch commitment letter", errorAccept: "Failed to accept terms", errorReject: "Failed to decline terms", errorNetwork: "Unknown network error", paidTo: "Paid to Dueño a Dueño LLC ", customFeeFallback: "Fee", rejectCommentPh: "Reason for declining (optional)...", rejecting: "Declining...", accepting: "Accepting...", },
 

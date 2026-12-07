@@ -9,15 +9,40 @@ export const lender = {
         rate: "Tasa Propuesta",
         status: "Estado",
         date: "Fecha Enviada",
-        action: "Ver Trato"
+        action: "Ver Trato",
+        propertyPlan: "Propiedad y plan", lendingEntity: "Entidad prestamista", terms: "Términos", nextStep: "Siguiente paso"
       },
       status: {
         SUBMITTED: "Enviada",
         SELECTED: "Aceptada",
         DECLINED: "Rechazada",
-        WITHDRAWN: "Retirada"
+        WITHDRAWN: "Retirada",
+        EXPIRED: "Vencida", DRAFT: "Borrador"
       },
-      empty: "No has enviado ninguna oferta aún."
+      empty: "No has enviado ninguna oferta aún.",
+      tabs: { all: "Todas", draft: "Borrador", sent: "Enviadas", accepted: "Aceptadas", notSelected: "No seleccionadas" },
+      tabsAria: "Filtrar ofertas por estado",
+      plans: { RENTAL: "Renta", FIX_AND_FLIP: "Compra y remodelación", SLOW_FLIP: "Slow flip", COMMERCIAL: "Comercial", NEW_CONSTRUCTION: "Construcción nueva" },
+      nextStep: { DRAFT: "Terminar y hacer una oferta", SUBMITTED: "Esperando al prestatario", SELECTED: "Firmar la carta compromiso", DECLINED: "Se eligió a otro prestamista", WITHDRAWN: "Oferta retirada", EXPIRED: "Oferta vencida" },
+      monthsShort: "meses",
+      negotiating: "En negociación",
+      addressHidden: "Dirección oculta",
+      noData: "—",
+      emptyTab: "No hay ofertas en esta pestaña."
+    },
+    contactsTable: {
+      roles: { BORROWER: "Prestatario", TITLE: "Cía. de títulos", INSURANCE: "Seguros", BOOKKEEPER: "Contador", VENDOR: "Proveedor" },
+      loading: "Cargando contactos...",
+      empty: "No se encontraron contactos en tu red.",
+      msgNotAllowed: "Mensajería no disponible",
+      table: { contact: "Contacto", role: "Rol", note: "Nota", action: "Acción" },
+      noteOneDeal: "1 trato asociado",
+      noteDeals: "{n} tratos asociados",
+      messageAction: "Mensaje",
+      contactInfo: "Datos de contacto",
+      noEmail: "Sin correo registrado",
+      noPhone: "Sin teléfono registrado",
+      noData: "—",
     },
     actions: { marketplace: "Explorar Mercado", viewContracts: "Ver mis contratos", viewContractBtn: "Ver contrato" }  , toggle: { open: "Abierto a negocios", closed: "No aceptando préstamos" }, table: { date: "Fecha", borrower: "Prestatario", property: "Propiedad", total: "Pago Total", principal: "Capital", interest: "Interés" }, emptyHistory: "El resto del historial se renderizará aquí.", loading: "Cargando dashboard...", errorAuth: "Sesión no válida o no iniciada.", errorFetch: "Error al cargar la información del dashboard", errorNetwork: "Error de red desconocido", unassigned: "Sin asignar", borrowerFallback: "Deudor", emptyCommitments: "No hay compromisos pendientes", emptyClosings: "No hay cierres próximos en el sistema.", emptyLoans: "Sin préstamos activos", emptyPayments: "No hay pagos procesados recientemente.", mimic: { greeting: "Buenos dias, {name}.", portfolioSub: "{company} — resumen de portafolio.", stats: { capitalDeployed: "Capital desplegado", acrossActive: "En {n} prestamos activos", monthlyIncome: "Ingreso mensual", interestPayments: "Pagos de interes", newDeals: "Nuevos tratos hoy", matchCriteria: "Coinciden con tus criterios", maturingSoon: "Proximos a vencer", within60: "En menos de 60 dias" }, alerts: { maturityTitle: "Alerta de vencimiento", maturityMsg: "{address} vence en {days} dias — {date}", maturitySub: "{amount} al {rate}% · Contacta al prestatario para liquidacion o extension." }, cards: { activeLoans: "Prestamos activos", viewAll: "Ver todos", upcomingPayments: "Proximos pagos", allPayments: "Todos los pagos" }, browseCta: { title: "{n} nuevos tratos coinciden con tus criterios", sub: "Memphis · TN · MS · Hasta 75% LTV · 12%+", btn: "Explorar tratos" }, badges: { active: "Activo", closing: "Cerrando", maturity: "{n}d para vencer", pending: "Pendiente", received: "Recibido" }, data: { loan1Addr: "3802 University Cove", loan1Sub: "Fondeado 22 Sept · 12 meses", loan1Amt: "$115,000", loan1Rate: "12% · $1,150/mes", loan2Addr: "1144 Oakwood Dr", loan2Sub: "Fondeado 3 Ago · 12 meses", loan2Amt: "$95,000", loan2Rate: "12% · $950/mes", loan3Addr: "4215 Raleigh Ave", loan3Sub: "Cierre en progreso", loan3Amt: "$75,000", loan3Rate: "11% · $687.50/mes", pay1Date: "Vence 1 Oct", pay2Date: "Vence 1 Oct", pay3Date: "Pagado 1 Sept", pay4Date: "Pagado 1 Sept" },
     sidebar: { menu: "Menú", dashboard: "Tablero", browse: "Explorar tratos", active: "Préstamos activos", payments: "Pagos", offers: "Ofertas enviadas", settings: "Configuración", preferences: "Preferencias", entities: "Entidades", verifyMsg: "Completar verificación", deals: "Tratos", contacts: "Contactos", documents: "Documentos", affiliates: "Afiliados", reviewDeals: "Revisar tratos", inviteBorrower: "Invitar a un prestatario", support: "Soporte", askLendy: "Pregúntale a Lendy", comingSoon: "Próximamente", viewContracts: "Ver todos los contratos", messages: "Mensajes", notifications: "Notificaciones", navAria: "Navegación del portal del prestamista", dealsStagesAria: "Etapas de los tratos", stageInbox: "Bandeja de tratos nuevos", stageOffers: "Ofertas enviadas", stageActive: "Préstamos activos y fondeados" },
@@ -179,7 +204,7 @@ dashboardBorrower: { title: "Panel de Prestatario", subtitle: "Tus préstamos, p
     msgNotAllowed: "Mensajeria no disponible",
     roles: { lender: "Prestatario" },
     associatedDeals: "Tratos asociados",
-    errorFetch: "Error al cargar los contactos."
+    errorFetch: "Error al cargar los contactos.",
   },
 
   commitmentLetter: { title: "Carta de Compromiso", subtitle: "Acuerdo vinculante entre el prestatario y el prestamista.", fees: { title: "Resumen de Tarifas (Al Cierre)", origination: "Puntos de Originación", processing: "Tarifa de Procesamiento", underwriting: "Tarifa de Underwriting", platform: "Tarifa de Conexión PML", totalDue: "Total a pagar al cierre (Prestatario)" }, actions: { accept: "Aceptar y Firmar", decline: "Rechazar" }, achModal: { title: "Configurar Domiciliación (ACH)", subtitle: "Para completar la firma, selecciona la cuenta bancaria de donde se descontarán automáticamente tus pagos mensuales a partir de la fecha de inicio.", selectAccount: "Selecciona una cuenta vinculada", confirmBtn: "Confirmar ACH y Firmar", cancel: "Cancelar" }, disclaimer: "Al aceptar, esta carta se enviará automáticamente a la notaría (Title Company) y a la aseguradora. Dueño a Dueño LLC opera como un conector tecnológico, no origina, fondea, ni administra el préstamo por sí mismo.", loading: "Cargando carta de compromiso...", errorAuth: "Sesión no válida o no iniciada.", errorFetch: "Error al obtener los términos del contrato", errorAccept: "Error al aceptar los términos", errorReject: "Error al rechazar los términos", errorNetwork: "Error de red desconocido", paidTo: "Pagado a Dueño a Dueño LLC", customFeeFallback: "Tarifa", rejectCommentPh: "Motivo del rechazo (opcional)...", rejecting: "Rechazando...", accepting: "Aceptando..." },
