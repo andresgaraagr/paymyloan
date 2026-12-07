@@ -100,11 +100,13 @@ export const admin: typeof Es = {
   catalog: {
     title: "Product catalog",
     createBtn: "Create product",
-    tabs: ["All products", "Features", "Coupons", "Promo codes", "Affiliate offers", "Pricing tables"],
-    filters: { all: "All", active: "Active", archived: "Archived", search: "Search products...", filterBtn: "1 filter" },
+    tabs: { allProducts: "All products", promoCodes: "Promo Codes" },
+    filters: { all: "All", active: "Active", archived: "Archived", search: "Search products..." },
     table: {
-      name: "Name", updated: "Updated", category: "Category", pricing: "Pricing", created: "Created", status: "Status"
+      name: "Name", updated: "Updated", category: "Category", pricing: "Pricing", affiliateCommission: "Affiliate commission", created: "Created", status: "Status"
     },
-    pagination: { showing: "1 - 8 of 8 results" }
+    yes: "Yes",
+    no: "No",
+    empty: { title: "No products yet", desc: "The product catalog isn't connected to the API yet. Products will appear here once it's available." }
   },
 };

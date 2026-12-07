@@ -98,11 +98,13 @@ export const admin = {
   catalog: {
     title: "Catálogo de productos",
     createBtn: "Crear producto",
-    tabs: ["Todos los productos", "Funcionalidades", "Cupones", "Códigos promo", "Ofertas afiliados", "Tablas de precios"],
-    filters: { all: "Todos", active: "Activos", archived: "Archivados", search: "Buscar productos...", filterBtn: "1 filtro" },
+    tabs: { allProducts: "Todos los productos", promoCodes: "Códigos promo" },
+    filters: { all: "Todos", active: "Activos", archived: "Archivados", search: "Buscar productos..." },
     table: {
-      name: "Nombre", updated: "Actualizado", category: "Categoría", pricing: "Precio", created: "Creado", status: "Estado"
+      name: "Nombre", updated: "Actualizado", category: "Categoría", pricing: "Precio", affiliateCommission: "Comisión de afiliado", created: "Creado", status: "Estado"
     },
-    pagination: { showing: "1 - 8 de 8 resultados" }
+    yes: "Sí",
+    no: "No",
+    empty: { title: "Todavía no hay productos", desc: "El catálogo de productos aún no está conectado a la API. Los productos aparecerán aquí cuando esté disponible." }
   },
 };
