@@ -243,7 +243,7 @@ export default function ActiveLoansView() {
             </select>
           </div>
 
-          <div className="relative min-w-[240px]">
+          <div className="relative w-full min-w-0 sm:w-auto sm:min-w-[240px]">
             <Search className="w-4 h-4 text-[#aab7c4] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
