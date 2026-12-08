@@ -402,7 +402,7 @@ export default function SubmitDealView() {
         }
       }
 
-      router.push("/borrowerDashboard");
+      router.push(dealId ? `/borrowerDashboard/deals/${dealId}` : "/borrowerDashboard");
     } catch (error) {
       console.error(error);
       setPostError(`${sd.review.postError} ${apiErrorMessage(t.apiErrors, error)}`);
