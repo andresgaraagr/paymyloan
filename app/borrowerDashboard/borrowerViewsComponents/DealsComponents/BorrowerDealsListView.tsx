@@ -205,7 +205,7 @@ export default function BorrowerDealsListView() {
         ) : (
           <>
             {loanRequests.map((req) => (
-              <div key={req.id} className="mb-[10px] cursor-pointer rounded-[10px] border border-rule bg-surface p-[16px_20px] transition-shadow hover:shadow-md dark:hover:shadow-none dark:hover:border-ink-3">
+              <div key={req.id} className="mb-[10px] cursor-pointer rounded-[10px] border border-rule bg-surface p-[16px_20px] transition-shadow hover:shadow-md theme-dark:hover:shadow-none theme-dark:hover:border-ink-3">
                 <div className="mb-[10px] flex items-start justify-between">
                   <div>
                     <div className="text-[14px] font-[700] text-ink">{req.property?.addressLine1}, {req.property?.city} {req.property?.state}</div>
@@ -269,7 +269,7 @@ export default function BorrowerDealsListView() {
         ) : (
           <>
             {contracts.map((contract) => (
-              <div key={contract.id} className="mb-[10px] cursor-pointer rounded-[10px] border border-rule bg-surface p-[16px_20px] transition-shadow hover:shadow-md dark:hover:shadow-none dark:hover:border-ink-3">
+              <div key={contract.id} className="mb-[10px] cursor-pointer rounded-[10px] border border-rule bg-surface p-[16px_20px] transition-shadow hover:shadow-md theme-dark:hover:shadow-none theme-dark:hover:border-ink-3">
                 <div className="mb-[10px] flex items-start justify-between">
                   <div>
                     <div className="text-[14px] font-[700] text-ink">{contract.property?.addressLine1}, {contract.property?.city} {contract.property?.state}</div>

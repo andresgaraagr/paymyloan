@@ -108,35 +108,35 @@ function LeaveReviewContent() {
   return (
     <div className="max-w-[600px] mx-auto animate-in fade-in duration-300 font-sans pb-10">
       
-      <div className="text-[24px] font-[800] text-[#0a2540] mb-[6px]">
+      <div className="text-[24px] font-[800] text-ink mb-[6px]">
         {lr.pageTitle}
       </div>
-      <div className="text-[14px] text-[#8898aa] mb-[32px] leading-[1.6]">
+      <div className="text-[14px] text-ink-3 mb-[32px] leading-[1.6]">
         {lr.pageSub}
       </div>
 
-      <div className="bg-white border border-[#e6ebf1] rounded-[10px] p-[16px_20px] mb-[28px] flex items-center justify-between shadow-sm">
+      <div className="bg-surface border border-rule rounded-[10px] p-[16px_20px] mb-[28px] flex items-center justify-between shadow-sm">
         <div>
-          <div className="text-[14px] font-[700] text-[#0a2540]">{address}</div>
-          <div className="text-[12px] text-[#8898aa] mt-[2px]">{amount} · {rate} · {term} · Closed {closedDate}</div>
+          <div className="text-[14px] font-[700] text-ink">{address}</div>
+          <div className="text-[12px] text-ink-3 mt-[2px]">{amount} · {rate} · {term} · Closed {closedDate}</div>
         </div>
-        <span className="bg-[#e8f5e9] text-[#2e7d32] text-[11px] font-[700] p-[3px_10px] rounded-[10px] shrink-0">
+        <span className="bg-success-soft text-success text-[11px] font-[700] p-[3px_10px] rounded-[10px] shrink-0">
           {lr.closedBadge}
         </span>
       </div>
 
       {!isSubmitted ? (
-        <div className="bg-white border border-[#e6ebf1] rounded-[12px] p-[28px_32px] mb-[20px] shadow-sm animate-in fade-in zoom-in-95">
-          <div className="text-[15px] font-[800] text-[#0a2540] mb-[6px]">{lr.rateTitle}</div>
-          <div className="text-[13px] text-[#8898aa] mb-[20px]">{lr.rateSub}</div>
+        <div className="bg-surface border border-rule rounded-[12px] p-[28px_32px] mb-[20px] shadow-sm animate-in fade-in zoom-in-95">
+          <div className="text-[15px] font-[800] text-ink mb-[6px]">{lr.rateTitle}</div>
+          <div className="text-[13px] text-ink-3 mb-[20px]">{lr.rateSub}</div>
 
           <div className="flex items-center gap-[12px] mb-[20px]">
-            <div className="w-[44px] h-[44px] rounded-full bg-[#0a2540] text-white text-[15px] font-[700] flex items-center justify-center shrink-0">
+            <div className="w-[44px] h-[44px] rounded-full bg-brand-dark text-white text-[15px] font-[700] flex items-center justify-center shrink-0">
               {lenderInitials}
             </div>
             <div>
-              <div className="text-[14px] font-[700] text-[#0a2540]">{lenderName}</div>
-              <div className="text-[12px] text-[#8898aa]">{lenderRole}</div>
+              <div className="text-[14px] font-[700] text-ink">{lenderName}</div>
+              <div className="text-[12px] text-ink-3">{lenderRole}</div>
             </div>
           </div>
 
@@ -151,17 +151,17 @@ function LeaveReviewContent() {
               </div>
             ))}
           </div>
-          <div className="text-[12px] text-[#8898aa] -mt-[14px] mb-[20px]">
+          <div className="text-[12px] text-ink-3 -mt-[14px] mb-[20px]">
             {rating === 0 ? lr.tapToRate : lr.labels[rating]}
           </div>
 
           <div className="mt-[20px]">
-            <label className="text-[13px] font-[700] text-[#0a2540] block mb-[8px]">{lr.writeReview}</label>
+            <label className="text-[13px] font-[700] text-ink block mb-[8px]">{lr.writeReview}</label>
             <textarea 
               value={reviewText}
               onChange={handleTextChange}
               placeholder={lr.reviewPh}
-              className="w-full border-[1.5px] border-[#e6ebf1] rounded-[8px] p-[12px_14px] text-[14px] font-sans outline-none resize-y min-h-[100px] transition-colors focus:border-[#635bff] text-[#0a2540]"
+              className="w-full border-[1.5px] border-rule rounded-[8px] p-[12px_14px] text-[14px] font-sans outline-none resize-y min-h-[100px] transition-colors focus:border-accent text-ink"
             ></textarea>
             <div className="text-[11px] text-[#aab7c4] text-right mt-[4px]">
               {reviewText.length} / 500
@@ -169,13 +169,13 @@ function LeaveReviewContent() {
           </div>
 
           <div className="mt-[16px]">
-            <div className="text-[12px] font-[700] text-[#8898aa] uppercase tracking-[0.4px] mb-[8px]">{lr.tagsTitle}</div>
+            <div className="text-[12px] font-[700] text-ink-3 uppercase tracking-[0.4px] mb-[8px]">{lr.tagsTitle}</div>
             <div className="flex flex-wrap gap-[8px]">
               {lr.tags.map((tag: string, idx: number) => (
                 <div 
                   key={idx}
                   onClick={() => handleTagToggle(tag)}
-                  className={`border-[1.5px] rounded-[20px] p-[5px_14px] text-[12px] font-[600] cursor-pointer transition-all duration-100 select-none ${selectedTags.includes(tag) ? "bg-[#f0efff] border-[#635bff] text-[#635bff]" : "border-[#e6ebf1] text-[#425466] hover:border-[#635bff] hover:text-[#635bff]"}`}
+                  className={`border-[1.5px] rounded-[20px] p-[5px_14px] text-[12px] font-[600] cursor-pointer transition-all duration-100 select-none ${selectedTags.includes(tag) ? "bg-accent-soft border-accent text-accent" : "border-rule text-ink-2 hover:border-accent hover:text-accent"}`}
                 >
                   {tag}
                 </div>
@@ -183,22 +183,22 @@ function LeaveReviewContent() {
             </div>
           </div>
 
-          <div className="bg-[#f8f9ff] border border-[#e6ebf1] rounded-[8px] p-[12px_16px] text-[12px] text-[#8898aa] leading-[1.6] mt-[16px]">
-            <strong className="text-[#0a2540]">{lr.importantNote.split(":")[0]}:</strong>{lr.importantNote.split(":")[1]}
+          <div className="bg-[#f8f9ff] border border-rule rounded-[8px] p-[12px_16px] text-[12px] text-ink-3 leading-[1.6] mt-[16px]">
+            <strong className="text-ink">{lr.importantNote.split(":")[0]}:</strong>{lr.importantNote.split(":")[1]}
           </div>
 
           <FormMessage type="error" className="mt-[16px]">{reviewError}</FormMessage>
           <button 
             onClick={handleSubmit}
             disabled={isSubmitting}
-            className="w-full bg-[#635bff] text-white border-none rounded-[6px] p-[14px] text-[15px] font-[700] cursor-pointer mt-[24px] transition-opacity hover:opacity-90 disabled:opacity-50"
+            className="w-full bg-accent text-white border-none rounded-[6px] p-[14px] text-[15px] font-[700] cursor-pointer mt-[24px] transition-opacity hover:opacity-90 disabled:opacity-50"
           >
             {isSubmitting ? "..." : lr.submitBtn}
           </button>
           <button 
             onClick={() => router.push("/borrowerDashboard")}
             disabled={isSubmitting}
-            className="w-full bg-white border-[1.5px] border-[#e6ebf1] text-[#425466] rounded-[6px] p-[13px] text-[14px] font-[600] cursor-pointer mt-[10px] transition-colors hover:border-[#aab7c4] disabled:opacity-50"
+            className="w-full bg-surface border-[1.5px] border-rule text-ink-2 rounded-[6px] p-[13px] text-[14px] font-[600] cursor-pointer mt-[10px] transition-colors hover:border-[#aab7c4] disabled:opacity-50"
           >
             {lr.skipBtn}
           </button>
@@ -206,13 +206,13 @@ function LeaveReviewContent() {
       ) : (
         <div className="text-center p-[20px_0] animate-in fade-in zoom-in-95">
           <div className="text-[48px] mb-[16px]">🌟</div>
-          <div className="text-[20px] font-[800] text-[#0a2540] mb-[8px]">{lr.submittedTitle}</div>
-          <div className="text-[14px] text-[#8898aa] leading-[1.6] max-w-[400px] mx-auto">
+          <div className="text-[20px] font-[800] text-ink mb-[8px]">{lr.submittedTitle}</div>
+          <div className="text-[14px] text-ink-3 leading-[1.6] max-w-[400px] mx-auto">
             {lr.submittedSub.replace("{name}", lenderNameFull).replace("{name}", lenderNameFull)}
           </div>
           <button 
             onClick={() => router.push("/borrowerDashboard")}
-            className="w-full max-w-[280px] bg-[#635bff] text-white border-none rounded-[6px] p-[14px] text-[15px] font-[700] cursor-pointer mt-[24px] mx-auto block transition-opacity hover:opacity-90"
+            className="w-full max-w-[280px] bg-accent text-white border-none rounded-[6px] p-[14px] text-[15px] font-[700] cursor-pointer mt-[24px] mx-auto block transition-opacity hover:opacity-90"
           >
             {lr.backBtn}
           </button>
@@ -226,7 +226,7 @@ function LeaveReviewContent() {
 export default function LeaveReviewPage() {
   return (
     <SiteShell isDashboard={true}>
-      <Suspense fallback={<div className="p-8 text-[#8898aa]">Cargando vista...</div>}>
+      <Suspense fallback={<div className="p-8 text-ink-3">Cargando vista...</div>}>
         <LeaveReviewContent />
       </Suspense>
     </SiteShell>

@@ -172,35 +172,35 @@ export default function MessagesView() {
 
   return (
     <div className="animate-in fade-in duration-300">
-      <div className="mb-[16px] text-[20px] font-[800] tracking-[-0.3px] text-[#0a2540]">
+      <div className="mb-[16px] text-[20px] font-[800] tracking-[-0.3px] text-ink">
         {m.title}
       </div>
 
-      <div className="flex h-[calc(100vh-160px)] overflow-hidden rounded-[10px] border border-[#e6ebf1] bg-white">
+      <div className="flex h-[calc(100vh-160px)] overflow-hidden rounded-[10px] border border-rule bg-surface">
         
         {/* SIDEBAR DE CONVERSACIONES */}
-        <div className="flex w-[300px] shrink-0 flex-col border-r border-[#e6ebf1] bg-white hidden md:flex">
-          <div className="border-b border-[#e6ebf1] p-[16px_20px] text-[13px] font-[700] text-[#0a2540]">
+        <div className="flex w-[300px] shrink-0 flex-col border-r border-rule bg-surface hidden md:flex">
+          <div className="border-b border-rule p-[16px_20px] text-[13px] font-[700] text-ink">
             {m.dealThreads}
           </div>
           <div className="flex-1 overflow-y-auto">
             {threadsError && <div className="p-[14px_20px] text-[12px] text-[#df1b41]">{threadsError}</div>}
-            {threads?.length === 0 && <div className="p-[14px_20px] text-[12px] text-[#8898aa]">{m.noThreads}</div>}
+            {threads?.length === 0 && <div className="p-[14px_20px] text-[12px] text-ink-3">{m.noThreads}</div>}
             {threads?.map((th) => {
               const active = threadKey(th) === selectedKey;
               return (
                 <div
                   key={threadKey(th)}
                   onClick={() => setSelectedKey(threadKey(th))}
-                  className={`cursor-pointer border-b border-[#f0f4f8] border-l-[3px] p-[14px_20px] transition-colors hover:bg-[#f8f9ff] ${active ? "bg-[#f0efff] border-l-[#635bff]" : "border-l-transparent"}`}
+                  className={`cursor-pointer border-b border-[#f0f4f8] border-l-[3px] p-[14px_20px] transition-colors hover:bg-[#f8f9ff] ${active ? "bg-accent-soft border-l-accent" : "border-l-transparent"}`}
                 >
                   <div className="mb-[4px] flex items-center justify-between">
-                    <div className="mb-[2px] text-[13px] font-[700] text-[#0a2540]">{th.borrowerProfile?.user?.name ?? hiddenName}</div>
+                    <div className="mb-[2px] text-[13px] font-[700] text-ink">{th.borrowerProfile?.user?.name ?? hiddenName}</div>
                     <div className="text-[11px] text-[#aab7c4]">{new Date(th.lastMessage.createdAt).toLocaleDateString()}</div>
                   </div>
                   <div className="flex items-center justify-between gap-[8px]">
-                    <div className="overflow-hidden text-ellipsis whitespace-nowrap text-[12px] text-[#8898aa]">{th.lastMessage.body}</div>
-                    {th.unreadCount > 0 && <div className="h-[8px] w-[8px] shrink-0 rounded-full bg-[#635bff]"></div>}
+                    <div className="overflow-hidden text-ellipsis whitespace-nowrap text-[12px] text-ink-3">{th.lastMessage.body}</div>
+                    {th.unreadCount > 0 && <div className="h-[8px] w-[8px] shrink-0 rounded-full bg-accent"></div>}
                   </div>
                 </div>
               );
@@ -211,11 +211,11 @@ export default function MessagesView() {
         {/* AREA DE CHAT */}
         <div className="flex flex-1 flex-col overflow-hidden">
           
-          <div className="flex items-center justify-between border-b border-[#e6ebf1] bg-white p-[16px_24px]">
+          <div className="flex items-center justify-between border-b border-rule bg-surface p-[16px_24px]">
             <div className="flex flex-col">
-              <div className="text-[15px] font-[800] text-[#0a2540]">{[borrowerName, lenderCompanyId && companyNames[lenderCompanyId]].filter(Boolean).join(" · ")}</div>
+              <div className="text-[15px] font-[800] text-ink">{[borrowerName, lenderCompanyId && companyNames[lenderCompanyId]].filter(Boolean).join(" · ")}</div>
             </div>
-            <span className="rounded-[12px] bg-[#f0efff] p-[3px_10px] text-[11px] font-[700] text-[#635bff] hidden sm:inline-block">
+            <span className="rounded-[12px] bg-accent-soft p-[3px_10px] text-[11px] font-[700] text-accent hidden sm:inline-block">
               {m.activeThread}
             </span>
           </div>
@@ -229,7 +229,7 @@ export default function MessagesView() {
                     {isMe ? "ME" : initials(borrowerName)}
                   </div>
                   <div className={`flex flex-col ${isMe ? "items-end" : "items-start"}`}>
-                    <div className={`max-w-[420px] whitespace-pre-wrap rounded-[12px] p-[12px_16px] text-[13px] leading-[1.6] ${isMe ? "bg-[#635bff] text-white" : "bg-[#f0f4f8] text-[#0a2540]"}`}>
+                    <div className={`max-w-[420px] whitespace-pre-wrap rounded-[12px] p-[12px_16px] text-[13px] leading-[1.6] ${isMe ? "bg-[#635bff] text-white" : "bg-[#f0f4f8] text-ink"}`}>
                       {msg.body}
                     </div>
                     <div className={`mt-[4px] px-[4px] text-[11px] text-[#aab7c4] ${isMe ? "text-right" : ""}`}>
@@ -243,9 +243,9 @@ export default function MessagesView() {
           </div>
 
           {/* ÁREA DE INPUT */}
-          <div className="flex flex-col gap-[10px] border-t border-[#e6ebf1] bg-white p-[16px_24px]">
+          <div className="flex flex-col gap-[10px] border-t border-rule bg-surface p-[16px_24px]">
             {notAllowed ? (
-              <div className="rounded-[8px] bg-[#f0f4f8] p-[12px_16px] text-[13px] text-[#8898aa]">{m.notAllowed}</div>
+              <div className="rounded-[8px] bg-[#f0f4f8] p-[12px_16px] text-[13px] text-ink-3">{m.notAllowed}</div>
             ) : (
             <>
             <div className="flex items-end gap-[10px]">
@@ -254,12 +254,12 @@ export default function MessagesView() {
                 onChange={(e) => setText(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder={m.inputPlaceholder}
-                className="min-h-[44px] max-h-[120px] flex-1 resize-none rounded-[8px] border-[1.5px] border-[#e6ebf1] p-[10px_14px] font-sans text-[14px] outline-none transition-colors focus:border-[#635bff]" 
+                className="min-h-[44px] max-h-[120px] flex-1 resize-none rounded-[8px] border-[1.5px] border-rule p-[10px_14px] font-sans text-[14px] outline-none transition-colors focus:border-accent" 
                 rows={1}
               />
               <button 
                 onClick={handleSend}
-                className="h-[44px] shrink-0 cursor-pointer rounded-[8px] border-none bg-[#635bff] p-[10px_18px] text-[13px] font-[700] text-white hover:bg-[#524ddb] transition-colors"
+                className="h-[44px] shrink-0 cursor-pointer rounded-[8px] border-none bg-accent p-[10px_18px] text-[13px] font-[700] text-white hover:bg-[#524ddb] transition-colors"
               >
                 {m.send}
               </button>
@@ -268,7 +268,7 @@ export default function MessagesView() {
             )}
             {sendError && <div className="text-[12px] text-[#df1b41]">{sendError}</div>}
             <div className="flex items-center gap-[6px] text-[11px] text-[#aab7c4]">
-              <span className="font-[600] text-[#c62626]">⚠️</span>
+              <span className="font-[600] text-crit">⚠️</span>
               <span>{m.warningNote}</span>
             </div>
           </div>

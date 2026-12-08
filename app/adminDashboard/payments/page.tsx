@@ -9,7 +9,7 @@ const money = (v: unknown) => new Intl.NumberFormat("en-US", { style: "currency"
 const day = (d?: string) => (d ? new Date(d).toISOString().split("T")[0] : "N/A");
 const today = () => new Date().toISOString().split("T")[0];
 const PAYABLE = ["PENDING", "PARTIALLY_PAID", "LATE", "DELINQUENT"];
-const inputCls = "w-full rounded-md border border-[#e6ebf1] bg-white px-3 py-2 text-sm outline-none focus:border-[#635bff]";
+const inputCls = "w-full rounded-md border border-rule bg-surface px-3 py-2 text-sm outline-none focus:border-accent";
 
 // Centro de pagos del admin: no hay proveedor de pagos entre lender y borrower, asi que
 // el admin registra los pagos a mano (como el lender) y puede condonar la mora cuando
@@ -87,15 +87,15 @@ export default function AdminPaymentsPage() {
     }
   };
 
-  const th = "border-b border-[#e6ebf1] bg-[#f6f9fc] p-[10px_16px] text-[10px] font-[700] uppercase tracking-[0.5px] text-[#aab7c4]";
+  const th = "border-b border-rule bg-bg p-[10px_16px] text-[10px] font-[700] uppercase tracking-[0.5px] text-[#aab7c4]";
   const td = "p-[11px_16px] text-[13px] text-[#425466]";
 
-  if (loading) return <div className="p-10 text-center text-[#8898aa]">{isEs ? "Cargando..." : "Loading..."}</div>;
+  if (loading) return <div className="p-10 text-center text-ink-3">{isEs ? "Cargando..." : "Loading..."}</div>;
 
   return (
     <div className="animate-in fade-in duration-300">
-      <div className="mb-[2px] text-[20px] font-[800] tracking-[-0.3px] text-[#0a2540]">{isEs ? "Centro de pagos" : "Payment center"}</div>
-      <div className="mb-[20px] text-[13px] text-[#8898aa]">
+      <div className="mb-[2px] text-[20px] font-[800] tracking-[-0.3px] text-ink">{isEs ? "Centro de pagos" : "Payment center"}</div>
+      <div className="mb-[20px] text-[13px] text-ink-3">
         {isEs
           ? "Registra pagos en cualquier contrato activo. Usa la fecha real del pago y, si el lender tardó en cargarlo, condona la mora."
           : "Record payments on any active contract. Use the real payment date and, if the lender was late posting it, waive the late fee."}
@@ -106,7 +106,7 @@ export default function AdminPaymentsPage() {
       )}
 
       {contracts.length === 0 ? (
-        <div className="rounded-[10px] border border-[#e6ebf1] bg-white p-[40px] text-center text-[#8898aa]">
+        <div className="rounded-[10px] border border-rule bg-surface p-[40px] text-center text-ink-3">
           {isEs ? "No hay contratos activos." : "No active contracts."}
         </div>
       ) : (
@@ -119,7 +119,7 @@ export default function AdminPaymentsPage() {
             ))}
           </select>
 
-          <div className="overflow-x-auto rounded-[10px] border border-[#e6ebf1] bg-white">
+          <div className="overflow-x-auto rounded-[10px] border border-rule bg-surface">
             <table className="w-full border-collapse text-left">
               <thead>
                 <tr>
@@ -134,18 +134,18 @@ export default function AdminPaymentsPage() {
               </thead>
               <tbody>
                 {schedule.length === 0 ? (
-                  <tr><td colSpan={7} className="p-4 text-center text-[13px] text-[#8898aa]">{isEs ? "Sin cuotas." : "No installments."}</td></tr>
+                  <tr><td colSpan={7} className="p-4 text-center text-[13px] text-ink-3">{isEs ? "Sin cuotas." : "No installments."}</td></tr>
                 ) : schedule.map((r) => (
-                  <tr key={r.id} className="border-b border-[#f6f9fc]">
+                  <tr key={r.id} className="border-b border-bg">
                     <td className={td}>{r.sequenceNumber}</td>
                     <td className={td}>{day(r.dueDate)}</td>
-                    <td className={`${td} font-[700] text-[#0a2540]`}>{money(r.totalDue)}</td>
+                    <td className={`${td} font-[700] text-ink`}>{money(r.totalDue)}</td>
                     <td className={td}>{money(r.amountPaid)}</td>
                     <td className={`${td} ${lateFee(r) > 0 ? "font-[700] text-[#dc2626]" : ""}`}>{money(lateFee(r))}</td>
                     <td className={td}>{r.status}</td>
                     <td className={td}>
                       {PAYABLE.includes((r.status || "").toUpperCase()) && (
-                        <button onClick={() => openModal(r)} className="rounded border border-[#e6ebf1] px-2 py-1 text-[11px] font-bold text-[#635bff] hover:bg-[#f0efff]">
+                        <button onClick={() => openModal(r)} className="rounded border border-rule px-2 py-1 text-[11px] font-bold text-accent hover:bg-accent-soft">
                           {isEs ? "Registrar pago" : "Record payment"}
                         </button>
                       )}
@@ -159,31 +159,31 @@ export default function AdminPaymentsPage() {
       )}
 
       {row && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0a2540]/50 px-4">
-          <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
-            <h3 className="mb-1 text-lg font-bold text-[#0a2540]">{isEs ? "Registrar pago" : "Record payment"}</h3>
-            <p className="mb-4 text-sm text-[#8898aa]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-brand-dark/50 px-4">
+          <div className="w-full max-w-md rounded-xl bg-surface p-6 shadow-xl">
+            <h3 className="mb-1 text-lg font-bold text-ink">{isEs ? "Registrar pago" : "Record payment"}</h3>
+            <p className="mb-4 text-sm text-ink-3">
               {contract?.property?.addressLine1} — {isEs ? "Cuota" : "Installment"} #{row.sequenceNumber}
               {lateFee(row) > 0 && ` — ${isEs ? "Mora" : "Late fee"} ${money(lateFee(row))}`}
             </p>
 
-            <label className="mb-1 block text-xs font-bold uppercase text-[#8898aa]">{isEs ? "Monto" : "Amount"}</label>
+            <label className="mb-1 block text-xs font-bold uppercase text-ink-3">{isEs ? "Monto" : "Amount"}</label>
             <input type="number" step="0.01" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} className={`${inputCls} mb-3`} />
 
-            <label className="mb-1 block text-xs font-bold uppercase text-[#8898aa]">{isEs ? "Método" : "Method"}</label>
+            <label className="mb-1 block text-xs font-bold uppercase text-ink-3">{isEs ? "Método" : "Method"}</label>
             <select value={form.method} onChange={(e) => setForm({ ...form, method: e.target.value })} className={`${inputCls} mb-3`}>
               <option value="WIRE">Wire Transfer</option>
               <option value="CHECK">Check</option>
               <option value="MANUAL">Cash</option>
             </select>
 
-            <label className="mb-1 block text-xs font-bold uppercase text-[#8898aa]">{isEs ? "Fecha real del pago" : "Actual payment date"}</label>
+            <label className="mb-1 block text-xs font-bold uppercase text-ink-3">{isEs ? "Fecha real del pago" : "Actual payment date"}</label>
             <input type="date" max={today()} value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} className={`${inputCls} mb-3`} />
 
-            <label className="mb-1 block text-xs font-bold uppercase text-[#8898aa]">{isEs ? "Notas" : "Notes"}</label>
+            <label className="mb-1 block text-xs font-bold uppercase text-ink-3">{isEs ? "Notas" : "Notes"}</label>
             <input value={form.notes} maxLength={1000} onChange={(e) => setForm({ ...form, notes: e.target.value })} className={`${inputCls} mb-3`} />
 
-            <label className="mb-4 flex cursor-pointer items-start gap-2 rounded-md bg-[#f0efff] p-3 text-[12px] text-[#425466]">
+            <label className="mb-4 flex cursor-pointer items-start gap-2 rounded-md bg-accent-soft p-3 text-[12px] text-ink-2">
               <input
                 type="checkbox"
                 checked={form.waive}
@@ -198,10 +198,10 @@ export default function AdminPaymentsPage() {
             </label>
 
             <div className="flex justify-end gap-2">
-              <button onClick={() => setRow(null)} className="rounded-md border border-[#e6ebf1] px-4 py-2 text-sm font-semibold text-[#425466] hover:bg-[#f6f9fc]">
+              <button onClick={() => setRow(null)} className="rounded-md border border-rule px-4 py-2 text-sm font-semibold text-ink-2 hover:bg-bg">
                 {isEs ? "Cancelar" : "Cancel"}
               </button>
-              <button onClick={submit} disabled={saving || !Number(form.amount)} className="rounded-md bg-[#635bff] px-4 py-2 text-sm font-bold text-white hover:bg-[#524ddb] disabled:opacity-50">
+              <button onClick={submit} disabled={saving || !Number(form.amount)} className="rounded-md bg-accent px-4 py-2 text-sm font-bold text-white hover:bg-[#524ddb] disabled:opacity-50">
                 {saving ? (isEs ? "Procesando..." : "Processing...") : isEs ? "Confirmar pago" : "Confirm payment"}
               </button>
             </div>

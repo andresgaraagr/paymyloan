@@ -147,7 +147,7 @@ function ContractDetailContent() {
 
   const getStatusStyle = (status: string) => {
     switch(status?.toLowerCase()) {
-      case 'paid': return 'text-green-600 dark:text-green-400';
+      case 'paid': return 'text-green-600 theme-dark:text-green-400';
       case 'pending': return 'text-amber';
       case 'late': return 'text-red-600 font-black flex items-center gap-1 bg-red-100 px-2 py-0.5 rounded';
       case 'partially_paid': return 'text-blue-500';

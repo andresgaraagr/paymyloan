@@ -27,11 +27,11 @@ const SCHEMA: Partial<Record<Field, Rule[]>> = {
 export type EntityWithVerification = LenderCompany & { verificationStatus?: string; rejectionReason?: string | null };
 
 const BADGES: Record<string, [es: string, en: string, color: string]> = {
-  APPROVED: ["Activa", "Active", "bg-[#e8f5e9] text-[#2e7d32]"],
-  PENDING: ["Pendiente", "Pending", "bg-[#fff8e1] text-[#b45309]"],
+  APPROVED: ["Activa", "Active", "bg-success-soft text-success"],
+  PENDING: ["Pendiente", "Pending", "bg-amber-soft text-amber"],
   REJECTED: ["Rechazada", "Rejected", "bg-[#fef2f2] text-[#dc2626]"],
   SUSPENDED: ["Suspendida", "Suspended", "bg-[#fef2f2] text-[#dc2626]"],
-  NONE: ["Sin verificar", "Unverified", "bg-[#f6f9fc] text-[#8898aa]"],
+  NONE: ["Sin verificar", "Unverified", "bg-bg text-ink-3"],
 };
 
 // `company.status` (ACTIVE/SUSPENDED) no refleja la verificacion: solo una APPROVED se muestra como activa.
@@ -122,14 +122,14 @@ export default function EntityDetailModal({
     }
   }
 
-  const input = "w-full rounded-[6px] border border-[#e6ebf1] bg-white px-[12px] py-[9px] font-sans text-[13px] text-[#0a2540] outline-none transition-colors focus:border-[#635bff]";
-  const label = "mb-[5px] block text-[11px] font-[700] uppercase tracking-[0.4px] text-[#8898aa]";
+  const input = "w-full rounded-[6px] border border-rule bg-surface px-[12px] py-[9px] font-sans text-[13px] text-ink outline-none transition-colors focus:border-accent";
+  const label = "mb-[5px] block text-[11px] font-[700] uppercase tracking-[0.4px] text-ink-3";
 
   return (
-    <div role="dialog" aria-modal="true" className="fixed inset-0 z-[100] flex items-center justify-center bg-[#0a2540]/70 p-4 backdrop-blur-sm">
-      <form onSubmit={submit} noValidate className="max-h-[90vh] w-full max-w-[520px] overflow-y-auto rounded-[14px] border border-[#e6ebf1] bg-white p-[24px] shadow-2xl">
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-[100] flex items-center justify-center bg-brand-dark/70 p-4 backdrop-blur-sm">
+      <form onSubmit={submit} noValidate className="max-h-[90vh] w-full max-w-[520px] overflow-y-auto rounded-[14px] border border-rule bg-surface p-[24px] shadow-2xl">
         <div className="mb-[16px] flex items-start justify-between">
-          <h2 className="text-[18px] font-[800] text-[#0a2540]">{m.detailTitle}</h2>
+          <h2 className="text-[18px] font-[800] text-ink">{m.detailTitle}</h2>
           <EntityBadge company={company} isEs={isEs} />
         </div>
 
@@ -188,20 +188,20 @@ export default function EntityDetailModal({
               <FieldError id="entity-edit-postalCode-error" message={fieldMsg("postalCode")} />
             </div>
           </div>
-          <label className="flex cursor-pointer items-center gap-[8px] text-[13px] text-[#0a2540]">
+          <label className="flex cursor-pointer items-center gap-[8px] text-[13px] text-ink">
             <input type="checkbox" checked={isOpenToDeals} onChange={(e) => setIsOpenToDeals(e.target.checked)} />
             {m.openToDeals}
           </label>
-          <p className="text-[10px] text-[#8898aa]">
+          <p className="text-[10px] text-ink-3">
             {m.emptyOptionalHint}
           </p>
         </div>
 
         <div className="mt-[18px] flex gap-[10px] border-t border-[#f0f4f8] pt-[16px]">
-          <button type="button" onClick={onClose} className="flex-1 cursor-pointer rounded-[6px] border border-[#e6ebf1] bg-white px-[16px] py-[10px] text-[13px] font-[600] text-[#425466] hover:bg-[#f6f9fc]">
+          <button type="button" onClick={onClose} className="flex-1 cursor-pointer rounded-[6px] border border-rule bg-surface px-[16px] py-[10px] text-[13px] font-[600] text-ink-2 hover:bg-bg">
             {m.cancel}
           </button>
-          <button type="submit" disabled={saving} className="flex-1 cursor-pointer rounded-[6px] border-none bg-[#635bff] px-[16px] py-[10px] text-[13px] font-[700] text-white hover:opacity-90 disabled:opacity-50">
+          <button type="submit" disabled={saving} className="flex-1 cursor-pointer rounded-[6px] border-none bg-accent px-[16px] py-[10px] text-[13px] font-[700] text-white hover:opacity-90 disabled:opacity-50">
             {saving ? "..." : m.saveShort}
           </button>
         </div>

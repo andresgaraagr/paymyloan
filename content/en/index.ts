@@ -5,5 +5,6 @@ import { admin } from "./admin";
 import { lender } from "./lender";
 import { borrower } from "./borrower";
 import { shared } from "./shared";
+import { commitmentPreview } from "./commitmentPreview";
 
-export default { ...landing, ...auth, ...legal, ...admin, ...lender, ...borrower, ...shared };
+export default { ...landing, ...auth, ...legal, ...admin, ...lender, ...borrower, ...shared, ...commitmentPreview };

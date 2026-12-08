@@ -73,10 +73,10 @@ function ExtensionRequestContent() {
   return (
     <div className="max-w-[720px] animate-in fade-in duration-300 font-sans">
       
-      <div className="text-[22px] font-[800] text-[#0a2540] mb-[4px]">
+      <div className="text-[22px] font-[800] text-ink mb-[4px]">
         {ex.title}
       </div>
-      <div className="text-[13px] text-[#8898aa] mb-[24px]">
+      <div className="text-[13px] text-ink-3 mb-[24px]">
         {ex.subtitle.replace("{address}", address).replace("{date}", maturityDate)}
       </div>
 
@@ -97,95 +97,95 @@ function ExtensionRequestContent() {
         </div>
       </div>
 
-      <div className="bg-white border border-[#e6ebf1] rounded-[10px] p-[20px_22px] mb-[20px]">
-        <div className="text-[14px] font-[700] text-[#0a2540] mb-[12px]">
+      <div className="bg-surface border border-rule rounded-[10px] p-[20px_22px] mb-[20px]">
+        <div className="text-[14px] font-[700] text-ink mb-[12px]">
           {ex.loanCard.title}
         </div>
-        <div className="flex justify-between text-[13px] py-[7px] border-b border-[#f6f9fc]">
-          <span className="text-[#8898aa]">{ex.loanCard.property}</span>
-          <span className="font-[700] text-[#0a2540]">{address}</span>
+        <div className="flex justify-between text-[13px] py-[7px] border-b border-bg">
+          <span className="text-ink-3">{ex.loanCard.property}</span>
+          <span className="font-[700] text-ink">{address}</span>
         </div>
-        <div className="flex justify-between text-[13px] py-[7px] border-b border-[#f6f9fc]">
-          <span className="text-[#8898aa]">{ex.loanCard.lender}</span>
-          <span className="font-[700] text-[#0a2540]">{lenderName}</span>
+        <div className="flex justify-between text-[13px] py-[7px] border-b border-bg">
+          <span className="text-ink-3">{ex.loanCard.lender}</span>
+          <span className="font-[700] text-ink">{lenderName}</span>
         </div>
-        <div className="flex justify-between text-[13px] py-[7px] border-b border-[#f6f9fc]">
-          <span className="text-[#8898aa]">{ex.loanCard.balance}</span>
-          <span className="font-[700] text-[#0a2540]">{balance}</span>
+        <div className="flex justify-between text-[13px] py-[7px] border-b border-bg">
+          <span className="text-ink-3">{ex.loanCard.balance}</span>
+          <span className="font-[700] text-ink">{balance}</span>
         </div>
-        <div className="flex justify-between text-[13px] py-[7px] border-b border-[#f6f9fc]">
-          <span className="text-[#8898aa]">{ex.loanCard.rate}</span>
-          <span className="font-[700] text-[#0a2540]">{rate}</span>
+        <div className="flex justify-between text-[13px] py-[7px] border-b border-bg">
+          <span className="text-ink-3">{ex.loanCard.rate}</span>
+          <span className="font-[700] text-ink">{rate}</span>
         </div>
-        <div className="flex justify-between text-[13px] py-[7px] border-b border-[#f6f9fc]">
-          <span className="text-[#8898aa]">{ex.loanCard.currentMaturity}</span>
-          <span className="font-[700] text-[#b45309]">{maturityDate}</span>
+        <div className="flex justify-between text-[13px] py-[7px] border-b border-bg">
+          <span className="text-ink-3">{ex.loanCard.currentMaturity}</span>
+          <span className="font-[700] text-amber">{maturityDate}</span>
         </div>
         <div className="flex justify-between text-[13px] py-[7px]">
-          <span className="text-[#8898aa]">{ex.loanCard.monthlyPayment}</span>
-          <span className="font-[700] text-[#0a2540]">{monthlyPayment}</span>
+          <span className="text-ink-3">{ex.loanCard.monthlyPayment}</span>
+          <span className="font-[700] text-ink">{monthlyPayment}</span>
         </div>
       </div>
 
-      <div className="bg-white border border-[#e6ebf1] rounded-[10px] p-[24px] mb-[20px]">
-        <div className="text-[15px] font-[700] text-[#0a2540] mb-[4px]">
+      <div className="bg-surface border border-rule rounded-[10px] p-[24px] mb-[20px]">
+        <div className="text-[15px] font-[700] text-ink mb-[4px]">
           {ex.requestCard.title}
         </div>
-        <div className="text-[13px] text-[#8898aa] mb-[20px] leading-[1.6]">
+        <div className="text-[13px] text-ink-3 mb-[20px] leading-[1.6]">
           {ex.requestCard.sub}
         </div>
 
-        <div className="bg-[#f0efff] border-2 border-[#635bff] rounded-[10px] p-[18px_22px] mb-[18px] flex items-center gap-[24px] flex-wrap md:flex-nowrap">
+        <div className="bg-accent-soft border-2 border-accent rounded-[10px] p-[18px_22px] mb-[18px] flex items-center gap-[24px] flex-wrap md:flex-nowrap">
           <div className="flex-1">
-            <div className="text-[10px] font-[700] uppercase tracking-[0.4px] text-[#8898aa]">
+            <div className="text-[10px] font-[700] uppercase tracking-[0.4px] text-ink-3">
               {ex.requestCard.termDisplay.termLabel}
             </div>
-            <div className="text-[18px] font-[800] text-[#635bff] mt-[3px]">12 months</div>
-            <div className="text-[11px] text-[#8898aa] mt-[2px]">{ex.requestCard.termDisplay.termNote}</div>
+            <div className="text-[18px] font-[800] text-accent mt-[3px]">12 months</div>
+            <div className="text-[11px] text-ink-3 mt-[2px]">{ex.requestCard.termDisplay.termNote}</div>
           </div>
-          <div className="hidden md:block w-[1px] h-[50px] bg-[#c7c4ff] shrink-0"></div>
+          <div className="hidden md:block w-[1px] h-[50px] bg-rule-strong shrink-0"></div>
           <div className="text-center">
-            <div className="text-[10px] font-[700] uppercase tracking-[0.4px] text-[#8898aa]">{ex.requestCard.termDisplay.rate}</div>
-            <div className="text-[18px] font-[800] text-[#635bff] mt-[3px]">11.5%</div>
-          </div>
-          <div className="text-center">
-            <div className="text-[10px] font-[700] uppercase tracking-[0.4px] text-[#8898aa]">{ex.requestCard.termDisplay.monthly}</div>
-            <div className="text-[18px] font-[800] text-[#635bff] mt-[3px]">{monthlyPayment}</div>
+            <div className="text-[10px] font-[700] uppercase tracking-[0.4px] text-ink-3">{ex.requestCard.termDisplay.rate}</div>
+            <div className="text-[18px] font-[800] text-accent mt-[3px]">11.5%</div>
           </div>
           <div className="text-center">
-            <div className="text-[10px] font-[700] uppercase tracking-[0.4px] text-[#8898aa]">{ex.requestCard.termDisplay.newMaturity}</div>
-            <div className="text-[18px] font-[800] text-[#635bff] mt-[3px]">Sept 22, 2028</div>
+            <div className="text-[10px] font-[700] uppercase tracking-[0.4px] text-ink-3">{ex.requestCard.termDisplay.monthly}</div>
+            <div className="text-[18px] font-[800] text-accent mt-[3px]">{monthlyPayment}</div>
+          </div>
+          <div className="text-center">
+            <div className="text-[10px] font-[700] uppercase tracking-[0.4px] text-ink-3">{ex.requestCard.termDisplay.newMaturity}</div>
+            <div className="text-[18px] font-[800] text-accent mt-[3px]">Sept 22, 2028</div>
           </div>
         </div>
 
         <div className="mb-[14px]">
-          <label className="block text-[11px] font-[700] text-[#8898aa] mb-[5px] uppercase tracking-[0.4px]">
+          <label className="block text-[11px] font-[700] text-ink-3 mb-[5px] uppercase tracking-[0.4px]">
             {ex.requestCard.reasonLabel}
           </label>
           <textarea 
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             placeholder={ex.requestCard.reasonPh}
-            className="w-full p-[10px_12px] border border-[#e6ebf1] rounded-[6px] text-[13px] outline-none text-[#0a2540] h-[90px] resize-none focus:border-[#635bff]"
+            className="w-full p-[10px_12px] border border-rule rounded-[6px] text-[13px] outline-none text-ink h-[90px] resize-none focus:border-accent"
           ></textarea>
         </div>
 
-        <div className="bg-[#f6f9fc] border border-[#e6ebf1] rounded-[8px] p-[12px_16px] text-[12px] text-[#425466] leading-[1.7] mb-[14px]">
+        <div className="bg-bg border border-rule rounded-[8px] p-[12px_16px] text-[12px] text-ink-2 leading-[1.7] mb-[14px]">
           {ex.requestCard.noteBox}
         </div>
 
-        <div className="bg-[#f0efff] border border-[#c7c4ff] rounded-[8px] p-[14px_16px] mb-[16px]">
+        <div className="bg-accent-soft border border-rule-strong rounded-[8px] p-[14px_16px] mb-[16px]">
           <div className="flex justify-between text-[13px] py-[5px]">
-            <span className="text-[#425466]">{ex.requestCard.feeSummary.newMaturity}</span>
-            <span className="font-[700] text-[#635bff]">December 22, 2027</span>
+            <span className="text-ink-2">{ex.requestCard.feeSummary.newMaturity}</span>
+            <span className="font-[700] text-accent">December 22, 2027</span>
           </div>
           <div className="flex justify-between text-[13px] py-[5px]">
-            <span className="text-[#425466]">{ex.requestCard.feeSummary.addMonths}</span>
-            <span className="font-[700] text-[#635bff]">3 months</span>
+            <span className="text-ink-2">{ex.requestCard.feeSummary.addMonths}</span>
+            <span className="font-[700] text-accent">3 months</span>
           </div>
           <div className="flex justify-between text-[13px] py-[5px]">
-            <span className="text-[#425466]">{ex.requestCard.feeSummary.monthlyContinues}</span>
-            <span className="font-[700] text-[#635bff]">{monthlyPayment}/mo</span>
+            <span className="text-ink-2">{ex.requestCard.feeSummary.monthlyContinues}</span>
+            <span className="font-[700] text-accent">{monthlyPayment}/mo</span>
           </div>
         </div>
 
@@ -193,24 +193,24 @@ function ExtensionRequestContent() {
           {ex.requestCard.extFeeBox.sectionTitle}
         </div>
         
-        <div className="bg-[#0a2540] rounded-[10px] p-[18px_20px] mb-[12px]">
-          <div className="text-[10px] font-[700] uppercase tracking-[0.5px] text-[#8898aa] mb-[12px]">
+        <div className="bg-brand-dark rounded-[10px] p-[18px_20px] mb-[12px]">
+          <div className="text-[10px] font-[700] uppercase tracking-[0.5px] text-ink-3 mb-[12px]">
             {ex.requestCard.extFeeBox.title}
           </div>
           <div className="flex flex-col sm:flex-row sm:items-baseline gap-[4px] sm:gap-[10px] py-[8px] border-b border-white/5">
-            <span className="text-[13px] text-[#8898aa] flex-1">{ex.requestCard.extFeeBox.pmlFee}</span>
+            <span className="text-[13px] text-ink-3 flex-1">{ex.requestCard.extFeeBox.pmlFee}</span>
             <span className="text-[14px] font-[800] text-white min-w-[80px] sm:text-right">$1,150.00</span>
-            <span className="text-[10px] text-[#635bff] sm:min-w-[180px] sm:text-right">{ex.requestCard.extFeeBox.pmlFeeNote}</span>
+            <span className="text-[10px] text-accent sm:min-w-[180px] sm:text-right">{ex.requestCard.extFeeBox.pmlFeeNote}</span>
           </div>
           <div className="flex flex-col sm:flex-row sm:items-baseline gap-[4px] sm:gap-[10px] py-[8px] border-b border-white/5">
-            <span className="text-[13px] text-[#8898aa] flex-1">{ex.requestCard.extFeeBox.lenderFee}</span>
+            <span className="text-[13px] text-ink-3 flex-1">{ex.requestCard.extFeeBox.lenderFee}</span>
             <span className="text-[14px] font-[800] text-white min-w-[80px] sm:text-right">$1,150.00</span>
-            <span className="text-[10px] text-[#635bff] sm:min-w-[180px] sm:text-right">{ex.requestCard.extFeeBox.lenderFeeNote}</span>
+            <span className="text-[10px] text-accent sm:min-w-[180px] sm:text-right">{ex.requestCard.extFeeBox.lenderFeeNote}</span>
           </div>
           <div className="flex flex-col sm:flex-row sm:items-baseline gap-[4px] sm:gap-[10px] py-[8px]">
-            <span className="text-[13px] text-[#8898aa] flex-1">{ex.requestCard.extFeeBox.achFee}</span>
+            <span className="text-[13px] text-ink-3 flex-1">{ex.requestCard.extFeeBox.achFee}</span>
             <span className="text-[14px] font-[800] text-white min-w-[80px] sm:text-right">$25.00</span>
-            <span className="text-[10px] text-[#635bff] sm:min-w-[180px] sm:text-right">{ex.requestCard.extFeeBox.achFeeNote}</span>
+            <span className="text-[10px] text-accent sm:min-w-[180px] sm:text-right">{ex.requestCard.extFeeBox.achFeeNote}</span>
           </div>
           <div className="flex justify-between items-center border-t-2 border-white/15 mt-[10px] pt-[12px]">
             <span className="text-[13px] font-[700] text-[#aab7c4]">{ex.requestCard.extFeeBox.totalLabel}</span>
@@ -218,22 +218,22 @@ function ExtensionRequestContent() {
           </div>
         </div>
 
-        <div className="text-[12px] text-[#425466] bg-[#f6f9fc] border border-[#e6ebf1] rounded-[7px] p-[10px_14px] mb-[16px] leading-[1.7]">
+        <div className="text-[12px] text-ink-2 bg-bg border border-rule rounded-[7px] p-[10px_14px] mb-[16px] leading-[1.7]">
           {ex.requestCard.feeNoteBox}
         </div>
 
-        <div className="bg-[#f6f9fc] border border-[#e6ebf1] rounded-[10px] p-[20px_22px] mb-[14px]">
-          <div className="text-[13px] font-[800] text-[#0a2540] mb-[14px]">
+        <div className="bg-bg border border-rule rounded-[10px] p-[20px_22px] mb-[14px]">
+          <div className="text-[13px] font-[800] text-ink mb-[14px]">
             {ex.requestCard.esign.title}
           </div>
           <div className="flex flex-col gap-[10px] mb-[18px]">
             {ex.requestCard.esign.checks.map((text: string, i: number) => (
-              <label key={i} className="flex gap-[10px] text-[12px] text-[#425466] leading-[1.7] cursor-pointer">
+              <label key={i} className="flex gap-[10px] text-[12px] text-ink-2 leading-[1.7] cursor-pointer">
                 <input 
                   type="checkbox" 
                   checked={checks[i]}
                   onChange={() => toggleCheck(i)}
-                  className="w-[16px] h-[16px] accent-[#635bff] shrink-0 mt-[2px] cursor-pointer"
+                  className="w-[16px] h-[16px] accent-accent shrink-0 mt-[2px] cursor-pointer"
                 />
                 <span dangerouslySetInnerHTML={{ __html: text }}></span>
               </label>
@@ -242,7 +242,7 @@ function ExtensionRequestContent() {
 
           <div className="grid grid-cols-1 sm:grid-cols-[2fr_1fr] gap-[12px] mb-[12px]">
             <div>
-              <div className="text-[10px] font-[700] uppercase tracking-[0.4px] text-[#8898aa] mb-[5px]">
+              <div className="text-[10px] font-[700] uppercase tracking-[0.4px] text-ink-3 mb-[5px]">
                 {ex.requestCard.esign.sigLabel}
               </div>
               <input 
@@ -250,23 +250,23 @@ function ExtensionRequestContent() {
                 value={signature}
                 onChange={(e) => setSignature(e.target.value)}
                 placeholder={ex.requestCard.esign.sigPh} 
-                className="w-full p-[9px_12px] border border-[#e6ebf1] rounded-[6px] text-[13px] outline-none text-[#0a2540] border-b-[2px] focus:border-b-[#635bff]"
+                className="w-full p-[9px_12px] border border-rule rounded-[6px] text-[13px] outline-none text-ink border-b-[2px] focus:border-b-accent"
               />
             </div>
             <div>
-              <div className="text-[10px] font-[700] uppercase tracking-[0.4px] text-[#8898aa] mb-[5px]">
+              <div className="text-[10px] font-[700] uppercase tracking-[0.4px] text-ink-3 mb-[5px]">
                 {ex.requestCard.esign.dateLabel}
               </div>
               <input 
                 type="text" 
                 value={new Date().toLocaleDateString()} 
-                className="w-full p-[9px_12px] border border-[#e6ebf1] rounded-[6px] text-[13px] outline-none text-[#0a2540] border-b-[2px] bg-transparent" 
+                className="w-full p-[9px_12px] border border-rule rounded-[6px] text-[13px] outline-none text-ink border-b-[2px] bg-transparent" 
                 readOnly 
               />
             </div>
           </div>
           
-          <div className="text-[11px] text-[#8898aa] leading-[1.7] italic">
+          <div className="text-[11px] text-ink-3 leading-[1.7] italic">
             {ex.requestCard.esign.note}
           </div>
         </div>
@@ -274,7 +274,7 @@ function ExtensionRequestContent() {
         <button 
           onClick={handleSubmit}
           disabled={!allChecked || !signature.trim() || isSubmitting}
-          className="w-full p-[13px] bg-[#635bff] text-white border-none rounded-[6px] text-[14px] font-[700] cursor-pointer transition-opacity hover:opacity-90 disabled:opacity-50"
+          className="w-full p-[13px] bg-accent text-white border-none rounded-[6px] text-[14px] font-[700] cursor-pointer transition-opacity hover:opacity-90 disabled:opacity-50"
         >
           {isSubmitting ? ex.requestCard.submitting : ex.requestCard.submitBtn}
         </button>
@@ -287,7 +287,7 @@ function ExtensionRequestContent() {
 export default function ExtensionRequestPage() {
   return (
     <SiteShell isDashboard={true}>
-      <Suspense fallback={<div className="p-8 text-[#8898aa]">Cargando vista...</div>}>
+      <Suspense fallback={<div className="p-8 text-ink-3">Cargando vista...</div>}>
         <ExtensionRequestContent />
       </Suspense>
     </SiteShell>

@@ -56,7 +56,7 @@ export default function EntitiesView() {
 
   return (
     <div className="animate-in fade-in duration-300 max-w-[800px]">
-      <div className="mb-[16px] text-[20px] font-[800] tracking-[-0.3px] text-[#0a2540]">
+      <div className="mb-[16px] text-[20px] font-[800] tracking-[-0.3px] text-ink">
         {title}
       </div>
 
@@ -65,7 +65,7 @@ export default function EntitiesView() {
 
       <div className="flex flex-col gap-[14px]">
         {isLoading ? (
-          <div className="rounded-[10px] border border-[#e6ebf1] bg-white p-[40px] text-center text-[#8898aa]">
+          <div className="rounded-[10px] border border-rule bg-surface p-[40px] text-center text-ink-3">
             {t.dashboardLender.loading || "Cargando..."}
           </div>
         ) : error ? (
@@ -73,17 +73,17 @@ export default function EntitiesView() {
             {error}
           </div>
         ) : companies.length === 0 ? (
-          <div className="rounded-[10px] border border-[#e6ebf1] bg-white p-[40px] text-center text-[#8898aa]">
+          <div className="rounded-[10px] border border-rule bg-surface p-[40px] text-center text-ink-3">
             {isEs ? "No hay entidades registradas." : "No entities registered."}
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-[14px]">
             {companies.map(company => (
-              <div key={company.id} role="button" tabIndex={0} onClick={() => setSelected(company)} onKeyDown={(e) => e.key === "Enter" && setSelected(company)} className="cursor-pointer rounded-[10px] border border-[#e6ebf1] bg-white p-[20px] shadow-sm transition-shadow hover:shadow-md">
+              <div key={company.id} role="button" tabIndex={0} onClick={() => setSelected(company)} onKeyDown={(e) => e.key === "Enter" && setSelected(company)} className="cursor-pointer rounded-[10px] border border-rule bg-surface p-[20px] shadow-sm transition-shadow hover:shadow-md">
                 <div className="mb-[12px] flex items-start justify-between">
                   <div>
-                    <div className="text-[15px] font-[700] text-[#0a2540]">{company.companyName}</div>
-                    <div className="mt-[2px] text-[12px] text-[#8898aa]">
+                    <div className="text-[15px] font-[700] text-ink">{company.companyName}</div>
+                    <div className="mt-[2px] text-[12px] text-ink-3">
                       EIN: {company.ein || "N/D"}
                     </div>
                   </div>
@@ -99,7 +99,7 @@ export default function EntitiesView() {
                     <div className="text-[10px] font-[700] uppercase tracking-[0.4px] text-[#aab7c4]">
                       {isEs ? "Ubicación" : "Location"}
                     </div>
-                    <div className="mt-[2px] text-[13px] font-[600] text-[#425466]">
+                    <div className="mt-[2px] text-[13px] font-[600] text-ink-2">
                       {company.city && company.state ? `${company.city}, ${company.state}` : (isEs ? "No especificada" : "Unspecified")}
                     </div>
                   </div>
@@ -107,7 +107,7 @@ export default function EntitiesView() {
                     <div className="text-[10px] font-[700] uppercase tracking-[0.4px] text-[#aab7c4]">
                       {isEs ? "Disponibilidad" : "Availability"}
                     </div>
-                    <div className="mt-[2px] text-[13px] font-[600] text-[#425466]">
+                    <div className="mt-[2px] text-[13px] font-[600] text-ink-2">
                       {company.isOpenToDeals 
                         ? (isEs ? "Abierta a tratos" : "Open to deals") 
                         : (isEs ? "Cerrada a tratos" : "Not taking deals")}
