@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./dashboard-dark.css";
 
 :root {
   --bg: #f6f9fc;

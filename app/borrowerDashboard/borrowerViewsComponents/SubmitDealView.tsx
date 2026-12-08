@@ -471,7 +471,7 @@ export default function SubmitDealView() {
 
           {/* Mensaje de error de validación */}
           {stepError && (
-            <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-[12px] font-semibold text-red-600 dark:border-red-900/50 dark:bg-red-900/20 dark:text-red-400">
+            <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-[12px] font-semibold text-red-600 theme-dark:border-red-900/50 theme-dark:bg-red-900/20 theme-dark:text-red-400">
               {stepError}
             </div>
           )}
@@ -762,7 +762,7 @@ export default function SubmitDealView() {
                   </div>
                   <div className="flex items-center justify-between py-1.5 text-[13px]">
                     <span className="text-ink-3">{sd.liveCalc.arv}</span>
-                    <span className="font-semibold text-green-600 dark:text-green-400">{formatCurrency(numArv)}</span>
+                    <span className="font-semibold text-green-600 theme-dark:text-green-400">{formatCurrency(numArv)}</span>
                   </div>
                   <div className="flex items-center justify-between py-1.5 text-[13px]">
                     <span className="text-ink-3">{sd.liveCalc.ltv}</span>
@@ -773,7 +773,7 @@ export default function SubmitDealView() {
                     <span className="text-[15px] font-bold text-accent">{formatCurrency(estimatedMonthly)}</span>
                   </div>
                   {ltv > 75 && (
-                    <div className="mt-3 rounded-md border border-red-200 bg-red-50 p-2.5 text-[12px] font-semibold text-red-600 dark:border-red-900/50 dark:bg-red-900/20 dark:text-red-400">
+                    <div className="mt-3 rounded-md border border-red-200 bg-red-50 p-2.5 text-[12px] font-semibold text-red-600 theme-dark:border-red-900/50 theme-dark:bg-red-900/20 theme-dark:text-red-400">
                       {sd.liveCalc.warning}
                     </div>
                   )}

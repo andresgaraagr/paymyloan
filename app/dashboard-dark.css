@@ -1,0 +1,171 @@
+/* Modo oscuro de los paneles (lender, borrower, admin y afiliado).
+
+   Mismo mecanismo que el sitio publico: el boton de tema escribe
+   localStorage["pml-theme"] y pone data-theme="dark" en <html>; los tokens
+   de :root[data-theme="dark"] (globals.css) hacen el resto. Este archivo solo
+   corrige lo que los tokens no alcanzan dentro de los paneles:
+   - clases con colores fijos del modo claro que quedaron sin token exacto;
+   - contraste insuficiente de algunos tokens oscuros sobre las superficies
+     de los paneles.
+   Todo queda acotado a paginas con el menu lateral de algun panel
+   (#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar),
+   asi que el sitio publico no cambia. En modo claro nada de esto aplica.
+   No hay colores nuevos: cada valor es un token oscuro existente o, en dos
+   casos, un valor de la misma paleta del modo claro (ver README del bundle). */
+
+/* Variante para el JSX de los paneles: sigue a data-theme (el boton), no a la
+   preferencia del sistema como el dark: por defecto de Tailwind. */
+@custom-variant theme-dark (&:is([data-theme="dark"] *));
+
+/* Tokens con contraste insuficiente en los paneles */
+:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar) {
+  /* ink-3 oscuro (#666666) da 3,2:1 sobre surface; #8898aa (ink-3 del claro)
+     da 6,2:1 y mantiene la jerarquia bajo ink-2 (#aaaaaa). */
+  --ink-3: #8898aa;
+}
+
+@layer utilities {
+  /* Botones y chips con fondo de acento: texto blanco sobre #818cf8 da 3,0:1.
+     Se usa el acento del claro (#635bff, 4,7:1 con blanco); el texto de acento
+     sobre superficie sigue en #818cf8. */
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .bg-accent {
+    background-color: #635bff;
+  }
+  /* Texto gris o de color sobre fondos *-soft oscuros: ink-2/ink-3 no llegan
+     a 4,5:1 sobre ambar, verde, rojo y azul, ni crit/info sobre su propio
+     fondo suave (2,7:1 y 4,1:1); ahi el texto pasa a ink. */
+  /* sobre crit-soft */
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) :is(.bg-crit-soft, .bg-\[\#fef2f2\], .bg-\[\#fff5f5\], .bg-red-50, .bg-red-100) :is(.text-ink-2, .text-ink-3, .text-crit, .text-\[\#dc2626\], .text-\[\#7f1d1d\], .text-\[\#991b1b\], .text-\[\#e03131\], .text-\[\#df1b41\], .text-red-500, .text-red-600, .text-red-700, .text-red-800),
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) :is(.bg-crit-soft, .bg-\[\#fef2f2\], .bg-\[\#fff5f5\], .bg-red-50, .bg-red-100):is(.text-ink-2, .text-ink-3, .text-crit, .text-\[\#dc2626\], .text-\[\#7f1d1d\], .text-\[\#991b1b\], .text-\[\#e03131\], .text-\[\#df1b41\], .text-red-500, .text-red-600, .text-red-700, .text-red-800) { color: var(--ink); }
+  /* sobre info-soft */
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) :is(.bg-info-soft, .bg-\[\#e7f5ff\], .bg-\[\#e3f2fd\], .bg-\[\#eff6ff\]) :is(.text-ink-2, .text-ink-3, .text-info, .text-\[\#1565c0\], .text-\[\#2563eb\], .text-\[\#1c7ed6\], .text-blue-500),
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) :is(.bg-info-soft, .bg-\[\#e7f5ff\], .bg-\[\#e3f2fd\], .bg-\[\#eff6ff\]):is(.text-ink-2, .text-ink-3, .text-info, .text-\[\#1565c0\], .text-\[\#2563eb\], .text-\[\#1c7ed6\], .text-blue-500) { color: var(--ink); }
+  /* sobre amber-soft */
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) :is(.bg-amber-soft, .bg-\[\#fffbeb\], .bg-\[\#fff8e1\], .bg-\[\#fff3cd\], .bg-\[\#ffecb3\], .bg-amber-100) :is(.text-ink-2, .text-ink-3),
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) :is(.bg-amber-soft, .bg-\[\#fffbeb\], .bg-\[\#fff8e1\], .bg-\[\#fff3cd\], .bg-\[\#ffecb3\], .bg-amber-100):is(.text-ink-2, .text-ink-3) { color: var(--ink); }
+  /* sobre success-soft */
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) :is(.bg-success-soft, .bg-\[\#e8f5e9\], .bg-\[\#e6fcf5\], .bg-\[\#f0fdf4\], .bg-green-100) :is(.text-ink-2, .text-ink-3),
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) :is(.bg-success-soft, .bg-\[\#e8f5e9\], .bg-\[\#e6fcf5\], .bg-\[\#f0fdf4\], .bg-green-100):is(.text-ink-2, .text-ink-3) { color: var(--ink); }
+  /* Texto blanco atenuado dentro de un boton de acento */
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .bg-accent .opacity-70 { opacity: 1; }
+
+  /* Fondos de modal y cajon lateral hechos con la tinta (bg-ink/80, bg-ink/50):
+     en oscuro la tinta es blanca y el velo se ve gris claro. Se usa el fondo
+     oscuro (--bg) con la misma opacidad. */
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .bg-ink\/80 { background-color: color-mix(in srgb, var(--bg) 80%, transparent); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .bg-ink\/50 { background-color: color-mix(in srgb, var(--bg) 50%, transparent); }
+
+  /* Colores fijos del claro -> token oscuro (lista generada) */
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .text-\[\#aab7c4\] { color: var(--ink-3); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .text-\[\#8898aa\] { color: var(--ink-3); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .text-\[\#6b7280\] { color: var(--ink-2); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .text-\[\#495057\] { color: var(--ink-2); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .text-\[\#425466\] { color: var(--ink-2); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .text-\[\#0a2540\] { color: var(--ink); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .text-\[\#e6ebf1\] { color: var(--ink-3); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .placeholder-\[\#aab7c4\]::placeholder { color: var(--ink-3); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .text-\[\#635bff\] { color: var(--accent); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .text-\[\#a89df9\] { color: var(--accent); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .text-\[\#2563eb\] { color: var(--info); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .text-\[\#1c7ed6\] { color: var(--info); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .text-\[\#1565c0\] { color: var(--info); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .text-blue-500 { color: var(--info); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .text-purple-500 { color: var(--brand-purple); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .text-\[\#dc2626\] { color: var(--crit); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .text-\[\#e03131\] { color: var(--crit); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .text-\[\#df1b41\] { color: var(--crit); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .text-\[\#991b1b\] { color: var(--crit); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .text-\[\#7f1d1d\] { color: var(--crit); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .text-\[\#ef9a9a\] { color: var(--crit); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .text-red-500 { color: var(--crit); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .text-red-600 { color: var(--crit); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .text-red-700 { color: var(--crit); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .text-red-800 { color: var(--crit); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .text-\[\#2e7d32\] { color: var(--success); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .text-\[\#1b5e20\] { color: var(--success); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .text-\[\#16a34a\] { color: var(--success); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .text-\[\#0ca678\] { color: var(--success); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .text-green-500 { color: var(--success); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .text-green-600 { color: var(--success); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .text-green-700 { color: var(--success); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .text-\[\#92400e\] { color: var(--amber); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .text-\[\#b45309\] { color: var(--amber); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .text-\[\#f59e0b\] { color: var(--amber); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .hover\:text-\[\#f59e0b\]:hover { color: var(--amber); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .text-amber-700 { color: var(--amber); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .text-gray-700 { color: var(--ink-2); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .bg-\[\#f0f4f8\] { background-color: var(--surface-2); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .bg-\[\#f1f3f5\] { background-color: var(--surface-2); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .bg-\[\#f3f4f6\] { background-color: var(--surface-2); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .bg-\[\#f8fafc\] { background-color: var(--surface-2); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .hover\:bg-\[\#f8fafc\]:hover { background-color: var(--surface-2); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .bg-\[\#fafbfc\] { background-color: var(--surface-2); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .bg-\[\#f6f9fc\] { background-color: var(--bg); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .bg-\[\#fafafe\] { background-color: var(--surface-2); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .bg-\[\#f8f9ff\] { background-color: var(--surface-2); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .hover\:bg-\[\#f8f9ff\]:hover { background-color: var(--surface-2); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .bg-\[\#f0efff\] { background-color: var(--accent-soft); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .hover\:bg-\[\#e0deff\]:hover { background-color: var(--accent-soft); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .bg-gray-50 { background-color: var(--surface-2); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .disabled\:bg-gray-50:disabled { background-color: var(--surface-2); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .hover\:bg-gray-50:hover { background-color: var(--surface-2); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .bg-white\/50 { background-color: var(--surface-2); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .bg-\[\#fef2f2\] { background-color: var(--crit-soft); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .hover\:bg-\[\#fef2f2\]:hover { background-color: var(--crit-soft); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .bg-\[\#fff5f5\] { background-color: var(--crit-soft); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .bg-red-50 { background-color: var(--crit-soft); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .bg-red-100 { background-color: var(--crit-soft); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .bg-\[\#fffbeb\] { background-color: var(--amber-soft); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .bg-\[\#fff8e1\] { background-color: var(--amber-soft); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .bg-\[\#fff3cd\] { background-color: var(--amber-soft); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .bg-\[\#ffecb3\] { background-color: var(--amber-soft); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .hover\:bg-\[\#ffecb3\]:hover { background-color: var(--amber-soft); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .bg-amber-100 { background-color: var(--amber-soft); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .bg-\[\#e8f5e9\] { background-color: var(--success-soft); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .bg-\[\#e6fcf5\] { background-color: var(--success-soft); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .bg-green-100 { background-color: var(--success-soft); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .bg-\[\#e7f5ff\] { background-color: var(--info-soft); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .border-\[\#f0f4f8\] { border-color: var(--rule); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .border-\[\#f0f3f7\] { border-color: var(--rule); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .border-\[\#e6ebf1\] { border-color: var(--rule); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .border-\[\#dee2e6\] { border-color: var(--rule); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .divide-\[\#f0f4f8\] > :not(:last-child) { border-color: var(--rule); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .divide-\[\#f0f3f7\] > :not(:last-child) { border-color: var(--rule); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .border-\[\#aab7c4\] { border-color: var(--rule-strong); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .hover\:border-\[\#aab7c4\]:hover { border-color: var(--ink-3); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .border-\[\#e0deff\] { border-color: var(--rule-strong); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .border-\[\#d6d3ff\] { border-color: var(--rule-strong); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .border-\[\#fcd34d\] { border-color: var(--amber-soft); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .border-\[\#fecaca\] { border-color: var(--crit-soft); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .border-\[\#fca5a5\] { border-color: var(--crit-soft); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .border-\[\#ffc9c9\] { border-color: var(--crit-soft); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .border-red-200 { border-color: var(--crit-soft); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .border-red-300 { border-color: var(--crit-soft); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .border-\[\#b2f2bb\] { border-color: var(--success-soft); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .border-\[\#a5d6a7\] { border-color: var(--success-soft); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .border-green-200 { border-color: var(--success-soft); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .border-amber-200 { border-color: var(--amber-soft); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .border-gray-200 { border-color: var(--rule); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .border-\[\#a5d8ff\] { border-color: var(--info-soft); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .border-white { border-color: var(--surface); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .bg-white { background-color: var(--surface); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .hover\:bg-\[\#f6f9fc\]:hover { background-color: var(--bg); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .bg-\[\#e3f2fd\] { background-color: var(--info-soft); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .bg-\[\#eff6ff\] { background-color: var(--info-soft); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .bg-\[\#f0fdf4\] { background-color: var(--success-soft); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .bg-\[\#e6ebf1\] { background-color: var(--rule); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .border-\[\#635bff\] { border-color: var(--accent); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .border-l-\[\#635bff\] { border-left-color: var(--accent); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .border-\[\#dc2626\] { border-color: var(--crit); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .border-\[\#2e7d32\] { border-color: var(--success); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) .border-\[\#f59e0b\] { border-color: var(--amber); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) [stroke="#aab7c4"] { stroke: var(--ink-3); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) [stroke="#425466"] { stroke: var(--ink-2); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) [stroke="#635bff"] { stroke: var(--accent); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) [stroke="#2e7d32"] { stroke: var(--success); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) [stroke="#b45309"] { stroke: var(--amber); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) [stroke="#dc2626"] { stroke: var(--crit); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) [fill="#635bff"] { fill: var(--accent); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) [fill="#f0f4f8"] { fill: var(--surface-2); }
+  :where(:root[data-theme="dark"]:has(#lender-sidebar, #borrower-sidebar, #admin-sidebar, #affiliate-sidebar)) [fill="#e6ebf1"] { fill: var(--rule); }
+}

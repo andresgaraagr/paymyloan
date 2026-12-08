@@ -202,7 +202,7 @@ export function UsersTable({ role }: { role?: UserRole }) {
                     </Link>
                   </td>
                   <td className="px-5 py-4">
-                    <span className={`inline-flex rounded-[4px] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${user.isActive ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' : 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-400'}`}>
+                    <span className={`inline-flex rounded-[4px] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${user.isActive ? 'bg-green-100 text-green-700 theme-dark:bg-green-900/30 theme-dark:text-green-400' : 'bg-gray-100 text-gray-700 theme-dark:bg-gray-800 theme-dark:text-gray-400'}`}>
                       {user.isActive ? u.active : u.inactive}
                     </span>
                   </td>

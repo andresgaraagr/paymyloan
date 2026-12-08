@@ -86,7 +86,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
       <nav inert={open} className="sticky top-0 z-50 flex h-[52px] items-center justify-between border-b border-rule bg-surface px-4 sm:px-[28px]">
         <Link href="/" className="text-[16px] font-[800] tracking-[-0.3px] text-accent no-underline flex items-center">
           PayMy<span className="text-[#0a2540]">Loan</span>.ai 
-          <span className="ml-3 rounded-md bg-red-100 dark:bg-red-900/30 px-2 py-0.5 text-[10px] font-bold text-red-700 dark:text-red-400 uppercase tracking-widest border border-red-200 dark:border-red-800">
+          <span className="ml-3 rounded-md bg-red-100 theme-dark:bg-red-900/30 px-2 py-0.5 text-[10px] font-bold text-red-700 theme-dark:text-red-400 uppercase tracking-widest border border-red-200 theme-dark:border-red-800">
             Admin
           </span>
         </Link>
