@@ -115,7 +115,7 @@ function LenderDealDetailContent() {
     : "";
 
   const openOffer = (terms?: Omit<QuoteRound, "id" | "authorRole" | "message" | "createdAt">) => {
-    setReply(terms && { ...terms, lenderCompanyId: myQuote.lenderCompanyId });
+    setReply(terms && { structure: myQuote.structure, ...terms, lenderCompanyId: myQuote.lenderCompanyId });
     setIsOfferModalOpen(true);
   };
 

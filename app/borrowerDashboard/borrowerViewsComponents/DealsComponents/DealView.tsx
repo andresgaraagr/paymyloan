@@ -391,6 +391,11 @@ export default function DealView() {
 
                     {/* Botón de Aceptar Oferta (Oculto si el trato ya fue concretado) */}
                     {deal.status !== 'MATCHED' && quote.status === 'SUBMITTED' ? (
+                      quote.rounds?.at(-1)?.authorRole === "BORROWER" ? (
+                        <div className="rounded-[6px] bg-amber-soft px-2 py-[8px] text-center text-[12px] font-[600] text-amber">
+                          {isEs ? "Esperando la respuesta del prestamista a tu contraoferta." : "Waiting for the lender to answer your counteroffer."}
+                        </div>
+                      ) : (
                       <button 
                         onClick={() => handleSelectQuote(quote.id, quote.rounds?.findLast((r: { authorRole: string }) => r.authorRole === "LENDER")?.id)}
                         disabled={isSelecting}
@@ -398,6 +403,7 @@ export default function DealView() {
                       >
                         {isSelecting ? "..." : (isEs ? "Aceptar Oferta" : "Accept Offer")}
                       </button>
+                      )
                     ) : (
                       <div className={`text-center py-[6px] rounded-[6px] text-[11px] font-[700] ${quote.status === 'SELECTED' ? 'bg-success-soft text-success' : 'bg-surface-2 text-ink-3'}`}>
                         {quote.status}

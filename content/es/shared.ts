@@ -420,6 +420,7 @@ export const shared = {
     LOAN_REQUEST_ALREADY_MATCHED: "Esta solicitud ya tiene un prestamista asignado.",
     LOAN_REQUEST_NOT_PUBLISHED: "Esta solicitud ya no está publicada.",
     QUOTE_NOT_SUBMITTED: "Esta oferta ya no admite cambios.",
+    AWAITING_LENDER_REPLY: "Espera a que el prestamista responda tu contraoferta.",
     VERIFICATION_PENDING: "Ya hay una verificación en revisión.",
     VERIFICATION_ALREADY_APPROVED: "Esta verificación ya fue aprobada.",
     SUBSCRIPTION_REQUIRED: "Necesitas una suscripción activa para continuar.",

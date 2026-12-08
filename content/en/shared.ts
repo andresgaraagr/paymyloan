@@ -422,6 +422,7 @@ export const shared: typeof Es = {
     LOAN_REQUEST_ALREADY_MATCHED: "This request already has a lender.",
     LOAN_REQUEST_NOT_PUBLISHED: "This request is no longer published.",
     QUOTE_NOT_SUBMITTED: "This offer can no longer be changed.",
+    AWAITING_LENDER_REPLY: "Wait for the lender to answer your counteroffer.",
     VERIFICATION_PENDING: "A verification is already under review.",
     VERIFICATION_ALREADY_APPROVED: "This verification was already approved.",
     SUBSCRIPTION_REQUIRED: "You need an active subscription to continue.",
