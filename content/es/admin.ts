@@ -56,7 +56,11 @@ export const admin = {
         { text: "— esperando aprobacion del prestamista en {n} propiedades." }
       ]
     },
+    drawer: { tabLabel: "Abrir menú", openAria: "Abrir el menú de navegación", closeAria: "Cerrar el menú de navegación", drawerTitle: "Menú", navAria: "Navegación de administración" },
     nav: {
+      sectionPlatform: "Plataforma",
+      sectionBusiness: "Negocio",
+      sectionSystem: "Sistema",
       overview: "Resumen",
       allDeals: "Todos los Tratos",
       lenders: "Prestamistas",

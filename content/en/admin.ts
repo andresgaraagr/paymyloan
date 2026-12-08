@@ -58,7 +58,11 @@ export const admin: typeof Es = {
         { text: "— awaiting lender approval across {n} properties." }
       ]
     },
+    drawer: { tabLabel: "Open menu", openAria: "Open the navigation menu", closeAria: "Close the navigation menu", drawerTitle: "Menu", navAria: "Admin navigation" },
     nav: {
+      sectionPlatform: "Platform",
+      sectionBusiness: "Business",
+      sectionSystem: "System",
       overview: "Overview",
       allDeals: "All Deals",
       lenders: "Lenders",

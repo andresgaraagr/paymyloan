@@ -276,7 +276,12 @@ export const shared: typeof Es = {
       referrals: "My Referrals",
       shareTools: "Share Tools",
       account: "Account",
-      payouts: "Payouts"
+      payouts: "Payouts",
+      tabLabel: "Open menu",
+      openAria: "Open the navigation menu",
+      closeAria: "Close the navigation menu",
+      drawerTitle: "Menu",
+      navAria: "Affiliate portal navigation"
     },
     comingSoon: "This section will be available soon."
   },

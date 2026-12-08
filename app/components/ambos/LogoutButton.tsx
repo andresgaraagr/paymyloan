@@ -9,10 +9,12 @@ import { cerrarSesion } from "@/app/lib/apiFetch";
 
 export default function LogoutButton({ 
   className = "", 
-  iconSize = 16 
+  iconSize = 16,
+  labelClassName = "hidden sm:inline",
 }: { 
   className?: string; 
   iconSize?: number;
+  labelClassName?: string;
 }) {
   const { t } = useSite();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -50,7 +52,7 @@ export default function LogoutButton({
       title={t.nav.logout}
     >
       <LogOut size={iconSize} />
-      <span className="hidden sm:inline">{t.nav.logout}</span>
+      <span className={labelClassName}>{t.nav.logout}</span>
     </button>
   );
 }

@@ -274,7 +274,12 @@ export const shared = {
       referrals: "Mis Referidos",
       shareTools: "Compartir",
       account: "Cuenta",
-      payouts: "Pagos"
+      payouts: "Pagos",
+      tabLabel: "Abrir menú",
+      openAria: "Abrir el menú de navegación",
+      closeAria: "Cerrar el menú de navegación",
+      drawerTitle: "Menú",
+      navAria: "Navegación del portal de afiliados"
     },
     comingSoon: "Esta sección estará disponible próximamente."
   },
