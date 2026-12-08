@@ -908,7 +908,7 @@ export default function SubmitDealView() {
     </main>
 
     {/* Bottom Fixed Bar */}
-    <div className="fixed bottom-0 left-0 md:left-16 lg:left-[200px] right-0 z-40 flex items-center justify-between border-t border-rule bg-white px-8 py-3.5 shadow-[0_-4px_24px_rgba(0,0,0,0.04)]">
+    <div className="fixed bottom-0 left-0 md:left-16 lg:left-[200px] right-0 z-40 flex items-center justify-between border-t border-rule bg-surface px-8 py-3.5 shadow-[0_-4px_24px_rgba(0,0,0,0.04)]">
       <button
         onClick={handlePrev}
           className={`rounded-md border border-rule bg-surface px-4 py-2 text-[13px] font-semibold text-ink-2 transition-colors hover:border-ink-3 hover:text-ink ${step === 1 ? "invisible" : ""}`}

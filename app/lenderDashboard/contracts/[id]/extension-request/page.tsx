@@ -62,69 +62,69 @@ function LenderExtensionContent() {
     <div className="max-w-[720px] animate-in fade-in duration-300 font-sans mx-auto py-6">
       <Link
         href={`/lenderDashboard/contracts/${contractId}`}
-        className="mb-6 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-[#8898aa] transition-colors hover:text-[#635bff]"
+        className="mb-6 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-ink-3 transition-colors hover:text-accent"
       >
         <ChevronLeft size={16} />
         {isEs ? "Volver al contrato" : "Back to contract"}
       </Link>
 
-      <div className="text-[22px] font-[800] text-[#0a2540] mb-[4px]">
+      <div className="text-[22px] font-[800] text-ink mb-[4px]">
         {isEs ? "Ofrecer Extensión de Préstamo" : "Offer Loan Extension"}
       </div>
-      <div className="text-[13px] text-[#8898aa] mb-[24px]">
+      <div className="text-[13px] text-ink-3 mb-[24px]">
         {address} · {isEs ? "Vencimiento actual:" : "Current maturity:"} {maturityDate}
       </div>
 
-      <div className="bg-white border border-[#e6ebf1] rounded-[10px] p-[20px_22px] mb-[20px]">
-        <div className="text-[14px] font-[700] text-[#0a2540] mb-[12px]">
+      <div className="bg-surface border border-rule rounded-[10px] p-[20px_22px] mb-[20px]">
+        <div className="text-[14px] font-[700] text-ink mb-[12px]">
           {ex.loanCard.title}
         </div>
-        <div className="flex justify-between text-[13px] py-[7px] border-b border-[#f6f9fc]">
-          <span className="text-[#8898aa]">{ex.loanCard.property}</span>
-          <span className="font-[700] text-[#0a2540]">{address}</span>
+        <div className="flex justify-between text-[13px] py-[7px] border-b border-bg">
+          <span className="text-ink-3">{ex.loanCard.property}</span>
+          <span className="font-[700] text-ink">{address}</span>
         </div>
-        <div className="flex justify-between text-[13px] py-[7px] border-b border-[#f6f9fc]">
-          <span className="text-[#8898aa]">{ex.loanCard.balance}</span>
-          <span className="font-[700] text-[#0a2540]">{balance}</span>
+        <div className="flex justify-between text-[13px] py-[7px] border-b border-bg">
+          <span className="text-ink-3">{ex.loanCard.balance}</span>
+          <span className="font-[700] text-ink">{balance}</span>
         </div>
-        <div className="flex justify-between text-[13px] py-[7px] border-b border-[#f6f9fc]">
-          <span className="text-[#8898aa]">{ex.loanCard.rate}</span>
-          <span className="font-[700] text-[#0a2540]">{rate}</span>
+        <div className="flex justify-between text-[13px] py-[7px] border-b border-bg">
+          <span className="text-ink-3">{ex.loanCard.rate}</span>
+          <span className="font-[700] text-ink">{rate}</span>
         </div>
-        <div className="flex justify-between text-[13px] py-[7px] border-b border-[#f6f9fc]">
-          <span className="text-[#8898aa]">{ex.loanCard.currentMaturity}</span>
-          <span className="font-[700] text-[#b45309]">{maturityDate}</span>
+        <div className="flex justify-between text-[13px] py-[7px] border-b border-bg">
+          <span className="text-ink-3">{ex.loanCard.currentMaturity}</span>
+          <span className="font-[700] text-amber">{maturityDate}</span>
         </div>
         <div className="flex justify-between text-[13px] py-[7px]">
-          <span className="text-[#8898aa]">{ex.loanCard.monthlyPayment}</span>
-          <span className="font-[700] text-[#0a2540]">{monthlyPayment}</span>
+          <span className="text-ink-3">{ex.loanCard.monthlyPayment}</span>
+          <span className="font-[700] text-ink">{monthlyPayment}</span>
         </div>
       </div>
 
-      <div className="bg-white border border-[#e6ebf1] rounded-[10px] p-[24px] mb-[20px]">
-        <div className="text-[15px] font-[700] text-[#0a2540] mb-[12px]">
+      <div className="bg-surface border border-rule rounded-[10px] p-[24px] mb-[20px]">
+        <div className="text-[15px] font-[700] text-ink mb-[12px]">
           {isEs ? "Configurar Términos de Extensión" : "Configure Extension Terms"}
         </div>
         
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 mb-[20px]">
           <div>
-            <label className="block text-[11px] font-[700] text-[#8898aa] mb-[5px] uppercase tracking-[0.4px]">
+            <label className="block text-[11px] font-[700] text-ink-3 mb-[5px] uppercase tracking-[0.4px]">
               {ex.requestCard.termDisplay.termLabel}
             </label>
-            <input type="number" defaultValue={12} className="w-full p-[10px_12px] border border-[#e6ebf1] rounded-[6px] text-[13px] outline-none text-[#0a2540] focus:border-[#635bff]" />
+            <input type="number" defaultValue={12} className="w-full p-[10px_12px] border border-rule rounded-[6px] text-[13px] outline-none text-ink focus:border-accent" />
           </div>
           <div>
-            <label className="block text-[11px] font-[700] text-[#8898aa] mb-[5px] uppercase tracking-[0.4px]">
+            <label className="block text-[11px] font-[700] text-ink-3 mb-[5px] uppercase tracking-[0.4px]">
               {isEs ? "Tarifa de Extensión (Prestamista)" : "Lender Extension Fee"}
             </label>
-            <input type="number" defaultValue={1150} className="w-full p-[10px_12px] border border-[#e6ebf1] rounded-[6px] text-[13px] outline-none text-[#0a2540] focus:border-[#635bff]" />
+            <input type="number" defaultValue={1150} className="w-full p-[10px_12px] border border-rule rounded-[6px] text-[13px] outline-none text-ink focus:border-accent" />
           </div>
         </div>
 
         <button 
           onClick={handleOfferExtension}
           disabled={isSubmitting}
-          className="w-full p-[13px] bg-[#635bff] text-white border-none rounded-[6px] text-[14px] font-[700] cursor-pointer transition-opacity hover:opacity-90 disabled:opacity-50"
+          className="w-full p-[13px] bg-accent text-white border-none rounded-[6px] text-[14px] font-[700] cursor-pointer transition-opacity hover:opacity-90 disabled:opacity-50"
         >
           {isSubmitting ? (isEs ? "Enviando..." : "Sending...") : (isEs ? "Enviar Oferta de Extensión al Prestatario" : "Send Extension Offer to Borrower")}
         </button>

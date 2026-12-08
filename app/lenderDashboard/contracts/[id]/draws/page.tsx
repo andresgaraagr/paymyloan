@@ -80,7 +80,7 @@ function LenderDrawsContent() {
   };
 
   if (isLoading) {
-    return <div className="p-10 text-center text-[#8898aa]">{isEs ? "Cargando..." : "Loading..."}</div>;
+    return <div className="p-10 text-center text-ink-3">{isEs ? "Cargando..." : "Loading..."}</div>;
   }
 
   if (!contract) {
@@ -131,120 +131,120 @@ function LenderDrawsContent() {
       
       <Link
         href={`/lenderDashboard/contracts/${contractId}`}
-        className="mb-6 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-[#8898aa] transition-colors hover:text-[#635bff]"
+        className="mb-6 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-ink-3 transition-colors hover:text-accent"
       >
         <ChevronLeft size={16} />
         {isEs ? "Volver al contrato" : "Back to contract"}
       </Link>
 
-      <div className="text-[22px] font-[800] text-[#0a2540] mb-[4px]">
+      <div className="text-[22px] font-[800] text-ink mb-[4px]">
         {text.title}
       </div>
-      <div className="text-[13px] text-[#8898aa] mb-[28px]">
+      <div className="text-[13px] text-ink-3 mb-[28px]">
         {text.sub}
       </div>
 
-      <div className="inline-block bg-[#fff3cd] border border-[#fbbf24] rounded-[6px] px-[12px] py-[4px] text-[11px] font-[700] text-[#b45309] mb-[20px]">
+      <div className="inline-block bg-[#fff3cd] border border-[#fbbf24] rounded-[6px] px-[12px] py-[4px] text-[11px] font-[700] text-amber mb-[20px]">
         Versión 1.0 — Proceso Manual
       </div>
 
       {/* HOW IT WORKS */}
-      <div className="bg-[#f0efff] border border-[#c7c4ff] rounded-[10px] p-[18px_20px] mb-[20px]">
-        <div className="text-[13px] font-[800] text-[#635bff] mb-[6px]">{text.noticeTitle}</div>
+      <div className="bg-accent-soft border border-rule-strong rounded-[10px] p-[18px_20px] mb-[20px]">
+        <div className="text-[13px] font-[800] text-accent mb-[6px]">{text.noticeTitle}</div>
         <div 
-          className="text-[13px] text-[#425466] leading-[1.6]" 
+          className="text-[13px] text-ink-2 leading-[1.6]" 
           dangerouslySetInnerHTML={{ __html: text.noticeBody }} 
         />
       </div>
 
       {/* LOAN SUMMARY */}
-      <div className="bg-white border border-[#e6ebf1] rounded-[10px] p-[24px_28px] mb-[16px]">
-        <div className="text-[15px] font-[800] text-[#0a2540] mb-[4px]">{address}</div>
-        <div className="text-[13px] text-[#8898aa] mb-[20px]">{text.summaryTitle}</div>
+      <div className="bg-surface border border-rule rounded-[10px] p-[24px_28px] mb-[16px]">
+        <div className="text-[15px] font-[800] text-ink mb-[4px]">{address}</div>
+        <div className="text-[13px] text-ink-3 mb-[20px]">{text.summaryTitle}</div>
 
         <div className="flex flex-wrap md:flex-nowrap gap-[6px] mb-[20px]">
-          <div className="flex-1 min-w-[100px] bg-white border border-[#e6ebf1] rounded-[8px] p-[14px] text-center">
-            <div className="text-[22px] font-[800] text-[#0a2540]">0</div>
-            <div className="text-[11px] text-[#8898aa] mt-[3px]">{text.drawsUsed}</div>
+          <div className="flex-1 min-w-[100px] bg-surface border border-rule rounded-[8px] p-[14px] text-center">
+            <div className="text-[22px] font-[800] text-ink">0</div>
+            <div className="text-[11px] text-ink-3 mt-[3px]">{text.drawsUsed}</div>
           </div>
-          <div className="flex-1 min-w-[100px] bg-white border border-[#e6ebf1] rounded-[8px] p-[14px] text-center">
-            <div className="text-[22px] font-[800] text-[#635bff]">4</div>
-            <div className="text-[11px] text-[#8898aa] mt-[3px]">{text.drawsRemaining}</div>
+          <div className="flex-1 min-w-[100px] bg-surface border border-rule rounded-[8px] p-[14px] text-center">
+            <div className="text-[22px] font-[800] text-accent">4</div>
+            <div className="text-[11px] text-ink-3 mt-[3px]">{text.drawsRemaining}</div>
           </div>
-          <div className="flex-1 min-w-[100px] bg-white border border-[#e6ebf1] rounded-[8px] p-[14px] text-center">
-            <div className="text-[22px] font-[800] text-[#0a2540]">$0</div>
-            <div className="text-[11px] text-[#8898aa] mt-[3px]">{text.holdbackReleased}</div>
+          <div className="flex-1 min-w-[100px] bg-surface border border-rule rounded-[8px] p-[14px] text-center">
+            <div className="text-[22px] font-[800] text-ink">$0</div>
+            <div className="text-[11px] text-ink-3 mt-[3px]">{text.holdbackReleased}</div>
           </div>
-          <div className="flex-1 min-w-[100px] bg-white border border-[#e6ebf1] rounded-[8px] p-[14px] text-center">
-            <div className="text-[22px] font-[800] text-[#0a2540]">$30,000</div>
-            <div className="text-[11px] text-[#8898aa] mt-[3px]">{text.holdbackRemaining}</div>
+          <div className="flex-1 min-w-[100px] bg-surface border border-rule rounded-[8px] p-[14px] text-center">
+            <div className="text-[22px] font-[800] text-ink">$30,000</div>
+            <div className="text-[11px] text-ink-3 mt-[3px]">{text.holdbackRemaining}</div>
           </div>
         </div>
 
         <div className="flex justify-between items-center py-[9px] border-b border-[#f0f4f8] text-[13px]">
-          <span className="text-[#8898aa]">{text.borrowerLabel}</span>
-          <span className="font-[600] text-[#0a2540]">{borrowerName}</span>
+          <span className="text-ink-3">{text.borrowerLabel}</span>
+          <span className="font-[600] text-ink">{borrowerName}</span>
         </div>
         <div className="flex justify-between items-center py-[9px] border-b border-[#f0f4f8] text-[13px]">
-          <span className="text-[#8898aa]">{text.loanBalance}</span>
-          <span className="font-[600] text-[#0a2540]">{balance}</span>
+          <span className="text-ink-3">{text.loanBalance}</span>
+          <span className="font-[600] text-ink">{balance}</span>
         </div>
         <div className="flex justify-between items-center py-[9px] border-b border-[#f0f4f8] text-[13px]">
-          <span className="text-[#8898aa]">{text.totalHoldback}</span>
-          <span className="font-[600] text-[#0a2540]">$30,000</span>
+          <span className="text-ink-3">{text.totalHoldback}</span>
+          <span className="font-[600] text-ink">$30,000</span>
         </div>
         <div className="flex justify-between items-center py-[9px] text-[13px]">
-          <span className="text-[#8898aa]">{text.maxDraws}</span>
-          <span className="font-[600] text-[#0a2540]">4</span>
+          <span className="text-ink-3">{text.maxDraws}</span>
+          <span className="font-[600] text-ink">4</span>
         </div>
       </div>
 
       {/* LOG A DRAW */}
-      <div className="bg-white border border-[#e6ebf1] rounded-[10px] p-[24px_28px] mb-[16px]">
-        <div className="text-[15px] font-[800] text-[#0a2540] mb-[4px]">{text.formTitle}</div>
-        <div className="text-[13px] text-[#8898aa] mb-[20px]">{text.formSub}</div>
+      <div className="bg-surface border border-rule rounded-[10px] p-[24px_28px] mb-[16px]">
+        <div className="text-[15px] font-[800] text-ink mb-[4px]">{text.formTitle}</div>
+        <div className="text-[13px] text-ink-3 mb-[20px]">{text.formSub}</div>
 
         <form onSubmit={handleLogDraw} noValidate>
           {logged && <FormMessage type="success" className="mb-[16px]">{t.forms.draw.logged}</FormMessage>}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-[14px] mb-[16px]">
             <div>
-              <label className="block text-[11px] font-[700] text-[#8898aa] mb-[6px] uppercase tracking-[0.4px]">Draw #</label>
-              <select className="w-full p-[10px_12px] border border-[#e6ebf1] rounded-[6px] text-[13px] font-sans text-[#0a2540] bg-white outline-none focus:border-[#635bff] cursor-pointer">
+              <label className="block text-[11px] font-[700] text-ink-3 mb-[6px] uppercase tracking-[0.4px]">Draw #</label>
+              <select className="w-full p-[10px_12px] border border-rule rounded-[6px] text-[13px] font-sans text-ink bg-surface outline-none focus:border-accent cursor-pointer">
                 <option>Draw 1 of 4</option>
                 <option>Draw 2 of 4</option>
               </select>
             </div>
             <div>
-              <label className="block text-[11px] font-[700] text-[#8898aa] mb-[6px] uppercase tracking-[0.4px]">{text.amount}</label>
+              <label className="block text-[11px] font-[700] text-ink-3 mb-[6px] uppercase tracking-[0.4px]">{text.amount}</label>
               <input aria-invalid={invalid("drawAmount")} 
                 type="number" 
                 value={drawAmount}
                 onChange={(e) => setDrawAmount(e.target.value)}
                 placeholder="Ej. 5000" 
-                className={`w-full p-[10px_12px] border border-[#e6ebf1] rounded-[6px] text-[13px] font-sans text-[#0a2540] bg-white outline-none focus:border-[#635bff] ${errBorder("drawAmount")}`}
+                className={`w-full p-[10px_12px] border border-rule rounded-[6px] text-[13px] font-sans text-ink bg-surface outline-none focus:border-accent ${errBorder("drawAmount")}`}
               />
               <FieldError message={fieldMsg("drawAmount")} />
             </div>
           </div>
 
           <div className="mb-[16px]">
-            <label className="block text-[11px] font-[700] text-[#8898aa] mb-[6px] uppercase tracking-[0.4px]">{text.date}</label>
+            <label className="block text-[11px] font-[700] text-ink-3 mb-[6px] uppercase tracking-[0.4px]">{text.date}</label>
             <input aria-invalid={invalid("drawDate")} 
               type="date" 
               value={drawDate}
               onChange={(e) => setDrawDate(e.target.value)}
-              className={`w-full p-[10px_12px] border border-[#e6ebf1] rounded-[6px] text-[13px] font-sans text-[#0a2540] bg-white outline-none focus:border-[#635bff] ${errBorder("drawDate")}`}
+              className={`w-full p-[10px_12px] border border-rule rounded-[6px] text-[13px] font-sans text-ink bg-surface outline-none focus:border-accent ${errBorder("drawDate")}`}
             />
             <FieldError message={fieldMsg("drawDate")} />
           </div>
 
           <div className="mb-[16px]">
-            <label className="block text-[11px] font-[700] text-[#8898aa] mb-[6px] uppercase tracking-[0.4px]">{text.workDesc}</label>
+            <label className="block text-[11px] font-[700] text-ink-3 mb-[6px] uppercase tracking-[0.4px]">{text.workDesc}</label>
             <textarea aria-invalid={invalid("workDesc")} 
               value={workDesc}
               onChange={(e) => setWorkDesc(e.target.value)}
               placeholder={isEs ? "Breve descripción de lo inspeccionado y fondeado..." : "Brief description of inspected and funded work..."} 
-              className={`w-full p-[10px_12px] border border-[#e6ebf1] rounded-[6px] text-[13px] font-sans text-[#0a2540] bg-white h-[90px] resize-none outline-none focus:border-[#635bff] ${errBorder("workDesc")}`}
+              className={`w-full p-[10px_12px] border border-rule rounded-[6px] text-[13px] font-sans text-ink bg-surface h-[90px] resize-none outline-none focus:border-accent ${errBorder("workDesc")}`}
             ></textarea>
             <FieldError message={fieldMsg("workDesc")} />
           </div>
@@ -253,14 +253,14 @@ function LenderDrawsContent() {
             <button 
               type="button"
               onClick={() => router.push(`/lenderDashboard/contracts/${contractId}`)}
-              className="p-[11px_24px] bg-white text-[#425466] border border-[#e6ebf1] rounded-[6px] text-[14px] font-[600] cursor-pointer transition-colors hover:bg-surface-2"
+              className="p-[11px_24px] bg-surface text-ink-2 border border-rule rounded-[6px] text-[14px] font-[600] cursor-pointer transition-colors hover:bg-surface-2"
             >
               {text.cancel}
             </button>
             <button 
               type="submit"
               disabled={isLogging || !drawAmount || !drawDate || !workDesc.trim()}
-              className="p-[11px_28px] bg-[#635bff] text-white border-none rounded-[6px] text-[14px] font-[700] cursor-pointer transition-opacity hover:opacity-90 disabled:opacity-50"
+              className="p-[11px_28px] bg-accent text-white border-none rounded-[6px] text-[14px] font-[700] cursor-pointer transition-opacity hover:opacity-90 disabled:opacity-50"
             >
               {isLogging ? text.submitting : text.submit}
             </button>
@@ -269,38 +269,38 @@ function LenderDrawsContent() {
       </div>
 
       {/* DRAW HISTORY */}
-      <div className="bg-white border border-[#e6ebf1] rounded-[10px] p-[24px_28px] mb-[16px]">
-        <div className="text-[15px] font-[800] text-[#0a2540] mb-[16px]">{text.historyTitle}</div>
+      <div className="bg-surface border border-rule rounded-[10px] p-[24px_28px] mb-[16px]">
+        <div className="text-[15px] font-[800] text-ink mb-[16px]">{text.historyTitle}</div>
         
         <div className="flex flex-col gap-[10px]">
-          <div className="p-6 text-center text-[13px] text-[#8898aa] border border-dashed border-[#e6ebf1] rounded-[8px]">
+          <div className="p-6 text-center text-[13px] text-ink-3 border border-dashed border-rule rounded-[8px]">
             {isEs ? "Aún no se han registrado retiros." : "No draws logged yet."}
           </div>
         </div>
       </div>
 
       {/* BORROWER CONTACT */}
-      <div className="bg-[#fafafe] border border-[#635bff] rounded-[10px] p-[24px_28px]">
-        <div className="text-[15px] font-[800] text-[#0a2540] mb-[4px]">{text.contactTitle}</div>
-        <div className="text-[13px] text-[#8898aa] mb-[20px]">{text.contactSub}</div>
+      <div className="bg-[#fafafe] border border-accent rounded-[10px] p-[24px_28px]">
+        <div className="text-[15px] font-[800] text-ink mb-[4px]">{text.contactTitle}</div>
+        <div className="text-[13px] text-ink-3 mb-[20px]">{text.contactSub}</div>
         
         <div className="flex justify-between items-center py-[9px] border-b border-[#f0f4f8] text-[13px]">
-          <span className="text-[#8898aa]">{text.borrowerLabel}</span>
-          <span className="font-[600] text-[#0a2540]">{borrowerName}</span>
+          <span className="text-ink-3">{text.borrowerLabel}</span>
+          <span className="font-[600] text-ink">{borrowerName}</span>
         </div>
         <div className="flex justify-between items-center py-[9px] border-b border-[#f0f4f8] text-[13px]">
-          <span className="text-[#8898aa]">Email</span>
-          <span className="font-[600] text-[#0a2540]">{borrowerEmail}</span>
+          <span className="text-ink-3">Email</span>
+          <span className="font-[600] text-ink">{borrowerEmail}</span>
         </div>
         <div className="flex justify-between items-center py-[9px] text-[13px]">
-          <span className="text-[#8898aa]">Tel / Phone</span>
-          <span className="font-[600] text-[#0a2540]">{borrowerPhone}</span>
+          <span className="text-ink-3">Tel / Phone</span>
+          <span className="font-[600] text-ink">{borrowerPhone}</span>
         </div>
         
         <div className="mt-[16px]">
           <a 
             href={`mailto:${borrowerEmail}`}
-            className="inline-block w-full sm:w-auto text-center p-[11px_28px] bg-[#635bff] text-white border-none rounded-[6px] text-[14px] font-[700] cursor-pointer transition-opacity hover:opacity-90 no-underline"
+            className="inline-block w-full sm:w-auto text-center p-[11px_28px] bg-accent text-white border-none rounded-[6px] text-[14px] font-[700] cursor-pointer transition-opacity hover:opacity-90 no-underline"
           >
             {isEs ? "Enviar Correo" : "Send Email"}
           </a>

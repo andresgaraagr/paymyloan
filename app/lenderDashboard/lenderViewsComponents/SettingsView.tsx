@@ -70,55 +70,55 @@ export default function SettingsView() {
   };
 
   if (isLoading) {
-    return <div className="text-[13px] text-[#8898aa]">Cargando configuracion...</div>;
+    return <div className="text-[13px] text-ink-3">Cargando configuracion...</div>;
   }
 
   const verifDisplay = getVerificationDisplay(verificationStatus);
 
   return (
     <div className="animate-in fade-in duration-300 max-w-[720px]">
-      <div className="mb-[4px] text-[22px] font-[800] tracking-[-0.3px] text-[#0a2540]">
+      <div className="mb-[4px] text-[22px] font-[800] tracking-[-0.3px] text-ink">
         {s.title}
       </div>
-      <div className="mb-[28px] text-[13px] text-[#8898aa]">
+      <div className="mb-[28px] text-[13px] text-ink-3">
         {s.sub}
       </div>
 
       {/* Profile */}
-      <div className="mb-[16px] overflow-hidden rounded-[10px] border border-[#e6ebf1] bg-white">
-        <div className="flex items-center justify-between border-b border-[#e6ebf1] p-[18px_22px]">
+      <div className="mb-[16px] overflow-hidden rounded-[10px] border border-rule bg-surface">
+        <div className="flex items-center justify-between border-b border-rule p-[18px_22px]">
           <div>
-            <div className="text-[14px] font-[700] text-[#0a2540]">{s.profile.title}</div>
-            <div className="mt-[2px] text-[12px] text-[#8898aa]">{s.profile.sub}</div>
+            <div className="text-[14px] font-[700] text-ink">{s.profile.title}</div>
+            <div className="mt-[2px] text-[12px] text-ink-3">{s.profile.sub}</div>
             {pe.error && <div role="alert" className="text-[12px] text-[#dc2626]">{pe.error}</div>}
             {!pe.editing && pe.saved && <div role="status" className="text-[12px] font-medium text-success">{t.forms.profile.saved}</div>}
           </div>
           <div className="flex gap-[8px]">
-            {pe.editing && <button onClick={pe.cancel} className="cursor-pointer rounded-[6px] border border-[#e6ebf1] bg-white px-[14px] py-[6px] font-sans text-[12px] font-[600] text-[#425466] hover:border-[#aab7c4]">{t.profileEdit.cancel}</button>}
-            <button onClick={pe.editing ? pe.save : pe.start} disabled={pe.saving} className="cursor-pointer rounded-[6px] border border-[#e6ebf1] bg-white px-[14px] py-[6px] font-sans text-[12px] font-[600] text-[#425466] hover:border-[#aab7c4]">
+            {pe.editing && <button onClick={pe.cancel} className="cursor-pointer rounded-[6px] border border-rule bg-surface px-[14px] py-[6px] font-sans text-[12px] font-[600] text-ink-2 hover:border-[#aab7c4]">{t.profileEdit.cancel}</button>}
+            <button onClick={pe.editing ? pe.save : pe.start} disabled={pe.saving} className="cursor-pointer rounded-[6px] border border-rule bg-surface px-[14px] py-[6px] font-sans text-[12px] font-[600] text-ink-2 hover:border-[#aab7c4]">
               {pe.editing ? (pe.saving ? "…" : t.profileEdit.save) : s.profile.edit}
             </button>
           </div>
         </div>
         <div className="flex items-center justify-between border-[#f0f4f8] p-[14px_22px]">
-          <div className="text-[13px] font-[500] text-[#0a2540]">{s.profile.name}</div>
-          {pe.editing ? <div className="flex flex-col items-end"><input value={pe.form.name} onChange={(e) => pe.setForm({ ...pe.form, name: e.target.value })} className={`w-[220px] rounded-[6px] border ${pe.fieldError("name") ? "border-crit" : "border-[#e6ebf1]"} px-[8px] py-[4px] text-[13px]`} aria-invalid={pe.fieldError("name") ? true : undefined} /><FieldError message={pe.fieldError("name")} /></div> : <div className="text-[13px] text-[#8898aa]">{user?.name || "N/A"}</div>}
+          <div className="text-[13px] font-[500] text-ink">{s.profile.name}</div>
+          {pe.editing ? <div className="flex flex-col items-end"><input value={pe.form.name} onChange={(e) => pe.setForm({ ...pe.form, name: e.target.value })} className={`w-[220px] rounded-[6px] border ${pe.fieldError("name") ? "border-crit" : "border-[#e6ebf1]"} px-[8px] py-[4px] text-[13px]`} aria-invalid={pe.fieldError("name") ? true : undefined} /><FieldError message={pe.fieldError("name")} /></div> : <div className="text-[13px] text-ink-3">{user?.name || "N/A"}</div>}
         </div>
         <div className="flex items-center justify-between border-t border-[#f0f4f8] p-[14px_22px]">
-          <div className="text-[13px] font-[500] text-[#0a2540]">{s.profile.phone}</div>
-          {pe.editing ? <div className="flex flex-col items-end"><input value={pe.form.phone} onChange={(e) => pe.setForm({ ...pe.form, phone: e.target.value })} className={`w-[220px] rounded-[6px] border ${pe.fieldError("phone") ? "border-crit" : "border-[#e6ebf1]"} px-[8px] py-[4px] text-[13px]`} aria-invalid={pe.fieldError("phone") ? true : undefined} /><FieldError message={pe.fieldError("phone")} /></div> : <div className="text-[13px] text-[#8898aa]">{user?.phone || s.profile.unassigned}</div>}
+          <div className="text-[13px] font-[500] text-ink">{s.profile.phone}</div>
+          {pe.editing ? <div className="flex flex-col items-end"><input value={pe.form.phone} onChange={(e) => pe.setForm({ ...pe.form, phone: e.target.value })} className={`w-[220px] rounded-[6px] border ${pe.fieldError("phone") ? "border-crit" : "border-[#e6ebf1]"} px-[8px] py-[4px] text-[13px]`} aria-invalid={pe.fieldError("phone") ? true : undefined} /><FieldError message={pe.fieldError("phone")} /></div> : <div className="text-[13px] text-ink-3">{user?.phone || s.profile.unassigned}</div>}
         </div>
         <div className="flex items-center justify-between border-t border-[#f0f4f8] p-[14px_22px]">
-          <div className="text-[13px] font-[500] text-[#0a2540]">{s.profile.email}</div>
-          {pe.editing ? <div className="flex flex-col items-end"><input type="text" placeholder="" value={pe.form.email} onChange={(e) => pe.setForm({ ...pe.form, email: e.target.value })} className={`w-[220px] rounded-[6px] border ${pe.fieldError("email") ? "border-crit" : "border-[#e6ebf1]"} px-[8px] py-[4px] text-[13px]`} aria-invalid={pe.fieldError("email") ? true : undefined} /><FieldError message={pe.fieldError("email")} /></div> : <div className="text-[13px] text-[#8898aa]">{user?.email || "N/A"}</div>}
+          <div className="text-[13px] font-[500] text-ink">{s.profile.email}</div>
+          {pe.editing ? <div className="flex flex-col items-end"><input type="text" placeholder="" value={pe.form.email} onChange={(e) => pe.setForm({ ...pe.form, email: e.target.value })} className={`w-[220px] rounded-[6px] border ${pe.fieldError("email") ? "border-crit" : "border-[#e6ebf1]"} px-[8px] py-[4px] text-[13px]`} aria-invalid={pe.fieldError("email") ? true : undefined} /><FieldError message={pe.fieldError("email")} /></div> : <div className="text-[13px] text-ink-3">{user?.email || "N/A"}</div>}
         </div>
         <div className="flex items-center justify-between border-t border-[#f0f4f8] p-[14px_22px]">
-          <div className="text-[13px] font-[500] text-[#0a2540]">{s.profile.pass}</div>
-          {pe.editing ? <div className="flex flex-col items-end"><input type="password" placeholder={t.forms.profile.newPasswordPh} value={pe.form.newPassword} onChange={(e) => pe.setForm({ ...pe.form, newPassword: e.target.value })} className={`w-[220px] rounded-[6px] border ${pe.fieldError("newPassword") ? "border-crit" : "border-[#e6ebf1]"} px-[8px] py-[4px] text-[13px]`} aria-invalid={pe.fieldError("newPassword") ? true : undefined} /><FieldError message={pe.fieldError("newPassword")} /></div> : <div className="text-[13px] text-[#8898aa]">••••••••</div>}
+          <div className="text-[13px] font-[500] text-ink">{s.profile.pass}</div>
+          {pe.editing ? <div className="flex flex-col items-end"><input type="password" placeholder={t.forms.profile.newPasswordPh} value={pe.form.newPassword} onChange={(e) => pe.setForm({ ...pe.form, newPassword: e.target.value })} className={`w-[220px] rounded-[6px] border ${pe.fieldError("newPassword") ? "border-crit" : "border-[#e6ebf1]"} px-[8px] py-[4px] text-[13px]`} aria-invalid={pe.fieldError("newPassword") ? true : undefined} /><FieldError message={pe.fieldError("newPassword")} /></div> : <div className="text-[13px] text-ink-3">••••••••</div>}
         </div>
         {pe.needsCurrent && (
           <div className="flex items-center justify-between border-t border-[#f0f4f8] p-[14px_22px]">
-            <div className="text-[13px] font-[500] text-[#0a2540]">{t.profileEdit.currentPassword}</div>
+            <div className="text-[13px] font-[500] text-ink">{t.profileEdit.currentPassword}</div>
             <div className="flex flex-col items-end"><input type="password" placeholder={t.forms.profile.currentPasswordPh} value={pe.form.currentPassword} onChange={(e) => pe.setForm({ ...pe.form, currentPassword: e.target.value })} className={`w-[220px] rounded-[6px] border ${pe.fieldError("currentPassword") ? "border-crit" : "border-[#e6ebf1]"} px-[8px] py-[4px] text-[13px]`} aria-invalid={pe.fieldError("currentPassword") ? true : undefined} /><FieldError message={pe.fieldError("currentPassword")} /></div>
           </div>
         )}
@@ -127,55 +127,55 @@ export default function SettingsView() {
       <AddRoleCard />
 
       {/* Verification */}
-      <div className="mb-[16px] overflow-hidden rounded-[10px] border border-[#e6ebf1] bg-white">
-        <div className="flex items-center justify-between border-b border-[#e6ebf1] p-[18px_22px]">
+      <div className="mb-[16px] overflow-hidden rounded-[10px] border border-rule bg-surface">
+        <div className="flex items-center justify-between border-b border-rule p-[18px_22px]">
           <div>
-            <div className="text-[14px] font-[700] text-[#0a2540]">{s.verification.title}</div>
-            <div className="mt-[2px] text-[12px] text-[#8898aa]">{s.verification.sub}</div>
+            <div className="text-[14px] font-[700] text-ink">{s.verification.title}</div>
+            <div className="mt-[2px] text-[12px] text-ink-3">{s.verification.sub}</div>
           </div>
         </div>
         <div className="flex items-center justify-between border-b border-[#f0f4f8] p-[14px_22px]">
-          <div className="text-[13px] font-[500] text-[#0a2540]">{s.verification.biz}</div>
+          <div className="text-[13px] font-[500] text-ink">{s.verification.biz}</div>
           <div className={`text-[13px] font-[600] ${verifDisplay.color}`}>{verifDisplay.label}</div>
         </div>
         <div className="flex items-center justify-between p-[14px_22px]">
-          <div className="text-[13px] font-[500] text-[#0a2540]">{s.verification.id}</div>
-          <div className="text-[13px] font-[600] text-[#b45309]">{s.verification.unverified}</div>
+          <div className="text-[13px] font-[500] text-ink">{s.verification.id}</div>
+          <div className="text-[13px] font-[600] text-amber">{s.verification.unverified}</div>
         </div>
       </div>
 
       {/* Notifications */}
-      <div className="mb-[16px] overflow-hidden rounded-[10px] border border-[#e6ebf1] bg-white">
-        <div className="flex items-center justify-between border-b border-[#e6ebf1] p-[18px_22px]">
+      <div className="mb-[16px] overflow-hidden rounded-[10px] border border-rule bg-surface">
+        <div className="flex items-center justify-between border-b border-rule p-[18px_22px]">
           <div>
-            <div className="text-[14px] font-[700] text-[#0a2540]">{s.notifs.title}</div>
-            <div className="mt-[2px] text-[12px] text-[#8898aa]">{s.notifs.sub}</div>
+            <div className="text-[14px] font-[700] text-ink">{s.notifs.title}</div>
+            <div className="mt-[2px] text-[12px] text-ink-3">{s.notifs.sub}</div>
           </div>
         </div>
         
         {[s.notifs.offer, s.notifs.status, s.notifs.approved, s.notifs.news].map((label, i) => (
           <div key={i} className={`flex items-center justify-between p-[14px_22px] ${i !== 3 ? 'border-b border-[#f0f4f8]' : ''}`}>
-            <div className="text-[13px] font-[500] text-[#0a2540]">{label}</div>
+            <div className="text-[13px] font-[500] text-ink">{label}</div>
             <div 
               onClick={() => handleToggle(i)}
-              className={`relative h-[20px] w-[36px] shrink-0 cursor-pointer rounded-[10px] transition-colors ${toggles[i] ? 'bg-[#635bff]' : 'bg-[#e6ebf1]'}`}
+              className={`relative h-[20px] w-[36px] shrink-0 cursor-pointer rounded-[10px] transition-colors ${toggles[i] ? 'bg-accent' : 'bg-rule'}`}
             >
-              <div className={`absolute top-[3px] h-[14px] w-[14px] rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.15)] transition-all ${toggles[i] ? 'left-[19px]' : 'left-[3px]'}`} />
+              <div className={`absolute top-[3px] h-[14px] w-[14px] rounded-full bg-surface shadow-[0_1px_3px_rgba(0,0,0,0.15)] transition-all ${toggles[i] ? 'left-[19px]' : 'left-[3px]'}`} />
             </div>
           </div>
         ))}
       </div>
 
       {/* Lending Box (antes "Preferences"): salio del menu lateral en v1.13; se llega desde aqui */}
-      <div className="mb-[16px] overflow-hidden rounded-[10px] border border-[#e6ebf1] bg-white">
-        <div className="flex items-center justify-between gap-3 border-b border-[#e6ebf1] p-[18px_22px]">
+      <div className="mb-[16px] overflow-hidden rounded-[10px] border border-rule bg-surface">
+        <div className="flex items-center justify-between gap-3 border-b border-rule p-[18px_22px]">
           <div>
-            <div className="text-[14px] font-[700] text-[#0a2540]">{s.lendingBox.title}</div>
-            <div className="mt-[2px] text-[12px] text-[#8898aa]">{s.lendingBox.sub}</div>
+            <div className="text-[14px] font-[700] text-ink">{s.lendingBox.title}</div>
+            <div className="mt-[2px] text-[12px] text-ink-3">{s.lendingBox.sub}</div>
           </div>
           <Link
             href="/lenderDashboard/preferences"
-            className="shrink-0 cursor-pointer rounded-[6px] border border-[#e6ebf1] bg-white px-[14px] py-[6px] font-sans text-[12px] font-[600] text-[#425466] hover:border-[#aab7c4] hover:bg-[#f6f9fc] no-underline transition-colors"
+            className="shrink-0 cursor-pointer rounded-[6px] border border-rule bg-surface px-[14px] py-[6px] font-sans text-[12px] font-[600] text-ink-2 hover:border-[#aab7c4] hover:bg-bg no-underline transition-colors"
           >
             {s.lendingBox.button}
           </Link>
@@ -183,15 +183,15 @@ export default function SettingsView() {
       </div>
 
       {/* Security Actions (Redirige a la nueva ruta) */}
-      <div className="mb-[16px] overflow-hidden rounded-[10px] border border-[#e6ebf1] bg-white">
-        <div className="flex items-center justify-between border-b border-[#e6ebf1] p-[18px_22px]">
+      <div className="mb-[16px] overflow-hidden rounded-[10px] border border-rule bg-surface">
+        <div className="flex items-center justify-between border-b border-rule p-[18px_22px]">
           <div>
-            <div className="text-[14px] font-[700] text-[#0a2540]">{s.accountSecurity.title}</div>
-            <div className="mt-[2px] text-[12px] text-[#8898aa]">{s.accountSecurity.sub}</div>
+            <div className="text-[14px] font-[700] text-ink">{s.accountSecurity.title}</div>
+            <div className="mt-[2px] text-[12px] text-ink-3">{s.accountSecurity.sub}</div>
           </div>
           <Link 
             href="/lenderDashboard/settings/security"
-            className="cursor-pointer rounded-[6px] border border-[#e6ebf1] bg-white px-[14px] py-[6px] font-sans text-[12px] font-[600] text-[#425466] hover:border-[#aab7c4] hover:bg-[#f6f9fc] no-underline transition-colors"
+            className="cursor-pointer rounded-[6px] border border-rule bg-surface px-[14px] py-[6px] font-sans text-[12px] font-[600] text-ink-2 hover:border-[#aab7c4] hover:bg-bg no-underline transition-colors"
           >
             {s.accountSecurity.buttonLabel}
           </Link>
@@ -199,15 +199,15 @@ export default function SettingsView() {
       </div>
 
       {/* Danger zone */}
-      <div className="mb-[16px] overflow-hidden rounded-[10px] border border-[#e6ebf1] bg-white">
-        <div className="flex items-center justify-between border-b border-[#e6ebf1] p-[18px_22px]">
+      <div className="mb-[16px] overflow-hidden rounded-[10px] border border-rule bg-surface">
+        <div className="flex items-center justify-between border-b border-rule p-[18px_22px]">
           <div>
-            <div className="text-[14px] font-[700] text-[#0a2540]">{s.account.title}</div>
-            <div className="mt-[2px] text-[12px] text-[#8898aa]">{s.account.sub}</div>
+            <div className="text-[14px] font-[700] text-ink">{s.account.title}</div>
+            <div className="mt-[2px] text-[12px] text-ink-3">{s.account.sub}</div>
           </div>
         </div>
         <div className="p-[14px_22px]">
-          <button className="cursor-pointer rounded-[6px] border border-[#fca5a5] bg-white px-[14px] py-[7px] font-sans text-[12px] font-[600] text-[#dc2626] hover:bg-[#fef2f2]">
+          <button className="cursor-pointer rounded-[6px] border border-[#fca5a5] bg-surface px-[14px] py-[7px] font-sans text-[12px] font-[600] text-[#dc2626] hover:bg-[#fef2f2]">
             {s.account.close}
           </button>
         </div>

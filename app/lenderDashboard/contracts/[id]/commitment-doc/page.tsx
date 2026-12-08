@@ -205,124 +205,124 @@ function CommitmentLetterDocContent() {
 
   return (
     // Agregamos clases de impresion (print:*) para limpiar la vista en papel/PDF nativo
-    <div className="min-h-screen bg-bg p-[32px_16px] font-sans print:bg-white print:p-0">
+    <div className="min-h-screen bg-bg p-[32px_16px] font-sans print:bg-surface print:p-0">
       <div className="mx-auto w-full max-w-[680px] print:max-w-full">
         
         {/* Top Actions - Ocultos al imprimir */}
       <div className="mb-[16px] flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center print:hidden">
         <div className="flex w-full items-center justify-between sm:w-auto sm:justify-start sm:gap-4">
-            <Link href={`/lenderDashboard/contracts/${contractId}`} className="text-[12px] font-[600] text-[#8898aa] hover:text-[#635bff] transition-colors">
+            <Link href={`/lenderDashboard/contracts/${contractId}`} className="text-[12px] font-[600] text-ink-3 hover:text-accent transition-colors">
               &larr; Volver al contrato
             </Link>
           </div>
           <div className="flex w-full gap-[8px] sm:w-auto">
-            <button onClick={handlePrint} className="flex-1 cursor-pointer rounded-[6px] border border-[#e6ebf1] bg-white px-[14px] py-[7px] text-[12px] font-[600] text-[#425466] transition-colors hover:bg-[#f6f9fc] sm:flex-none">
+            <button onClick={handlePrint} className="flex-1 cursor-pointer rounded-[6px] border border-rule bg-surface px-[14px] py-[7px] text-[12px] font-[600] text-ink-2 transition-colors hover:bg-bg sm:flex-none">
               {doc.print}
             </button>
-            <button onClick={handleDownloadPDF} disabled={isGeneratingPDF} className="flex-1 cursor-pointer rounded-[6px] border-none bg-[#0a2540] px-[14px] py-[7px] text-[12px] font-[700] text-white transition-colors hover:bg-[#153457] disabled:opacity-50 sm:flex-none">
+            <button onClick={handleDownloadPDF} disabled={isGeneratingPDF} className="flex-1 cursor-pointer rounded-[6px] border-none bg-brand-dark px-[14px] py-[7px] text-[12px] font-[700] text-white transition-colors hover:bg-[#153457] disabled:opacity-50 sm:flex-none">
               {isGeneratingPDF ? "Procesando..." : doc.download}
             </button>
           </div>
         </div>
 
         {/* Document Wrapper - Este es el contenedor que se capturara para el PDF */}
-        <div ref={contentRef} className="overflow-hidden rounded-[10px] border border-[#e6ebf1] bg-white shadow-sm print:border-none print:shadow-none">
+        <div ref={contentRef} className="overflow-hidden rounded-[10px] border border-rule bg-surface shadow-sm print:border-none print:shadow-none">
           
           {/* Document Header */}
-          <div className="flex items-center justify-between bg-[#0a2540] p-[28px_40px] print:!bg-[#0a2540]">
+          <div className="flex items-center justify-between bg-brand-dark p-[28px_40px] print:!bg-brand-dark">
             <div className="text-[18px] font-[800] tracking-[-0.3px] text-white">
-              PayMy<span className="text-[#635bff]">Loan</span>.ai
+              PayMy<span className="text-accent">Loan</span>.ai
             </div>
-            <div className="text-[11px] font-[700] uppercase tracking-[0.8px] text-[#8898aa]">
+            <div className="text-[11px] font-[700] uppercase tracking-[0.8px] text-ink-3">
               {doc.docType}
             </div>
           </div>
 
           {/* Document Body */}
           <div className="p-[40px]">
-            <div className="mb-[6px] text-center text-[20px] font-[800] tracking-[-0.3px] text-[#0a2540]">
+            <div className="mb-[6px] text-center text-[20px] font-[800] tracking-[-0.3px] text-ink">
               {doc.title}
             </div>
-            <div className="mb-[32px] text-center text-[12px] text-[#8898aa]">
+            <div className="mb-[32px] text-center text-[12px] text-ink-3">
               {doc.subtitle}
             </div>
 
             {/* Section: Parties */}
             <div className="mb-[28px]">
-              <div className="mb-[14px] border-b-2 border-[#f0efff] pb-[6px] text-[11px] font-[700] uppercase tracking-[0.7px] text-[#635bff]">
+              <div className="mb-[14px] border-b-2 border-accent-soft pb-[6px] text-[11px] font-[700] uppercase tracking-[0.7px] text-accent">
                 {doc.sections.parties}
               </div>
               <div className="grid grid-cols-2 gap-[10px]">
-                <div className="rounded-[7px] bg-[#f6f9fc] p-[10px_14px] print:bg-[#f6f9fc]">
+                <div className="rounded-[7px] bg-bg p-[10px_14px] print:bg-bg">
                   <div className="mb-[3px] text-[10px] font-[700] uppercase tracking-[0.4px] text-[#aab7c4]">{doc.labels.lender}</div>
-                  <div className="text-[13px] font-[700] text-[#0a2540]">Entidad Prestamista LLC</div>
+                  <div className="text-[13px] font-[700] text-ink">Entidad Prestamista LLC</div>
                 </div>
-                <div className="rounded-[7px] bg-[#f6f9fc] p-[10px_14px] print:bg-[#f6f9fc]">
+                <div className="rounded-[7px] bg-bg p-[10px_14px] print:bg-bg">
                   <div className="mb-[3px] text-[10px] font-[700] uppercase tracking-[0.4px] text-[#aab7c4]">{doc.labels.lenderSig}</div>
-                  <div className="text-[13px] font-[700] text-[#0a2540]">Representante Legal</div>
+                  <div className="text-[13px] font-[700] text-ink">Representante Legal</div>
                 </div>
-                <div className="rounded-[7px] bg-[#f6f9fc] p-[10px_14px] print:bg-[#f6f9fc]">
+                <div className="rounded-[7px] bg-bg p-[10px_14px] print:bg-bg">
                   <div className="mb-[3px] text-[10px] font-[700] uppercase tracking-[0.4px] text-[#aab7c4]">{doc.labels.borrower}</div>
-                  <div className="text-[13px] font-[700] text-[#0a2540]">{borrowerName}</div>
+                  <div className="text-[13px] font-[700] text-ink">{borrowerName}</div>
                 </div>
-                <div className="rounded-[7px] bg-[#f6f9fc] p-[10px_14px] print:bg-[#f6f9fc]">
+                <div className="rounded-[7px] bg-bg p-[10px_14px] print:bg-bg">
                   <div className="mb-[3px] text-[10px] font-[700] uppercase tracking-[0.4px] text-[#aab7c4]">{doc.labels.borrowerSig}</div>
-                  <div className="text-[13px] font-[700] text-[#0a2540]">{borrowerName}</div>
+                  <div className="text-[13px] font-[700] text-ink">{borrowerName}</div>
                 </div>
               </div>
             </div>
 
             {/* Section: Property */}
             <div className="mb-[28px]">
-              <div className="mb-[14px] border-b-2 border-[#f0efff] pb-[6px] text-[11px] font-[700] uppercase tracking-[0.7px] text-[#635bff]">
+              <div className="mb-[14px] border-b-2 border-accent-soft pb-[6px] text-[11px] font-[700] uppercase tracking-[0.7px] text-accent">
                 {doc.sections.property}
               </div>
               <div className="grid grid-cols-2 gap-[10px]">
-                <div className="col-span-2 rounded-[7px] bg-[#f6f9fc] p-[10px_14px] print:bg-[#f6f9fc]">
+                <div className="col-span-2 rounded-[7px] bg-bg p-[10px_14px] print:bg-bg">
                   <div className="mb-[3px] text-[10px] font-[700] uppercase tracking-[0.4px] text-[#aab7c4]">{doc.labels.address}</div>
-                  <div className="text-[13px] font-[700] text-[#0a2540]">{propertyAddress}</div>
+                  <div className="text-[13px] font-[700] text-ink">{propertyAddress}</div>
                 </div>
-                <div className="rounded-[7px] bg-[#f6f9fc] p-[10px_14px] print:bg-[#f6f9fc]">
+                <div className="rounded-[7px] bg-bg p-[10px_14px] print:bg-bg">
                   <div className="mb-[3px] text-[10px] font-[700] uppercase tracking-[0.4px] text-[#aab7c4]">{doc.labels.propType}</div>
-                  <div className="text-[13px] font-[700] text-[#0a2540] capitalize">{contract.property.propertyType.replace(/_/g, " ")}</div>
+                  <div className="text-[13px] font-[700] text-ink capitalize">{contract.property.propertyType.replace(/_/g, " ")}</div>
                 </div>
-                <div className="rounded-[7px] bg-[#f6f9fc] p-[10px_14px] print:bg-[#f6f9fc]">
+                <div className="rounded-[7px] bg-bg p-[10px_14px] print:bg-bg">
                   <div className="mb-[3px] text-[10px] font-[700] uppercase tracking-[0.4px] text-[#aab7c4]">{doc.labels.exit}</div>
-                  <div className="text-[13px] font-[700] text-[#0a2540]">Standard</div>
+                  <div className="text-[13px] font-[700] text-ink">Standard</div>
                 </div>
               </div>
             </div>
 
             {/* Section: Loan Terms */}
             <div className="mb-[28px]">
-              <div className="mb-[14px] border-b-2 border-[#f0efff] pb-[6px] text-[11px] font-[700] uppercase tracking-[0.7px] text-[#635bff]">
+              <div className="mb-[14px] border-b-2 border-accent-soft pb-[6px] text-[11px] font-[700] uppercase tracking-[0.7px] text-accent">
                 {doc.sections.terms}
               </div>
               <table className="w-full border-collapse">
                 <tbody className="divide-y divide-[#f0f4f8]">
                   <tr>
-                    <td className="w-[45%] py-[9px] text-[13px] align-top text-[#8898aa]">{doc.labels.loanAmount}</td>
-                    <td className="py-[9px] text-[13px] font-[700] align-top text-[#0a2540]">{formatCurrency(principal)}</td>
+                    <td className="w-[45%] py-[9px] text-[13px] align-top text-ink-3">{doc.labels.loanAmount}</td>
+                    <td className="py-[9px] text-[13px] font-[700] align-top text-ink">{formatCurrency(principal)}</td>
                   </tr>
                   <tr>
-                    <td className="w-[45%] py-[9px] text-[13px] align-top text-[#8898aa]">{doc.labels.interestRate}</td>
-                    <td className="py-[9px] text-[13px] font-[700] align-top text-[#0a2540]">{contract.currentTerms.interestRate}% {doc.values.perAnnum}</td>
+                    <td className="w-[45%] py-[9px] text-[13px] align-top text-ink-3">{doc.labels.interestRate}</td>
+                    <td className="py-[9px] text-[13px] font-[700] align-top text-ink">{contract.currentTerms.interestRate}% {doc.values.perAnnum}</td>
                   </tr>
                   <tr>
-                    <td className="w-[45%] py-[9px] text-[13px] align-top text-[#8898aa]">{doc.labels.monthlyPayment}</td>
-                    <td className="py-[9px] text-[13px] font-[700] align-top text-[#0a2540]">{formatCurrency(contract.currentTerms.calculatedMonthlyPayment)} {doc.values.io}</td>
+                    <td className="w-[45%] py-[9px] text-[13px] align-top text-ink-3">{doc.labels.monthlyPayment}</td>
+                    <td className="py-[9px] text-[13px] font-[700] align-top text-ink">{formatCurrency(contract.currentTerms.calculatedMonthlyPayment)} {doc.values.io}</td>
                   </tr>
                   <tr>
-                    <td className="w-[45%] py-[9px] text-[13px] align-top text-[#8898aa]">{doc.labels.term}</td>
-                    <td className="py-[9px] text-[13px] font-[700] align-top text-[#0a2540]">{contract.currentTerms.amortizationTermMonths} meses</td>
+                    <td className="w-[45%] py-[9px] text-[13px] align-top text-ink-3">{doc.labels.term}</td>
+                    <td className="py-[9px] text-[13px] font-[700] align-top text-ink">{contract.currentTerms.amortizationTermMonths} meses</td>
                   </tr>
                   <tr>
-                    <td className="w-[45%] py-[9px] text-[13px] align-top text-[#8898aa]">{doc.labels.maturity}</td>
-                    <td className="py-[9px] text-[13px] font-[700] align-top text-[#0a2540]">{formatDate(contract.currentTerms.maturityDate)}</td>
+                    <td className="w-[45%] py-[9px] text-[13px] align-top text-ink-3">{doc.labels.maturity}</td>
+                    <td className="py-[9px] text-[13px] font-[700] align-top text-ink">{formatDate(contract.currentTerms.maturityDate)}</td>
                   </tr>
                   <tr>
-                    <td className="w-[45%] py-[9px] text-[13px] align-top text-[#8898aa]">{doc.labels.ltv}</td>
-                    <td className="py-[9px] text-[13px] font-[700] align-top text-[#0a2540]">{ltv}%</td>
+                    <td className="w-[45%] py-[9px] text-[13px] align-top text-ink-3">{doc.labels.ltv}</td>
+                    <td className="py-[9px] text-[13px] font-[700] align-top text-ink">{ltv}%</td>
                   </tr>
                 </tbody>
               </table>
@@ -330,42 +330,42 @@ function CommitmentLetterDocContent() {
 
             {/* Section: Fees */}
             <div className="mb-[28px]">
-              <div className="mb-[14px] border-b-2 border-[#f0efff] pb-[6px] text-[11px] font-[700] uppercase tracking-[0.7px] text-[#635bff]">
+              <div className="mb-[14px] border-b-2 border-accent-soft pb-[6px] text-[11px] font-[700] uppercase tracking-[0.7px] text-accent">
                 {doc.sections.fees}
               </div>
               <table className="w-full border-collapse">
                 <tbody className="divide-y divide-[#f0f4f8]">
                   {feeItems.map((fee) => (
                     <tr key={fee.id}>
-                      <td className="py-[8px] text-[13px] text-[#0a2540]">{fee.label}</td>
-                      <td className="py-[8px] text-right text-[13px] font-[700] text-[#0a2540]">{formatCurrency(fee.computedAmount)}</td>
+                      <td className="py-[8px] text-[13px] text-ink">{fee.label}</td>
+                      <td className="py-[8px] text-right text-[13px] font-[700] text-ink">{formatCurrency(fee.computedAmount)}</td>
                     </tr>
                   ))}
                   {feeItems.length === 0 && (
                     <tr>
-                      <td colSpan={2} className="py-[8px] text-[13px] text-[#8898aa] text-center">No hay tarifas registradas</td>
+                      <td colSpan={2} className="py-[8px] text-[13px] text-ink-3 text-center">No hay tarifas registradas</td>
                     </tr>
                   )}
                   <tr>
-                    <td className="pt-[12px] pb-[8px] text-[14px] font-[800] text-[#0a2540] border-none">{doc.labels.totalFees}</td>
-                    <td className="pt-[12px] pb-[8px] text-right text-[14px] font-[800] text-[#0a2540] border-none">{formatCurrency(totalFees)}</td>
+                    <td className="pt-[12px] pb-[8px] text-[14px] font-[800] text-ink border-none">{doc.labels.totalFees}</td>
+                    <td className="pt-[12px] pb-[8px] text-right text-[14px] font-[800] text-ink border-none">{formatCurrency(totalFees)}</td>
                   </tr>
                 </tbody>
               </table>
-              <div className="mt-[14px] rounded-[7px] border border-[#c7c4ff] bg-[#f0efff] p-[12px_14px] text-[12px] leading-[1.6] text-[#635bff] print:bg-[#f0efff]">
+              <div className="mt-[14px] rounded-[7px] border border-rule-strong bg-accent-soft p-[12px_14px] text-[12px] leading-[1.6] text-accent print:bg-accent-soft">
                 {doc.pmlFeeNote}
               </div>
             </div>
 
             {/* Section: Conditions */}
             <div className="mb-[28px]">
-              <div className="mb-[14px] border-b-2 border-[#f0efff] pb-[6px] text-[11px] font-[700] uppercase tracking-[0.7px] text-[#635bff]">
+              <div className="mb-[14px] border-b-2 border-accent-soft pb-[6px] text-[11px] font-[700] uppercase tracking-[0.7px] text-accent">
                 {doc.sections.conditions}
               </div>
               <ul className="list-none p-0">
                 {doc.conditionsList.map((condition, i) => (
-                  <li key={i} className="flex gap-[8px] border-b border-[#f6f9fc] py-[6px] text-[13px] leading-[1.6] text-[#425466]">
-                    <span className="shrink-0 font-[700] text-[#635bff]">·</span>
+                  <li key={i} className="flex gap-[8px] border-b border-bg py-[6px] text-[13px] leading-[1.6] text-ink-2">
+                    <span className="shrink-0 font-[700] text-accent">·</span>
                     <span>{condition}</span>
                   </li>
                 ))}
@@ -374,38 +374,38 @@ function CommitmentLetterDocContent() {
 
             {/* Section: Agreement */}
             <div className="mb-[28px]">
-              <div className="mb-[14px] border-b-2 border-[#f0efff] pb-[6px] text-[11px] font-[700] uppercase tracking-[0.7px] text-[#635bff]">
+              <div className="mb-[14px] border-b-2 border-accent-soft pb-[6px] text-[11px] font-[700] uppercase tracking-[0.7px] text-accent">
                 {doc.sections.agreement}
               </div>
               {doc.agreementTexts.map((text, i) => (
-                <p key={i} className="mb-[10px] text-[13px] leading-[1.8] text-[#425466]">
+                <p key={i} className="mb-[10px] text-[13px] leading-[1.8] text-ink-2">
                   {text}
                 </p>
               ))}
             </div>
 
             {/* Signatures */}
-            <div className="mt-[32px] border-t-2 border-[#e6ebf1] pt-[28px]">
+            <div className="mt-[32px] border-t-2 border-rule pt-[28px]">
               <div className="grid grid-cols-1 gap-[32px] sm:grid-cols-2">
                 <div>
                   <div className="mb-[20px] text-[10px] font-[700] uppercase tracking-[0.6px] text-[#aab7c4]">
                     {doc.labels.lenderSigRole}
                   </div>
-                  <div className="relative mb-[6px] h-[40px] border-b-[1.5px] border-[#0a2540]">
-                    <span className="absolute bottom-[4px] left-0 text-[11px] font-[700] italic text-[#635bff]">
+                  <div className="relative mb-[6px] h-[40px] border-b-[1.5px] border-ink">
+                    <span className="absolute bottom-[4px] left-0 text-[11px] font-[700] italic text-accent">
                       {doc.values.esignedBy} Entidad Prestamista LLC
                     </span>
                   </div>
-                  <div className="text-[13px] font-[700] text-[#0a2540]">Entidad Prestamista LLC</div>
-                  <div className="text-[11px] text-[#8898aa]">Lender</div>
+                  <div className="text-[13px] font-[700] text-ink">Entidad Prestamista LLC</div>
+                  <div className="text-[11px] text-ink-3">Lender</div>
                 </div>
                 <div>
                   <div className="mb-[20px] text-[10px] font-[700] uppercase tracking-[0.6px] text-[#aab7c4]">
                     {doc.labels.borrowerSigRole}
                   </div>
-                  <div className="relative mb-[6px] h-[40px] border-b-[1.5px] border-[#0a2540]">
+                  <div className="relative mb-[6px] h-[40px] border-b-[1.5px] border-ink">
                     {contract.status === "ACTIVE" || contract.status === "DELINQUENT" ? (
-                      <span className="absolute bottom-[4px] left-0 text-[11px] font-[700] italic text-[#635bff]">
+                      <span className="absolute bottom-[4px] left-0 text-[11px] font-[700] italic text-accent">
                         {doc.values.esignedBy} {borrowerName}
                       </span>
                     ) : (
@@ -414,8 +414,8 @@ function CommitmentLetterDocContent() {
                       </span>
                     )}
                   </div>
-                  <div className="text-[13px] font-[700] text-[#0a2540]">{borrowerName}</div>
-                  <div className="text-[11px] text-[#8898aa]">Prestatario principal</div>
+                  <div className="text-[13px] font-[700] text-ink">{borrowerName}</div>
+                  <div className="text-[11px] text-ink-3">Prestatario principal</div>
                 </div>
               </div>
             </div>
@@ -423,7 +423,7 @@ function CommitmentLetterDocContent() {
           </div>
 
           {/* Document Footer */}
-          <div className="border-t border-[#e6ebf1] bg-[#f6f9fc] p-[16px_40px] text-center text-[10px] leading-[1.8] text-[#aab7c4] print:bg-[#f6f9fc]">
+          <div className="border-t border-rule bg-bg p-[16px_40px] text-center text-[10px] leading-[1.8] text-[#aab7c4] print:bg-bg">
             {doc.values.footerGen} · {doc.values.footerId} {contract.contractNumber} · {doc.values.footerLegal}<br />
             PayMyLoan LLC · {doc.values.footerTag} · paymyloan.ai
           </div>

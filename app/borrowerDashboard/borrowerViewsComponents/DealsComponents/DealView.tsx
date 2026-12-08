@@ -344,7 +344,7 @@ export default function DealView() {
                 </div>
               ) : (
                 quotes.map((quote) => (
-                  <div key={quote.id} className="bg-white rounded-[10px] p-[16px] border border-accent/20 shadow-sm relative overflow-hidden">
+                  <div key={quote.id} className="bg-surface rounded-[10px] p-[16px] border border-accent/20 shadow-sm relative overflow-hidden">
                     {quote.status === 'SELECTED' && (
                       <div className="absolute top-0 left-0 w-full h-1 bg-success"></div>
                     )}
@@ -382,7 +382,7 @@ export default function DealView() {
                       ) : (
                         <button
                           onClick={() => setNegotiatingId(quote.id)}
-                          className="mb-2 w-full py-[8px] border border-accent bg-white text-accent text-[12px] font-[700] rounded-[6px] hover:bg-accent-soft transition-colors"
+                          className="mb-2 w-full py-[8px] border border-accent bg-surface text-accent text-[12px] font-[700] rounded-[6px] hover:bg-accent-soft transition-colors"
                         >
                           {isEs ? "Negociar" : "Negotiate"}
                         </button>

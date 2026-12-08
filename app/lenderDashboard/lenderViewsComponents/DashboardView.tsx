@@ -118,52 +118,52 @@ export default function DashboardView() {
     .slice(0, 4);
 
   if (isLoading) {
-    return <div className="p-10 text-center text-[#8898aa]">Cargando tu panel principal...</div>;
+    return <div className="p-10 text-center text-ink-3">Cargando tu panel principal...</div>;
   }
 
   return (
     <div className="animate-in fade-in duration-300">
-      <div className="mb-[4px] text-[20px] font-[800] tracking-[-0.3px] text-[#0a2540]">
+      <div className="mb-[4px] text-[20px] font-[800] tracking-[-0.3px] text-ink">
         {d.greeting.replace("{name}", firstName)}
       </div>
-      <div className="mb-[24px] text-[13px] text-[#8898aa]">
+      <div className="mb-[24px] text-[13px] text-ink-3">
         {d.portfolioSub.replace("{company}", companyName)}
       </div>
 
       <div className="mb-[24px] grid grid-cols-2 lg:grid-cols-4 gap-[14px]">
-        <div className="rounded-[10px] border border-[#e6ebf1] bg-white p-[18px_20px]">
+        <div className="rounded-[10px] border border-rule bg-surface p-[18px_20px]">
           <div className="mb-[6px] text-[11px] font-[700] uppercase tracking-[0.5px] text-[#aab7c4]">
             {d.stats.capitalDeployed}
           </div>
-          <div className="text-[24px] font-[800] tracking-[-0.5px] text-[#0a2540]">{formatCurrency(totalDeployed)}</div>
+          <div className="text-[24px] font-[800] tracking-[-0.5px] text-ink">{formatCurrency(totalDeployed)}</div>
           <div className="mt-[3px] text-[11px] text-[#aab7c4]">
             {d.stats.acrossActive.replace("{n}", totalActiveContracts.toString())}
           </div>
         </div>
 
-        <div className="rounded-[10px] border border-[#e6ebf1] bg-white p-[18px_20px]">
+        <div className="rounded-[10px] border border-rule bg-surface p-[18px_20px]">
           <div className="mb-[6px] text-[11px] font-[700] uppercase tracking-[0.5px] text-[#aab7c4]">
             {d.stats.monthlyIncome}
           </div>
-          <div className="text-[24px] font-[800] tracking-[-0.5px] text-[#2e7d32]">{formatCurrency(totalMonthlyIncome)}</div>
+          <div className="text-[24px] font-[800] tracking-[-0.5px] text-success">{formatCurrency(totalMonthlyIncome)}</div>
           <div className="mt-[3px] text-[11px] text-[#aab7c4]">{d.stats.interestPayments}</div>
         </div>
 
-        <div className="rounded-[10px] border border-[#e6ebf1] bg-white p-[18px_20px]">
+        <div className="rounded-[10px] border border-rule bg-surface p-[18px_20px]">
           <div className="mb-[6px] text-[11px] font-[700] uppercase tracking-[0.5px] text-[#aab7c4]">
             {d.stats.newDeals}
           </div>
-          <div className="text-[24px] font-[800] tracking-[-0.5px] text-[#635bff]">
+          <div className="text-[24px] font-[800] tracking-[-0.5px] text-accent">
             {newDealsCount}
           </div>
           <div className="mt-[3px] text-[11px] text-[#aab7c4]">{d.stats.matchCriteria}</div>
         </div>
 
-        <div className="rounded-[10px] border border-[#e6ebf1] bg-white p-[18px_20px]">
+        <div className="rounded-[10px] border border-rule bg-surface p-[18px_20px]">
           <div className="mb-[6px] text-[11px] font-[700] uppercase tracking-[0.5px] text-[#aab7c4]">
             {d.stats.maturingSoon}
           </div>
-          <div className="text-[24px] font-[800] tracking-[-0.5px] text-[#b45309]">
+          <div className="text-[24px] font-[800] tracking-[-0.5px] text-amber">
             {maturingContracts.length}
           </div>
           <div className="mt-[3px] text-[11px] text-[#aab7c4]">{isEs ? "En menos de 35 dias" : "Within 35 days"}</div>
@@ -175,9 +175,9 @@ export default function DashboardView() {
           
           {/* Alertas Dinamicas Multiples (Mora) */}
           {delinquentContracts.map(contract => (
-            <div key={`delinquent-${contract.id}`} className="mb-[14px] overflow-hidden rounded-[10px] border border-[#e6ebf1] bg-white">
-              <div className="flex items-center justify-between border-b border-[#e6ebf1] p-[14px_20px]">
-                <div className="text-[13px] font-[700] text-[#0a2540]">{isEs ? "Alerta de mora" : "Delinquency alert"}</div>
+            <div key={`delinquent-${contract.id}`} className="mb-[14px] overflow-hidden rounded-[10px] border border-rule bg-surface">
+              <div className="flex items-center justify-between border-b border-rule p-[14px_20px]">
+                <div className="text-[13px] font-[700] text-ink">{isEs ? "Alerta de mora" : "Delinquency alert"}</div>
               </div>
               <div className="m-[0_20px_14px] mt-[14px] flex gap-[10px] rounded-[8px] border border-red-300 bg-red-50 p-[12px_14px]">
                 {AlertIcon}
@@ -197,9 +197,9 @@ export default function DashboardView() {
           {maturingContracts.map(contract => {
             const daysLeft = Math.round((new Date(contract.currentTerms.maturityDate).getTime() - new Date().getTime()) / 86400000);
             return (
-              <div key={`maturing-${contract.id}`} className="mb-[14px] overflow-hidden rounded-[10px] border border-[#e6ebf1] bg-white">
-                <div className="flex items-center justify-between border-b border-[#e6ebf1] p-[14px_20px]">
-                  <div className="text-[13px] font-[700] text-[#0a2540]">{d.alerts.maturityTitle}</div>
+              <div key={`maturing-${contract.id}`} className="mb-[14px] overflow-hidden rounded-[10px] border border-rule bg-surface">
+                <div className="flex items-center justify-between border-b border-rule p-[14px_20px]">
+                  <div className="text-[13px] font-[700] text-ink">{d.alerts.maturityTitle}</div>
                 </div>
                 <div className="m-[0_20px_14px] mt-[14px] flex gap-[10px] rounded-[8px] border border-[#fcd34d] bg-[#fffbeb] p-[12px_14px]">
                   {AlertIcon}
@@ -210,7 +210,7 @@ export default function DashboardView() {
                         .replace("{days}", daysLeft.toString())
                         .replace("{date}", formatShortDate(contract.currentTerms.maturityDate))}
                     </div>
-                    <div className="mt-[2px] text-[11px] text-[#b45309]">
+                    <div className="mt-[2px] text-[11px] text-amber">
                       {d.alerts.maturitySub
                         .replace("{amount}", formatCurrency(contract.currentTerms.principalAmount))
                         .replace("{rate}", contract.currentTerms.interestRate.toString())}
@@ -222,42 +222,42 @@ export default function DashboardView() {
           })}
 
           {/* Prestamos Activos */}
-          <div className="mb-[14px] overflow-hidden rounded-[10px] border border-[#e6ebf1] bg-white">
-            <div className="flex items-center justify-between border-b border-[#e6ebf1] p-[14px_20px]">
-              <div className="text-[13px] font-[700] text-[#0a2540]">{d.cards.activeLoans}</div>
-              <Link href="/lenderDashboard/active-loans" className="cursor-pointer border-none bg-transparent font-sans text-[12px] font-[600] text-[#635bff] hover:underline">
+          <div className="mb-[14px] overflow-hidden rounded-[10px] border border-rule bg-surface">
+            <div className="flex items-center justify-between border-b border-rule p-[14px_20px]">
+              <div className="text-[13px] font-[700] text-ink">{d.cards.activeLoans}</div>
+              <Link href="/lenderDashboard/active-loans" className="cursor-pointer border-none bg-transparent font-sans text-[12px] font-[600] text-accent hover:underline">
                 {d.cards.viewAll}
               </Link>
             </div>
             
             {activeContracts.length === 0 ? (
-              <div className="p-6 text-center text-sm text-[#8898aa]">Sin prestamos activos.</div>
+              <div className="p-6 text-center text-sm text-ink-3">Sin prestamos activos.</div>
             ) : (
               activeContracts.slice(0, 3).map((contract) => {
                 const terms = contract.currentTerms;
                 const isPending = contract.status === "PENDING_ACCEPTANCE" || terms?.status !== "ACCEPTED";
                 
                 return (
-                  <div key={contract.id} className="flex cursor-pointer items-center justify-between border-b border-[#f6f9fc] p-[12px_20px] transition-colors hover:bg-[#fafbfd] last:border-b-0">
+                  <div key={contract.id} className="flex cursor-pointer items-center justify-between border-b border-bg p-[12px_20px] transition-colors hover:bg-surface-2 last:border-b-0">
                     <div>
-                      <div className="text-[13px] font-[600] text-[#0a2540]">{contract.property?.addressLine1}</div>
-                      <div className="mt-[2px] text-[11px] text-[#8898aa]">
+                      <div className="text-[13px] font-[600] text-ink">{contract.property?.addressLine1}</div>
+                      <div className="mt-[2px] text-[11px] text-ink-3">
                         {isEs ? "Plazo:" : "Term:"} {terms?.amortizationTermMonths} {isEs ? "meses" : "months"}
                       </div>
                     </div>
                     <div className="text-center">
-                      <div className="text-[13px] font-[700] text-[#0a2540]">{formatCurrency(terms?.principalAmount)}</div>
+                      <div className="text-[13px] font-[700] text-ink">{formatCurrency(terms?.principalAmount)}</div>
                       <div className="text-[10px] text-[#aab7c4]">
                         {terms?.interestRate}% / {formatCurrency(terms?.calculatedMonthlyPayment)}/mo
                       </div>
                     </div>
                     <div className="text-right">
                       {isPending ? (
-                        <div className="inline-block rounded-[10px] bg-[#fff8e1] px-[10px] py-[3px] text-[11px] font-[700] text-[#b45309]">
+                        <div className="inline-block rounded-[10px] bg-amber-soft px-[10px] py-[3px] text-[11px] font-[700] text-amber">
                           {d.badges.pending}
                         </div>
                       ) : (
-                        <div className="inline-block rounded-[10px] bg-[#e8f5e9] px-[10px] py-[3px] text-[11px] font-[700] text-[#2e7d32]">
+                        <div className="inline-block rounded-[10px] bg-success-soft px-[10px] py-[3px] text-[11px] font-[700] text-success">
                           {d.badges.active}
                         </div>
                       )}
@@ -271,29 +271,29 @@ export default function DashboardView() {
 
         <div>
           {/* Proximos Pagos */}
-          <div className="mb-[14px] overflow-hidden rounded-[10px] border border-[#e6ebf1] bg-white">
-            <div className="flex items-center justify-between border-b border-[#e6ebf1] p-[14px_20px]">
-              <div className="text-[13px] font-[700] text-[#0a2540]">{d.cards.upcomingPayments}</div>
-              <Link href="/lenderDashboard/payments" className="cursor-pointer border-none bg-transparent font-sans text-[12px] font-[600] text-[#635bff] hover:underline">
+          <div className="mb-[14px] overflow-hidden rounded-[10px] border border-rule bg-surface">
+            <div className="flex items-center justify-between border-b border-rule p-[14px_20px]">
+              <div className="text-[13px] font-[700] text-ink">{d.cards.upcomingPayments}</div>
+              <Link href="/lenderDashboard/payments" className="cursor-pointer border-none bg-transparent font-sans text-[12px] font-[600] text-accent hover:underline">
                 {d.cards.allPayments}
               </Link>
             </div>
             
             {upcomingPayments.length === 0 ? (
-              <div className="p-6 text-center text-sm text-[#8898aa]">{isEs ? "No hay pagos programados." : "No upcoming payments."}</div>
+              <div className="p-6 text-center text-sm text-ink-3">{isEs ? "No hay pagos programados." : "No upcoming payments."}</div>
             ) : (
               upcomingPayments.map((contract) => {
                 const nextPayment = contract.nextPaymentDueDate;
                 return (
-                  <div key={`pay-${contract.id}`} className="flex items-center justify-between border-b border-[#f6f9fc] p-[10px_20px] last:border-b-0">
+                  <div key={`pay-${contract.id}`} className="flex items-center justify-between border-b border-bg p-[10px_20px] last:border-b-0">
                     <div>
-                      <div className="text-[12px] font-[600] text-[#0a2540]">{contract.property?.addressLine1}</div>
-                      <div className="text-[11px] text-[#8898aa]">
+                      <div className="text-[12px] font-[600] text-ink">{contract.property?.addressLine1}</div>
+                      <div className="text-[11px] text-ink-3">
                         {nextPayment ? `${isEs ? "Vence" : "Due"} ${formatShortDate(nextPayment)}` : "TBD"}
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="text-[13px] font-[700] text-[#2e7d32]">{formatCurrency(contract.currentTerms?.calculatedMonthlyPayment)}</div>
+                      <div className="text-[13px] font-[700] text-success">{formatCurrency(contract.currentTerms?.calculatedMonthlyPayment)}</div>
                       <div className="text-[10px] text-[#aab7c4]">{d.badges.pending}</div>
                     </div>
                   </div>
@@ -303,15 +303,15 @@ export default function DashboardView() {
           </div>
 
           {/* Call To Action (Browse Deals) */}
-          <div className="mb-[14px] overflow-hidden rounded-[10px] border border-[#e6ebf1] bg-white">
-            <div className="m-[20px] rounded-[8px] border border-[#c7c4ff] bg-[#f0efff] p-[16px] text-center">
-              <div className="mb-[6px] text-[13px] font-[700] text-[#635bff]">
+          <div className="mb-[14px] overflow-hidden rounded-[10px] border border-rule bg-surface">
+            <div className="m-[20px] rounded-[8px] border border-rule-strong bg-accent-soft p-[16px] text-center">
+              <div className="mb-[6px] text-[13px] font-[700] text-accent">
                 {d.browseCta.title.replace("{n}", newDealsCount.toString())}
               </div>
-              <div className="mb-[12px] text-[12px] text-[#8898aa]">
+              <div className="mb-[12px] text-[12px] text-ink-3">
                 {d.browseCta.sub}
               </div>
-              <Link href="/lenderDashboard/browse-deals" className="inline-block cursor-pointer rounded-[6px] border-none bg-[#635bff] px-[20px] py-[9px] font-sans text-[13px] font-[700] text-white transition-opacity hover:opacity-90">
+              <Link href="/lenderDashboard/browse-deals" className="inline-block cursor-pointer rounded-[6px] border-none bg-accent px-[20px] py-[9px] font-sans text-[13px] font-[700] text-white transition-opacity hover:opacity-90">
                 {d.browseCta.btn}
               </Link>
             </div>

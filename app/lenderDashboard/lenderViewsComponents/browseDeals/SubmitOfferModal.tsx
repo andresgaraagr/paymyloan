@@ -164,7 +164,7 @@ export default function SubmitOfferModal({ isOpen, onClose, dealId, requestedAmo
                 onChange={(e) => { setSelectedCompanyId(e.target.value); setFieldErrors((f) => ({ ...f, company: undefined })); }}
                 disabled={!!initial}
                 aria-invalid={fieldErrors.company ? true : undefined}
-                className={`w-full rounded-md border ${errBorder("company")} px-3 py-2 text-[13px] text-ink outline-none transition-colors focus:border-accent bg-white cursor-pointer disabled:cursor-default disabled:opacity-70`}
+                className={`w-full rounded-md border ${errBorder("company")} px-3 py-2 text-[13px] text-ink outline-none transition-colors focus:border-accent bg-surface cursor-pointer disabled:cursor-default disabled:opacity-70`}
               >
                 <option value="" disabled>{o.selectEntity}</option>
                 {companies.map(c => (
@@ -193,7 +193,7 @@ export default function SubmitOfferModal({ isOpen, onClose, dealId, requestedAmo
 
           <div>
             <label className="mb-1 block text-[11px] font-bold uppercase tracking-[0.5px] text-ink-2">{isEs ? "Estructura" : "Structure"}</label>
-            <select value={structure} onChange={(e) => setStructure(e.target.value as "INTEREST_ONLY" | "AMORTIZED")} className="w-full rounded-md border border-rule px-3 py-2 text-[13px] text-ink outline-none transition-colors focus:border-accent bg-white cursor-pointer">
+            <select value={structure} onChange={(e) => setStructure(e.target.value as "INTEREST_ONLY" | "AMORTIZED")} className="w-full rounded-md border border-rule px-3 py-2 text-[13px] text-ink outline-none transition-colors focus:border-accent bg-surface cursor-pointer">
               <option value="INTEREST_ONLY">{isEs ? "Solo interés (capital al final)" : "Interest only (principal at end)"}</option>
               <option value="AMORTIZED">{isEs ? "Amortizado (capital + interés)" : "Amortized (principal + interest)"}</option>
             </select>
@@ -207,7 +207,7 @@ export default function SubmitOfferModal({ isOpen, onClose, dealId, requestedAmo
             </div>
             <div>
               <label className="mb-1 block text-[11px] font-bold uppercase tracking-[0.5px] text-ink-2">{m.formTerm}</label>
-              <select value={termMonths} onChange={(e) => setTermMonths(Number(e.target.value))} className="w-full rounded-md border border-rule px-3 py-2 text-[13px] text-ink outline-none transition-colors focus:border-accent bg-white cursor-pointer">
+              <select value={termMonths} onChange={(e) => setTermMonths(Number(e.target.value))} className="w-full rounded-md border border-rule px-3 py-2 text-[13px] text-ink outline-none transition-colors focus:border-accent bg-surface cursor-pointer">
                 {TERM_OPTIONS.map((months) => <option key={months} value={months}>{months} mo</option>)}
               </select>
             </div>

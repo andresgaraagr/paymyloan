@@ -101,23 +101,23 @@ export default function AccountSecurityView() {
   };
 
   if (isLoading) {
-    return <div className="text-[13px] text-[#8898aa]">Cargando configuración de seguridad...</div>;
+    return <div className="text-[13px] text-ink-3">Cargando configuración de seguridad...</div>;
   }
 
   return (
     <div className="animate-in fade-in duration-300 max-w-[720px]">
       <div className="mb-[24px] flex items-center justify-between">
         <div>
-          <div className="mb-[4px] text-[22px] font-[800] tracking-[-0.3px] text-[#0a2540]">
+          <div className="mb-[4px] text-[22px] font-[800] tracking-[-0.3px] text-ink">
             {s.title}
           </div>
-          <div className="text-[13px] text-[#8898aa]">
+          <div className="text-[13px] text-ink-3">
             {s.sub}
           </div>
         </div>
         <Link 
           href="/lenderDashboard/settings"
-          className="cursor-pointer rounded-[6px] border border-[#e6ebf1] bg-white px-[14px] py-[6px] font-sans text-[12px] font-[600] text-[#425466] hover:border-[#aab7c4] no-underline transition-colors"
+          className="cursor-pointer rounded-[6px] border border-rule bg-surface px-[14px] py-[6px] font-sans text-[12px] font-[600] text-ink-2 hover:border-[#aab7c4] no-underline transition-colors"
         >
           {s.back}
         </Link>
@@ -130,7 +130,7 @@ export default function AccountSecurityView() {
             <div className="mb-1.5 text-[18px] font-extrabold text-red-600">
               {s.alertTitle}
             </div>
-            <div className="text-[14px] leading-relaxed text-[#425466]">
+            <div className="text-[14px] leading-relaxed text-ink-2">
               {s.alertSub} <strong className="text-red-600 font-bold">1-800-PAYMYLOAN</strong>.
             </div>
           </div>
@@ -138,10 +138,10 @@ export default function AccountSecurityView() {
       )}
 
       {/* Banner de Congelamiento */}
-      <div className="mb-[16px] flex flex-col items-start justify-between gap-5 rounded-xl bg-[#0a2540] p-6 sm:flex-row sm:items-center sm:p-7">
+      <div className="mb-[16px] flex flex-col items-start justify-between gap-5 rounded-xl bg-brand-dark p-6 sm:flex-row sm:items-center sm:p-7">
         <div className="text-white">
           <strong className="mb-1 block text-[15px] font-extrabold">{s.freezeTitle}</strong>
-          <span className="text-[13px] text-[#8898aa]">{s.freezeSub}</span>
+          <span className="text-[13px] text-ink-3">{s.freezeSub}</span>
         </div>
         <button 
           onClick={handleFreeze}
@@ -152,26 +152,26 @@ export default function AccountSecurityView() {
       </div>
 
       {/* Sesiones Activas */}
-      <div className="mb-[16px] rounded-xl border border-[#e6ebf1] bg-white p-7 shadow-sm transition-colors">
-        <div className="mb-4 flex items-center gap-2.5 text-[15px] font-extrabold text-[#0a2540]">
-          <div className="h-2 w-2 shrink-0 rounded-full bg-[#635bff]"></div>
+      <div className="mb-[16px] rounded-xl border border-rule bg-surface p-7 shadow-sm transition-colors">
+        <div className="mb-4 flex items-center gap-2.5 text-[15px] font-extrabold text-ink">
+          <div className="h-2 w-2 shrink-0 rounded-full bg-accent"></div>
           {s.sessionsTitle}
         </div>
-        <div className="mb-3 text-[11px] font-bold uppercase tracking-wider text-[#8898aa]">
+        <div className="mb-3 text-[11px] font-bold uppercase tracking-wider text-ink-3">
           {s.loggedInDev}
         </div>
         
-        <div className="flex items-center justify-between border-b border-[#e6ebf1] py-2.5 text-[13px]">
+        <div className="flex items-center justify-between border-b border-rule py-2.5 text-[13px]">
           <div>
-            <div className="font-bold text-[#0a2540]">
+            <div className="font-bold text-ink">
               {isEs ? "Navegador Actual" : "Current Browser"} 
               <span className="ml-2 rounded bg-green-100 px-2 py-0.5 text-[10px] font-bold text-green-700">
                 {s.thisDevice}
               </span>
             </div>
-            <div className="text-[12px] text-[#8898aa]">Activo ahora</div>
+            <div className="text-[12px] text-ink-3">Activo ahora</div>
           </div>
-          <button disabled className="rounded-md border-[1.5px] border-[#e6ebf1] bg-white px-4 py-2 text-[13px] font-bold text-[#8898aa] opacity-50 cursor-not-allowed">
+          <button disabled className="rounded-md border-[1.5px] border-rule bg-surface px-4 py-2 text-[13px] font-bold text-ink-3 opacity-50 cursor-not-allowed">
             {s.current}
           </button>
         </div>
@@ -187,9 +187,9 @@ export default function AccountSecurityView() {
       </div>
 
       {/* Acciones de Seguridad */}
-      <div className="mb-[16px] rounded-xl border border-[#e6ebf1] bg-white p-7 shadow-sm transition-colors">
-        <div className="mb-4 flex items-center gap-2.5 text-[15px] font-extrabold text-[#0a2540]">
-          <div className="h-2 w-2 shrink-0 rounded-full bg-[#635bff]"></div>
+      <div className="mb-[16px] rounded-xl border border-rule bg-surface p-7 shadow-sm transition-colors">
+        <div className="mb-4 flex items-center gap-2.5 text-[15px] font-extrabold text-ink">
+          <div className="h-2 w-2 shrink-0 rounded-full bg-accent"></div>
           {s.secActionsTitle}
         </div>
         {[
@@ -198,25 +198,25 @@ export default function AccountSecurityView() {
           { label: s.email, meta: user?.email || "N/A" },
           { label: s.bank, meta: "Cuenta pendiente de configuración" }
         ].map((item, idx) => (
-          <div key={idx} className="flex items-center justify-between border-b border-[#e6ebf1] py-3 last:border-0 last:pb-0">
+          <div key={idx} className="flex items-center justify-between border-b border-rule py-3 last:border-0 last:pb-0">
             <div>
-              <strong className="block text-[14px] font-bold text-[#0a2540]">{item.label}</strong>
-              <span className="text-[12px] text-[#8898aa]">{item.meta}</span>
+              <strong className="block text-[14px] font-bold text-ink">{item.label}</strong>
+              <span className="text-[12px] text-ink-3">{item.meta}</span>
             </div>
-            <button className="rounded-md border-[1.5px] border-[#e6ebf1] bg-white px-4 py-2 text-[13px] font-bold text-[#425466] transition-colors hover:border-[#635bff] hover:text-[#635bff] cursor-pointer">
+            <button className="rounded-md border-[1.5px] border-rule bg-surface px-4 py-2 text-[13px] font-bold text-ink-2 transition-colors hover:border-accent hover:text-accent cursor-pointer">
               {s.change}
             </button>
           </div>
         ))}
-        <div className="mt-4 rounded-lg bg-[#f0efff] px-4 py-3.5 text-[13px] leading-relaxed text-[#425466]">
-          <strong className="text-[#635bff]">{s.secCallout}</strong> {s.secCalloutSub}
+        <div className="mt-4 rounded-lg bg-accent-soft px-4 py-3.5 text-[13px] leading-relaxed text-ink-2">
+          <strong className="text-accent">{s.secCallout}</strong> {s.secCalloutSub}
         </div>
 
         {!user?.isTwoFactorEnabled && (
-          <div className="mt-4 border-t border-[#e6ebf1] pt-4">
+          <div className="mt-4 border-t border-rule pt-4">
             <button 
               onClick={() => setIsTwoFactorModalOpen(true)}
-              className="rounded-md bg-[#635bff] px-5 py-2.5 text-[13px] font-bold text-white transition-opacity hover:opacity-90 border-none cursor-pointer"
+              className="rounded-md bg-accent px-5 py-2.5 text-[13px] font-bold text-white transition-opacity hover:opacity-90 border-none cursor-pointer"
             >
               {isEs ? "Configurar 2FA ahora" : "Set up 2FA now"}
             </button>
@@ -225,20 +225,20 @@ export default function AccountSecurityView() {
       </div>
 
       {/* Eventos Recientes */}
-      <div className="mb-[16px] rounded-xl border border-[#e6ebf1] bg-white p-7 shadow-sm transition-colors">
-        <div className="mb-4 flex items-center gap-2.5 text-[15px] font-extrabold text-[#0a2540]">
-          <div className="h-2 w-2 shrink-0 rounded-full bg-[#635bff]"></div>
+      <div className="mb-[16px] rounded-xl border border-rule bg-surface p-7 shadow-sm transition-colors">
+        <div className="mb-4 flex items-center gap-2.5 text-[15px] font-extrabold text-ink">
+          <div className="h-2 w-2 shrink-0 rounded-full bg-accent"></div>
           {s.eventsTitle}
         </div>
         
         {auditLogs.length === 0 ? (
-          <div className="py-4 text-center text-sm text-[#8898aa]">Sin eventos recientes.</div>
+          <div className="py-4 text-center text-sm text-ink-3">Sin eventos recientes.</div>
         ) : (
           auditLogs.map((log) => (
-            <div key={log.id} className="flex items-center justify-between border-b border-[#e6ebf1] py-2.5 text-[13px] last:border-0">
+            <div key={log.id} className="flex items-center justify-between border-b border-rule py-2.5 text-[13px] last:border-0">
               <div>
-                <div className="font-bold text-[#0a2540] uppercase text-[11px] tracking-wider">{log.action.replace(/_/g, " ")}</div>
-                <div className="text-[12px] text-[#8898aa]">{formatLogDate(log.createdAt)}</div>
+                <div className="font-bold text-ink uppercase text-[11px] tracking-wider">{log.action.replace(/_/g, " ")}</div>
+                <div className="text-[12px] text-ink-3">{formatLogDate(log.createdAt)}</div>
               </div>
               <span className="text-[12px] font-bold text-green-700">{s.confirmed}</span>
             </div>
@@ -247,13 +247,13 @@ export default function AccountSecurityView() {
       </div>
 
       {/* Contacto de Emergencia */}
-      <div className="rounded-xl border border-[#c7c4ff] bg-[#f0efff] p-7 shadow-sm transition-colors">
-        <div className="mb-2 flex items-center gap-2.5 text-[15px] font-extrabold text-[#0a2540]">
+      <div className="rounded-xl border border-rule-strong bg-accent-soft p-7 shadow-sm transition-colors">
+        <div className="mb-2 flex items-center gap-2.5 text-[15px] font-extrabold text-ink">
           <div className="h-2 w-2 shrink-0 rounded-full bg-red-500"></div>
           {s.emergencyTitle}
         </div>
-        <div className="text-[14px] leading-relaxed text-[#425466]">
-          {s.emergencyText1} <strong className="text-[#0a2540] font-bold">1-800-PAYMYLOAN</strong>
+        <div className="text-[14px] leading-relaxed text-ink-2">
+          {s.emergencyText1} <strong className="text-ink font-bold">1-800-PAYMYLOAN</strong>
           <br />
           {s.emergencyText2}
         </div>

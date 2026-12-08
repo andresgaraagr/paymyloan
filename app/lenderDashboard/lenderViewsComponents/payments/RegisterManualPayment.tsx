@@ -88,33 +88,33 @@ export default function RegisterManualPayment({ isOpen, onClose, selectedRow, on
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0a2540]/50 backdrop-blur-sm px-4">
-      <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
-        <h3 className="mb-2 text-lg font-bold text-[#0a2540]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-brand-dark/50 backdrop-blur-sm px-4">
+      <div className="w-full max-w-md rounded-xl bg-surface p-6 shadow-xl">
+        <h3 className="mb-2 text-lg font-bold text-ink">
           {isEs ? "Registrar Pago Manual" : "Register Manual Payment"}
         </h3>
-        <p className="mb-4 text-sm text-[#8898aa]">
+        <p className="mb-4 text-sm text-ink-3">
           {selectedRow?.contract?.property?.addressLine1} - {isEs ? "Cuota" : "Installment"} #{selectedRow?.sequenceNumber}
         </p>
 
         <div className="mb-4">
-          <label className="mb-1 block text-xs font-bold uppercase text-[#8898aa]">{isEs ? "Monto a registrar" : "Amount to post"}</label>
+          <label className="mb-1 block text-xs font-bold uppercase text-ink-3">{isEs ? "Monto a registrar" : "Amount to post"}</label>
           <input aria-invalid={invalid("paymentAmount")} 
             type="number" 
             step="0.01" 
             value={paymentAmount} 
             onChange={e => setPaymentAmount(e.target.value)} 
-            className={`w-full rounded-md border border-[#e6ebf1] px-3 py-2 text-sm outline-none focus:border-[#635bff] ${errBorder("paymentAmount")}`} 
+            className={`w-full rounded-md border border-rule px-3 py-2 text-sm outline-none focus:border-accent ${errBorder("paymentAmount")}`} 
           />
           <FieldError message={fieldMsg("paymentAmount")} />
         </div>
 
         <div className="mb-4">
-          <label className="mb-1 block text-xs font-bold uppercase text-[#8898aa]">{isEs ? "Metodo" : "Method"}</label>
+          <label className="mb-1 block text-xs font-bold uppercase text-ink-3">{isEs ? "Metodo" : "Method"}</label>
           <select 
             value={paymentMethod} 
             onChange={e => setPaymentMethod(e.target.value)} 
-            className="w-full rounded-md border border-[#e6ebf1] px-3 py-2 text-sm outline-none focus:border-[#635bff] bg-white"
+            className="w-full rounded-md border border-rule px-3 py-2 text-sm outline-none focus:border-accent bg-surface"
           >
             <option value="MANUAL">Cash</option>
             <option value="WIRE">Wire Transfer</option>
@@ -123,12 +123,12 @@ export default function RegisterManualPayment({ isOpen, onClose, selectedRow, on
         </div>
 
         <div className="mb-4">
-          <label className="mb-1 block text-xs font-bold uppercase text-[#8898aa]">{isEs ? "Fecha de pago" : "Payment Date"}</label>
+          <label className="mb-1 block text-xs font-bold uppercase text-ink-3">{isEs ? "Fecha de pago" : "Payment Date"}</label>
           <input aria-invalid={invalid("paymentDate")} 
             type="date" 
             value={paymentDate} 
             onChange={e => setPaymentDate(e.target.value)} 
-            className={`w-full rounded-md border border-[#e6ebf1] px-3 py-2 text-sm outline-none focus:border-[#635bff] ${errBorder("paymentDate")}`} 
+            className={`w-full rounded-md border border-rule px-3 py-2 text-sm outline-none focus:border-accent ${errBorder("paymentDate")}`} 
           />
           <FieldError message={fieldMsg("paymentDate")} />
         </div>
@@ -137,14 +137,14 @@ export default function RegisterManualPayment({ isOpen, onClose, selectedRow, on
         <div className="flex justify-end gap-2">
           <button 
             onClick={onClose} 
-            className="rounded-md border border-[#e6ebf1] px-4 py-2 text-sm font-semibold text-[#425466] hover:bg-[#f6f9fc] transition-colors"
+            className="rounded-md border border-rule px-4 py-2 text-sm font-semibold text-ink-2 hover:bg-bg transition-colors"
           >
             {isEs ? "Cancelar" : "Cancel"}
           </button>
           <button 
             onClick={handleRegisterPayment} 
             disabled={isSubmittingPayment} 
-            className="rounded-md bg-[#635bff] px-4 py-2 text-sm font-bold text-white hover:bg-[#524ddb] transition-colors disabled:opacity-50"
+            className="rounded-md bg-accent px-4 py-2 text-sm font-bold text-white hover:bg-[#524ddb] transition-colors disabled:opacity-50"
           >
             {isSubmittingPayment ? (isEs ? "Procesando..." : "Processing...") : (isEs ? "Confirmar Pago" : "Confirm Payment")}
           </button>

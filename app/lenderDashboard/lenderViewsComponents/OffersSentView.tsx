@@ -163,7 +163,7 @@ export default function OffersSentView() {
           {statusInfo.label}
         </span>
         {quote.status === "SUBMITTED" && quote.negotiationStartedAt && (
-          <div className="mt-1 text-[11px] font-[700] text-[#635bff]">{os.negotiating}</div>
+          <div className="mt-1 text-[11px] font-[700] text-accent">{os.negotiating}</div>
         )}
       </>
     );
@@ -173,10 +173,10 @@ export default function OffersSentView() {
     const plan = planLabel(deal.projectType);
     return (
       <>
-        <div className="text-[13px] font-[700] text-[#0a2540]">{deal.property?.addressLine1 || os.addressHidden}</div>
-        <div className="mt-[2px] text-[11px] text-[#8898aa]">
+        <div className="text-[13px] font-[700] text-ink">{deal.property?.addressLine1 || os.addressHidden}</div>
+        <div className="mt-[2px] text-[11px] text-ink-3">
           {[deal.property?.city, deal.property?.state].filter(Boolean).join(", ")}
-          {plan && <span className="ml-1 rounded-[6px] bg-[#f0efff] px-[6px] py-[1px] text-[10px] font-[700] text-[#635bff]">{plan}</span>}
+          {plan && <span className="ml-1 rounded-[6px] bg-accent-soft px-[6px] py-[1px] text-[10px] font-[700] text-accent">{plan}</span>}
         </div>
       </>
     );
@@ -184,11 +184,11 @@ export default function OffersSentView() {
 
   const nextStepCell = (row: OfferRow) => {
     const text = nextStep(row.quote.status);
-    if (text === none) return <span className="text-[12px] text-[#8898aa]">{none}</span>;
+    if (text === none) return <span className="text-[12px] text-ink-3">{none}</span>;
     return (
       <Link
         href={`/lenderDashboard/browse-deals/${row.deal.id}`}
-        className="text-[12px] font-[600] text-[#635bff] no-underline transition-colors hover:text-[#0a2540] hover:underline"
+        className="text-[12px] font-[600] text-accent no-underline transition-colors hover:text-ink hover:underline"
       >
         {text} &rarr;
       </Link>
@@ -207,10 +207,10 @@ export default function OffersSentView() {
 
   return (
     <div className="animate-in fade-in duration-300">
-      <div className="mb-[4px] text-[20px] font-[800] tracking-[-0.3px] text-[#0a2540]">
+      <div className="mb-[4px] text-[20px] font-[800] tracking-[-0.3px] text-ink">
         {os.title}
       </div>
-      <div className="mb-[16px] text-[13px] text-[#8898aa]">
+      <div className="mb-[16px] text-[13px] text-ink-3">
         {os.subtitle}
       </div>
 
@@ -228,8 +228,8 @@ export default function OffersSentView() {
               onClick={() => setTab(key)}
               className={`shrink-0 cursor-pointer whitespace-nowrap rounded-lg border px-3 py-1.5 text-[12px] font-[600] transition-colors ${
                 active
-                  ? "border-[#d6d3ff] bg-[#f0efff] text-[#635bff]"
-                  : "border-transparent text-[#425466] hover:bg-[#f6f9fc] hover:text-[#0a2540]"
+                  ? "border-[#d6d3ff] bg-accent-soft text-accent"
+                  : "border-transparent text-ink-2 hover:bg-bg hover:text-ink"
               }`}
             >
               {os.tabs[key]}
@@ -242,12 +242,12 @@ export default function OffersSentView() {
       </div>
 
       {/* Tabla (md+) */}
-      <div className="hidden overflow-hidden rounded-[10px] border border-[#e6ebf1] bg-white shadow-sm md:block">
+      <div className="hidden overflow-hidden rounded-[10px] border border-rule bg-surface shadow-sm md:block">
         <table className="w-full border-collapse text-left">
           <thead>
             <tr>
               {[os.table.propertyPlan, os.table.lendingEntity, os.table.terms, os.table.status, os.table.nextStep].map((h) => (
-                <th key={h} className="border-b border-[#e6ebf1] bg-[#f6f9fc] p-[12px_16px] text-[10px] font-[700] uppercase tracking-[0.5px] text-[#aab7c4]">
+                <th key={h} className="border-b border-rule bg-bg p-[12px_16px] text-[10px] font-[700] uppercase tracking-[0.5px] text-[#aab7c4]">
                   {h}
                 </th>
               ))}
@@ -256,17 +256,17 @@ export default function OffersSentView() {
           <tbody>
             {stateMessage ? (
               <tr>
-                <td colSpan={5} className={`p-[40px] text-center text-[13px] ${error ? "text-red-500" : "text-[#8898aa]"}`}>
+                <td colSpan={5} className={`p-[40px] text-center text-[13px] ${error ? "text-red-500" : "text-ink-3"}`}>
                   {stateMessage}
                 </td>
               </tr>
             ) : (
               visibleRows.map((row) => (
-                <tr key={row.quote.id} className="border-b border-[#f6f9fc] transition-colors hover:bg-[#fafbfd] last:border-none">
+                <tr key={row.quote.id} className="border-b border-bg transition-colors hover:bg-surface-2 last:border-none">
                   <td className="p-[14px_16px]">{propertyCell(row.deal)}</td>
-                  <td className="p-[14px_16px] text-[13px] font-[600] text-[#425466]">{entityName(row.quote)}</td>
+                  <td className="p-[14px_16px] text-[13px] font-[600] text-ink-2">{entityName(row.quote)}</td>
                   <td className="p-[14px_16px]">
-                    <div className="text-[13px] font-[700] text-[#0a2540]">{termsLine(row.quote)}</div>
+                    <div className="text-[13px] font-[700] text-ink">{termsLine(row.quote)}</div>
                   </td>
                   <td className="p-[14px_16px]">{statusBadge(row.quote)}</td>
                   <td className="p-[14px_16px]">{nextStepCell(row)}</td>
@@ -280,22 +280,22 @@ export default function OffersSentView() {
       {/* Tarjetas (bajo md) */}
       <div className="space-y-3 md:hidden">
         {stateMessage ? (
-          <div className={`rounded-[10px] border border-[#e6ebf1] bg-white p-[32px_16px] text-center text-[13px] ${error ? "text-red-500" : "text-[#8898aa]"}`}>
+          <div className={`rounded-[10px] border border-rule bg-surface p-[32px_16px] text-center text-[13px] ${error ? "text-red-500" : "text-ink-3"}`}>
             {stateMessage}
           </div>
         ) : (
           visibleRows.map((row) => (
-            <div key={row.quote.id} className="rounded-[10px] border border-[#e6ebf1] bg-white p-4 shadow-sm">
+            <div key={row.quote.id} className="rounded-[10px] border border-rule bg-surface p-4 shadow-sm">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">{propertyCell(row.deal)}</div>
                 <div className="shrink-0 text-right">{statusBadge(row.quote)}</div>
               </div>
               <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-[12px]">
-                <dt className="text-[#8898aa]">{os.table.lendingEntity}</dt>
-                <dd className="m-0 text-right font-[600] text-[#425466]">{entityName(row.quote)}</dd>
-                <dt className="text-[#8898aa]">{os.table.terms}</dt>
-                <dd className="m-0 text-right font-[700] text-[#0a2540]">{termsLine(row.quote)}</dd>
-                <dt className="text-[#8898aa]">{os.table.nextStep}</dt>
+                <dt className="text-ink-3">{os.table.lendingEntity}</dt>
+                <dd className="m-0 text-right font-[600] text-ink-2">{entityName(row.quote)}</dd>
+                <dt className="text-ink-3">{os.table.terms}</dt>
+                <dd className="m-0 text-right font-[700] text-ink">{termsLine(row.quote)}</dd>
+                <dt className="text-ink-3">{os.table.nextStep}</dt>
                 <dd className="m-0 text-right">{nextStepCell(row)}</dd>
               </dl>
             </div>

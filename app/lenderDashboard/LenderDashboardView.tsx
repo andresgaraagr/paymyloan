@@ -40,7 +40,7 @@ export default function LenderDashboardView() {
           <div className="mb-1.5 text-[11px] font-[700] uppercase tracking-[0.5px] text-ink-3">
             {d.stats.monthlyIncome}
           </div>
-          <div className="text-[24px] font-[800] tracking-[-0.5px] text-[#2e7d32]">$3,400</div>
+          <div className="text-[24px] font-[800] tracking-[-0.5px] text-success">$3,400</div>
           <div className="mt-[3px] text-[11px] text-ink-3">{d.stats.interestPayments}</div>
         </div>
         <div className="rounded-[10px] border border-rule bg-surface p-[18px_20px]">
@@ -54,7 +54,7 @@ export default function LenderDashboardView() {
           <div className="mb-1.5 text-[11px] font-[700] uppercase tracking-[0.5px] text-ink-3">
             {d.stats.maturingSoon}
           </div>
-          <div className="text-[24px] font-[800] tracking-[-0.5px] text-[#b45309]">1</div>
+          <div className="text-[24px] font-[800] tracking-[-0.5px] text-amber">1</div>
           <div className="mt-[3px] text-[11px] text-ink-3">{d.stats.within60}</div>
         </div>
       </div>
@@ -77,7 +77,7 @@ export default function LenderDashboardView() {
                     .replace("{days}", "47")
                     .replace("{date}", "Aug 3, 2027")}
                 </div>
-                <div className="mt-[2px] text-[11px] text-[#b45309]">
+                <div className="mt-[2px] text-[11px] text-amber">
                   {d.alerts.maturitySub.replace("{amount}", "$95,000").replace("{rate}", "12")}
                 </div>
               </div>
@@ -93,7 +93,7 @@ export default function LenderDashboardView() {
               </button>
             </div>
             {/* Row 1 */}
-            <div className="flex cursor-pointer items-center justify-between border-b border-[#f6f9fc] p-[12px_20px] transition-colors hover:bg-[#fafbfd]">
+            <div className="flex cursor-pointer items-center justify-between border-b border-bg p-[12px_20px] transition-colors hover:bg-surface-2">
               <div>
                 <div className="text-[13px] font-[600] text-ink">{d.data.loan1Addr}</div>
                 <div className="mt-[2px] text-[11px] text-ink-3">{d.data.loan1Sub}</div>
@@ -103,13 +103,13 @@ export default function LenderDashboardView() {
                 <div className="text-[10px] text-ink-3">{d.data.loan1Rate}</div>
               </div>
               <div className="text-right">
-                <div className="inline-block rounded-[10px] bg-[#e3f2fd] px-[10px] py-[3px] text-[11px] font-[700] text-[#1565c0]">
+                <div className="inline-block rounded-[10px] bg-info-soft px-[10px] py-[3px] text-[11px] font-[700] text-info">
                   {d.badges.active}
                 </div>
               </div>
             </div>
             {/* Row 2 */}
-            <div className="flex cursor-pointer items-center justify-between border-b border-[#f6f9fc] p-[12px_20px] transition-colors hover:bg-[#fafbfd]">
+            <div className="flex cursor-pointer items-center justify-between border-b border-bg p-[12px_20px] transition-colors hover:bg-surface-2">
               <div>
                 <div className="text-[13px] font-[600] text-ink">{d.data.loan2Addr}</div>
                 <div className="mt-[2px] text-[11px] text-ink-3">{d.data.loan2Sub}</div>
@@ -119,13 +119,13 @@ export default function LenderDashboardView() {
                 <div className="text-[10px] text-ink-3">{d.data.loan2Rate}</div>
               </div>
               <div className="text-right">
-                <div className="inline-block rounded-[10px] bg-[#fff8e1] px-[10px] py-[3px] text-[11px] font-[700] text-[#b45309]">
+                <div className="inline-block rounded-[10px] bg-amber-soft px-[10px] py-[3px] text-[11px] font-[700] text-amber">
                   {d.badges.maturity.replace("{n}", "47")}
                 </div>
               </div>
             </div>
             {/* Row 3 */}
-            <div className="flex cursor-pointer items-center justify-between p-[12px_20px] transition-colors hover:bg-[#fafbfd]">
+            <div className="flex cursor-pointer items-center justify-between p-[12px_20px] transition-colors hover:bg-surface-2">
               <div>
                 <div className="text-[13px] font-[600] text-ink">{d.data.loan3Addr}</div>
                 <div className="mt-[2px] text-[11px] text-ink-3">{d.data.loan3Sub}</div>
@@ -135,7 +135,7 @@ export default function LenderDashboardView() {
                 <div className="text-[10px] text-ink-3">{d.data.loan3Rate}</div>
               </div>
               <div className="text-right">
-                <div className="inline-block rounded-[10px] bg-[#e8f5e9] px-[10px] py-[3px] text-[11px] font-[700] text-[#2e7d32]">
+                <div className="inline-block rounded-[10px] bg-success-soft px-[10px] py-[3px] text-[11px] font-[700] text-success">
                   {d.badges.closing}
                 </div>
               </div>
@@ -154,36 +154,36 @@ export default function LenderDashboardView() {
               </button>
             </div>
             {/* Row 1 */}
-            <div className="flex items-center justify-between border-b border-[#f6f9fc] p-[10px_20px]">
+            <div className="flex items-center justify-between border-b border-bg p-[10px_20px]">
               <div>
                 <div className="text-[12px] font-[600] text-ink">{d.data.loan1Addr}</div>
                 <div className="text-[11px] text-ink-3">{d.data.pay1Date}</div>
               </div>
               <div className="text-right">
-                <div className="text-[13px] font-[700] text-[#2e7d32]">{d.data.loan1Amt}</div>
+                <div className="text-[13px] font-[700] text-success">{d.data.loan1Amt}</div>
                 <div className="text-[10px] text-ink-3">{d.badges.pending}</div>
               </div>
             </div>
             {/* Row 2 */}
-            <div className="flex items-center justify-between border-b border-[#f6f9fc] p-[10px_20px]">
+            <div className="flex items-center justify-between border-b border-bg p-[10px_20px]">
               <div>
                 <div className="text-[12px] font-[600] text-ink">{d.data.loan2Addr}</div>
                 <div className="text-[11px] text-ink-3">{d.data.pay2Date}</div>
               </div>
               <div className="text-right">
-                <div className="text-[13px] font-[700] text-[#2e7d32]">{d.data.loan2Amt.replace("95,000", "950")}</div>
+                <div className="text-[13px] font-[700] text-success">{d.data.loan2Amt.replace("95,000", "950")}</div>
                 <div className="text-[10px] text-ink-3">{d.badges.pending}</div>
               </div>
             </div>
             {/* Row 3 */}
-            <div className="flex items-center justify-between border-b border-[#f6f9fc] p-[10px_20px]">
+            <div className="flex items-center justify-between border-b border-bg p-[10px_20px]">
               <div>
                 <div className="text-[12px] font-[600] text-ink">{d.data.loan1Addr}</div>
                 <div className="text-[11px] text-ink-3">{d.data.pay3Date}</div>
               </div>
               <div className="text-right">
-                <div className="text-[13px] font-[700] text-[#2e7d32]">{d.data.loan1Amt}</div>
-                <div className="text-[10px] text-[#2e7d32]">{d.badges.received}</div>
+                <div className="text-[13px] font-[700] text-success">{d.data.loan1Amt}</div>
+                <div className="text-[10px] text-success">{d.badges.received}</div>
               </div>
             </div>
             {/* Row 4 */}
@@ -193,15 +193,15 @@ export default function LenderDashboardView() {
                 <div className="text-[11px] text-ink-3">{d.data.pay4Date}</div>
               </div>
               <div className="text-right">
-                <div className="text-[13px] font-[700] text-[#2e7d32]">{d.data.loan2Amt.replace("95,000", "950")}</div>
-                <div className="text-[10px] text-[#2e7d32]">{d.badges.received}</div>
+                <div className="text-[13px] font-[700] text-success">{d.data.loan2Amt.replace("95,000", "950")}</div>
+                <div className="text-[10px] text-success">{d.badges.received}</div>
               </div>
             </div>
           </div>
 
           {/* Call To Action (Browse Deals) */}
           <div className="mb-[14px] overflow-hidden rounded-[10px] border border-rule bg-surface">
-            <div className="m-[20px] rounded-[8px] border border-[#c7c4ff] bg-[#f0efff] p-[16px] text-center">
+            <div className="m-[20px] rounded-[8px] border border-rule-strong bg-accent-soft p-[16px] text-center">
               <div className="mb-[6px] text-[13px] font-[700] text-accent">
                 {d.browseCta.title.replace("{n}", "12")}
               </div>

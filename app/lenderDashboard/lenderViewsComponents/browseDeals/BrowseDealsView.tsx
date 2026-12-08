@@ -144,37 +144,37 @@ export default function BrowseDealsView() {
   const avgLtvVal = deals.length > 0 ? deals.reduce((acc, d) => acc + getCalculatedLtv(d), 0) / deals.length : 0;
 
   return (
-    <div className="animate-in fade-in flex flex-col bg-white font-sans text-[#0a2540] duration-300">
+    <div className="animate-in fade-in flex flex-col bg-surface font-sans text-ink duration-300">
       <div className="mb-[20px] flex items-center justify-between">
-        <div className="text-[22px] font-[700] tracking-[-0.3px] text-[#0a2540]">{m.title || "Browse deals"}</div>
+        <div className="text-[22px] font-[700] tracking-[-0.3px] text-ink">{m.title || "Browse deals"}</div>
       </div>
 
       {/* STATS STRIP */}
-      <div className="mb-[24px] grid grid-cols-1 gap-[1px] overflow-hidden rounded-[10px] border border-[#e6ebf1] bg-[#e6ebf1] md:grid-cols-3">
-        <div className="bg-white p-[16px_20px]">
-          <div className="mb-[6px] text-[11px] font-[600] uppercase tracking-[0.5px] text-[#8898aa]">Active deals</div>
-          <div className="text-[22px] font-[700] tracking-[-0.5px] text-[#0a2540]">{activeDealsCount}</div>
+      <div className="mb-[24px] grid grid-cols-1 gap-[1px] overflow-hidden rounded-[10px] border border-rule bg-rule md:grid-cols-3">
+        <div className="bg-surface p-[16px_20px]">
+          <div className="mb-[6px] text-[11px] font-[600] uppercase tracking-[0.5px] text-ink-3">Active deals</div>
+          <div className="text-[22px] font-[700] tracking-[-0.5px] text-ink">{activeDealsCount}</div>
         </div>
-        <div className="bg-white p-[16px_20px]">
-          <div className="mb-[6px] text-[11px] font-[600] uppercase tracking-[0.5px] text-[#8898aa]">Avg loan amount</div>
-          <div className="text-[22px] font-[700] tracking-[-0.5px] text-[#0a2540]">{formatCurrency(avgLoanAmt)}</div>
+        <div className="bg-surface p-[16px_20px]">
+          <div className="mb-[6px] text-[11px] font-[600] uppercase tracking-[0.5px] text-ink-3">Avg loan amount</div>
+          <div className="text-[22px] font-[700] tracking-[-0.5px] text-ink">{formatCurrency(avgLoanAmt)}</div>
         </div>
-        <div className="bg-white p-[16px_20px]">
-          <div className="mb-[6px] text-[11px] font-[600] uppercase tracking-[0.5px] text-[#8898aa]">Avg LTV</div>
-          <div className="text-[22px] font-[700] tracking-[-0.5px] text-[#0a2540]">{Math.round(avgLtvVal)}%</div>
+        <div className="bg-surface p-[16px_20px]">
+          <div className="mb-[6px] text-[11px] font-[600] uppercase tracking-[0.5px] text-ink-3">Avg LTV</div>
+          <div className="text-[22px] font-[700] tracking-[-0.5px] text-ink">{Math.round(avgLtvVal)}%</div>
         </div>
       </div>
 
       {/* FILTER ROW */}
       <div className="mb-[20px] flex flex-wrap items-center gap-[8px]">
-        <button onClick={() => setActiveFilter("ALL")} className={`cursor-pointer rounded-[20px] border px-[12px] py-[6px] font-sans text-[12px] font-[500] transition-colors ${activeFilter === "ALL" ? "border-[#635bff] bg-[#f0efff] text-[#635bff]" : "border-[#e6ebf1] bg-white text-[#425466] hover:border-[#aab7c4] hover:text-[#0a2540]"}`}>{isEs ? "Todos" : "All"}</button>
-        <button onClick={() => setActiveFilter("BRIDGE")} className={`cursor-pointer rounded-[20px] border px-[12px] py-[6px] font-sans text-[12px] font-[500] transition-colors ${activeFilter === "BRIDGE" ? "border-[#635bff] bg-[#f0efff] text-[#635bff]" : "border-[#e6ebf1] bg-white text-[#425466] hover:border-[#aab7c4] hover:text-[#0a2540]"}`}>Bridge</button>
-        <button onClick={() => setActiveFilter("SLOW_FLIP")} className={`cursor-pointer rounded-[20px] border px-[12px] py-[6px] font-sans text-[12px] font-[500] transition-colors ${activeFilter === "SLOW_FLIP" ? "border-[#635bff] bg-[#f0efff] text-[#635bff]" : "border-[#e6ebf1] bg-white text-[#425466] hover:border-[#aab7c4] hover:text-[#0a2540]"}`}>Slow flip</button>
-        <button onClick={() => setActiveFilter("NEW")} className={`cursor-pointer rounded-[20px] border px-[12px] py-[6px] font-sans text-[12px] font-[500] transition-colors ${activeFilter === "NEW" ? "border-[#635bff] bg-[#f0efff] text-[#635bff]" : "border-[#e6ebf1] bg-white text-[#425466] hover:border-[#aab7c4] hover:text-[#0a2540]"}`}>{isEs ? "Nuevos" : "New this week"}</button>
+        <button onClick={() => setActiveFilter("ALL")} className={`cursor-pointer rounded-[20px] border px-[12px] py-[6px] font-sans text-[12px] font-[500] transition-colors ${activeFilter === "ALL" ? "border-accent bg-accent-soft text-accent" : "border-rule bg-surface text-ink-2 hover:border-[#aab7c4] hover:text-ink"}`}>{isEs ? "Todos" : "All"}</button>
+        <button onClick={() => setActiveFilter("BRIDGE")} className={`cursor-pointer rounded-[20px] border px-[12px] py-[6px] font-sans text-[12px] font-[500] transition-colors ${activeFilter === "BRIDGE" ? "border-accent bg-accent-soft text-accent" : "border-rule bg-surface text-ink-2 hover:border-[#aab7c4] hover:text-ink"}`}>Bridge</button>
+        <button onClick={() => setActiveFilter("SLOW_FLIP")} className={`cursor-pointer rounded-[20px] border px-[12px] py-[6px] font-sans text-[12px] font-[500] transition-colors ${activeFilter === "SLOW_FLIP" ? "border-accent bg-accent-soft text-accent" : "border-rule bg-surface text-ink-2 hover:border-[#aab7c4] hover:text-ink"}`}>Slow flip</button>
+        <button onClick={() => setActiveFilter("NEW")} className={`cursor-pointer rounded-[20px] border px-[12px] py-[6px] font-sans text-[12px] font-[500] transition-colors ${activeFilter === "NEW" ? "border-accent bg-accent-soft text-accent" : "border-rule bg-surface text-ink-2 hover:border-[#aab7c4] hover:text-ink"}`}>{isEs ? "Nuevos" : "New this week"}</button>
         
-        <div className="mx-[4px] h-[20px] w-[1px] bg-[#e6ebf1]"></div>
+        <div className="mx-[4px] h-[20px] w-[1px] bg-rule"></div>
         
-        <select value={filterState} onChange={(e) => setFilterState(e.target.value)} className="cursor-pointer rounded-[6px] border border-[#e6ebf1] bg-white px-[10px] py-[6px] font-sans text-[12px] text-[#425466] outline-none focus:border-[#635bff]">
+        <select value={filterState} onChange={(e) => setFilterState(e.target.value)} className="cursor-pointer rounded-[6px] border border-rule bg-surface px-[10px] py-[6px] font-sans text-[12px] text-ink-2 outline-none focus:border-accent">
           <option value="">{isEs ? "Todos los Estados" : "Any state"}</option>
           <option value="TN">TN</option>
           <option value="MS">MS</option>
@@ -186,10 +186,10 @@ export default function BrowseDealsView() {
           placeholder="ZIP" 
           value={filterZip} 
           onChange={(e) => setFilterZip(e.target.value)} 
-          className="w-[80px] rounded-[6px] border border-[#e6ebf1] bg-white px-[10px] py-[6px] font-sans text-[12px] text-[#425466] outline-none focus:border-[#635bff]"
+          className="w-[80px] rounded-[6px] border border-rule bg-surface px-[10px] py-[6px] font-sans text-[12px] text-ink-2 outline-none focus:border-accent"
         />
         
-        <select value={filterLtv} onChange={(e) => setFilterLtv(e.target.value)} className="cursor-pointer rounded-[6px] border border-[#e6ebf1] bg-white px-[10px] py-[6px] font-sans text-[12px] text-[#425466] outline-none focus:border-[#635bff]">
+        <select value={filterLtv} onChange={(e) => setFilterLtv(e.target.value)} className="cursor-pointer rounded-[6px] border border-rule bg-surface px-[10px] py-[6px] font-sans text-[12px] text-ink-2 outline-none focus:border-accent">
           <option value="">LTV: {isEs ? "Cualquiera" : "Any"}</option>
           <option value="65">&le; 65%</option>
           <option value="70">&le; 70%</option>
@@ -198,17 +198,17 @@ export default function BrowseDealsView() {
         </select>
         
         <div className="ml-auto flex items-center gap-[6px]">
-          <span className="text-[12px] text-[#8898aa]">
-            {isEs ? "Mostrando" : "Showing"} <strong className="font-[600] text-[#0a2540]">{filteredDeals.length}</strong> {isEs ? "tratos" : "deals"}
+          <span className="text-[12px] text-ink-3">
+            {isEs ? "Mostrando" : "Showing"} <strong className="font-[600] text-ink">{filteredDeals.length}</strong> {isEs ? "tratos" : "deals"}
           </span>
         </div>
       </div>
 
       {/* DEAL GRID */}
       {isLoading ? (
-        <div className="py-10 text-center text-[13px] text-[#8898aa]">{m.loading}</div>
+        <div className="py-10 text-center text-[13px] text-ink-3">{m.loading}</div>
       ) : filteredDeals.length === 0 ? (
-        <div className="py-10 text-center text-[13px] text-[#8898aa]">{m.empty}</div>
+        <div className="py-10 text-center text-[13px] text-ink-3">{m.empty}</div>
       ) : (
         <div className="grid grid-cols-1 gap-[16px] md:grid-cols-2 lg:grid-cols-3">
           {filteredDeals.map(deal => {
@@ -216,56 +216,56 @@ export default function BrowseDealsView() {
             const isSlowFlip = deal.projectType === 'SLOW_FLIP';
             
             return (
-              <Link href={`/lenderDashboard/browse-deals/${deal.id}`} key={deal.id} className="flex cursor-pointer flex-col overflow-hidden rounded-[10px] border border-[#e6ebf1] bg-white tracking-normal text-[#0a2540] no-underline transition-all hover:border-[#aab7c4] hover:shadow-[0_4px_12px_rgba(10,37,64,0.06)]">
+              <Link href={`/lenderDashboard/browse-deals/${deal.id}`} key={deal.id} className="flex cursor-pointer flex-col overflow-hidden rounded-[10px] border border-rule bg-surface tracking-normal text-ink no-underline transition-all hover:border-[#aab7c4] hover:shadow-[0_4px_12px_rgba(10,37,64,0.06)]">
                 
-                <div className="border-b border-[#e6ebf1] p-[18px_18px_14px]">
+                <div className="border-b border-rule p-[18px_18px_14px]">
                   <div className="mb-[8px] flex items-center justify-between">
                     <span className={`inline-flex items-center gap-[5px] rounded-[10px] px-[10px] py-[3px] text-[11px] font-[600] ${isSlowFlip ? 'bg-[#e8f5e9] text-[#2e7d32]' : 'bg-[#f0efff] text-[#635bff]'}`}>
                       {isSlowFlip ? '🏡 Slow flip' : '⚡ Bridge'}
                     </span>
                   </div>
-                  <div className="mb-[2px] text-[14px] font-[700] text-[#0a2540]">{deal.property?.addressLine1 || (isEs ? "Dirección oculta" : "Address shielded")}</div>
-                  <div className="text-[12px] text-[#8898aa]">{deal.property?.city}, {deal.property?.state} {deal.property?.postalCode ? `· ${deal.property.postalCode}` : ''}</div>
+                  <div className="mb-[2px] text-[14px] font-[700] text-ink">{deal.property?.addressLine1 || (isEs ? "Dirección oculta" : "Address shielded")}</div>
+                  <div className="text-[12px] text-ink-3">{deal.property?.city}, {deal.property?.state} {deal.property?.postalCode ? `· ${deal.property.postalCode}` : ''}</div>
                 </div>
                 
                 <div className="grid grid-cols-2 gap-[10px] p-[14px_18px]">
                   <div className="flex flex-col gap-[2px]">
-                    <div className="text-[10px] font-[600] uppercase tracking-[0.4px] text-[#8898aa]">{isSlowFlip ? (isEs ? "Monto" : "Loan amount") : (isEs ? "Solicitud" : "Loan request")}</div>
-                    <div className="text-[14px] font-[700] text-[#0a2540]">{formatCurrency(deal.totalLoanAmountRequested)}</div>
+                    <div className="text-[10px] font-[600] uppercase tracking-[0.4px] text-ink-3">{isSlowFlip ? (isEs ? "Monto" : "Loan amount") : (isEs ? "Solicitud" : "Loan request")}</div>
+                    <div className="text-[14px] font-[700] text-ink">{formatCurrency(deal.totalLoanAmountRequested)}</div>
                   </div>
                   <div className="flex flex-col gap-[2px]">
-                    <div className="text-[10px] font-[600] uppercase tracking-[0.4px] text-[#8898aa]">{isSlowFlip ? (isEs ? "Compra" : "Purchase price") : "ARV"}</div>
-                    <div className="text-[14px] font-[700] text-[#0a2540]">{formatCurrency(deal.property?.afterRepairValue || 0)}</div>
+                    <div className="text-[10px] font-[600] uppercase tracking-[0.4px] text-ink-3">{isSlowFlip ? (isEs ? "Compra" : "Purchase price") : "ARV"}</div>
+                    <div className="text-[14px] font-[700] text-ink">{formatCurrency(deal.property?.afterRepairValue || 0)}</div>
                   </div>
                   <div className="flex flex-col gap-[2px]">
-                    <div className="text-[10px] font-[600] uppercase tracking-[0.4px] text-[#8898aa]">{isEs ? "Tasa/Plazo" : "Rate/Term"}</div>
-                    <div className="text-[14px] font-[700] text-[#0a2540]">{isEs ? "Por definir" : "TBD by you"}</div>
+                    <div className="text-[10px] font-[600] uppercase tracking-[0.4px] text-ink-3">{isEs ? "Tasa/Plazo" : "Rate/Term"}</div>
+                    <div className="text-[14px] font-[700] text-ink">{isEs ? "Por definir" : "TBD by you"}</div>
                   </div>
                   <div className="flex flex-col gap-[2px]">
-                    <div className="text-[10px] font-[600] uppercase tracking-[0.4px] text-[#8898aa]">{isSlowFlip ? (isEs ? "P&I Mensual" : "Monthly P&I") : "Rehab"}</div>
-                    <div className="text-[14px] font-[700] text-[#0a2540]">{formatCurrency(deal.rehabAmount || 0)}</div>
+                    <div className="text-[10px] font-[600] uppercase tracking-[0.4px] text-ink-3">{isSlowFlip ? (isEs ? "P&I Mensual" : "Monthly P&I") : "Rehab"}</div>
+                    <div className="text-[14px] font-[700] text-ink">{formatCurrency(deal.rehabAmount || 0)}</div>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between bg-[#f6f9fc] p-[12px_18px]">
+                <div className="flex items-center justify-between bg-bg p-[12px_18px]">
                   <div className="mr-[16px] flex flex-1 flex-col gap-[4px]">
-                    <div className="text-[10px] font-[600] uppercase tracking-[0.4px] text-[#8898aa]">LTV</div>
-                    <div className="h-[4px] overflow-hidden rounded-[2px] bg-[#e6ebf1]">
-                      <div className="h-full rounded-[2px] transition-all duration-300" style={{ width: `${ltv}%`, backgroundColor: isSlowFlip ? '#2e7d32' : '#635bff' }}></div>
+                    <div className="text-[10px] font-[600] uppercase tracking-[0.4px] text-ink-3">LTV</div>
+                    <div className="h-[4px] overflow-hidden rounded-[2px] bg-rule">
+                      <div className="h-full rounded-[2px] transition-all duration-300" style={{ width: `${ltv}%`, backgroundColor: isSlowFlip ? 'var(--success)' : 'var(--accent)' }}></div>
                     </div>
-                    <div className="mt-[2px] text-[11px] font-[700]" style={{ color: isSlowFlip ? '#2e7d32' : '#635bff' }}>{ltv}%</div>
+                    <div className="mt-[2px] text-[11px] font-[700]" style={{ color: isSlowFlip ? 'var(--success)' : 'var(--accent)' }}>{ltv}%</div>
                   </div>
                   <div className="flex flex-col items-end gap-[6px]">
-                    <div className="text-right text-[11px] text-[#8898aa]"><strong className="block text-[13px] text-[#0a2540]">{deal._count?.quotes || 0}</strong> {isEs ? 'ofertas' : 'offers'}</div>
+                    <div className="text-right text-[11px] text-ink-3"><strong className="block text-[13px] text-ink">{deal._count?.quotes || 0}</strong> {isEs ? 'ofertas' : 'offers'}</div>
                     <button className="cursor-pointer whitespace-nowrap rounded-[6px] border-none px-[14px] py-[7px] font-sans text-[12px] font-[600] text-white hover:opacity-90" style={{ backgroundColor: isSlowFlip ? '#2e7d32' : '#635bff' }}>
                       {isEs ? 'Ver detalles' : 'See details'}
                     </button>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between border-t border-[#e6ebf1] p-[10px_18px]">
+                <div className="flex items-center justify-between border-t border-rule p-[10px_18px]">
                   <div className="flex items-center gap-[7px]">
-                    <div className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border border-[#e6ebf1] bg-[#f6f9fc] text-[10px] text-[#aab7c4]">🔒</div>
+                    <div className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border border-rule bg-bg text-[10px] text-[#aab7c4]">🔒</div>
                     <span className="text-[11px] italic text-[#aab7c4]">{isEs ? 'Identidad oculta' : 'Borrower identity hidden'}</span>
                   </div>
                   <span className="text-[11px] text-[#aab7c4]">
@@ -279,7 +279,7 @@ export default function BrowseDealsView() {
       )}
 
       {/* MIS OFERTAS ENVIADAS */}
-      <div className="mt-[40px] border-t border-[#e6ebf1] pt-[28px]">
+      <div className="mt-[40px] border-t border-rule pt-[28px]">
         <OffersSentView />
       </div>
     </div>

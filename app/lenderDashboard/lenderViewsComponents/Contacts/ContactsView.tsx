@@ -140,7 +140,7 @@ export default function ContactsView() {
     switch (category) {
       case 'BORROWER':
         return (
-          <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-[#f0efff] text-[#635bff] border border-[#d6d3ff]">
+          <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-accent-soft text-accent border border-[#d6d3ff]">
             {ct.roles.BORROWER}
           </span>
         );
@@ -158,7 +158,7 @@ export default function ContactsView() {
         );
       case 'BOOKKEEPER':
         return (
-          <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-[#fff8e1] text-[#b45309] border border-[#fcd34d]">
+          <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-amber-soft text-amber border border-[#fcd34d]">
             {ct.roles.BOOKKEEPER}
           </span>
         );
@@ -199,9 +199,9 @@ export default function ContactsView() {
 
   const contactCell = (contact: Contact) => (
     <>
-      <div className="break-words font-semibold text-[#0a2540]">{contact.name}</div>
+      <div className="break-words font-semibold text-ink">{contact.name}</div>
       {contact.company && (
-        <div className="mt-0.5 flex items-center gap-1.5 text-xs text-[#425466]">
+        <div className="mt-0.5 flex items-center gap-1.5 text-xs text-ink-2">
           <Building className="h-3.5 w-3.5 shrink-0 text-[#aab7c4]" />
           <span className="break-words">{contact.company}</span>
         </div>
@@ -223,7 +223,7 @@ export default function ContactsView() {
       {contact.canMessage ? (
         <Link
           href={`/lenderDashboard/messages?borrowerId=${contact.id}`}
-          className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[12px] font-[600] text-[#635bff] no-underline transition-colors hover:bg-[#f0efff]"
+          className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[12px] font-[600] text-accent no-underline transition-colors hover:bg-accent-soft"
         >
           <MessageSquare className="h-4 w-4" aria-hidden />
           {ct.messageAction}
@@ -239,15 +239,15 @@ export default function ContactsView() {
         </span>
       )}
       <details className="group relative text-left">
-        <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded-lg border border-[#e6ebf1] px-2 py-1.5 text-[12px] font-[600] text-[#425466] hover:bg-[#f6f9fc] [&::-webkit-details-marker]:hidden">
+        <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded-lg border border-rule px-2 py-1.5 text-[12px] font-[600] text-ink-2 hover:bg-bg [&::-webkit-details-marker]:hidden">
           {ct.contactInfo}
           <ChevronDown className="h-3.5 w-3.5 transition-transform group-open:rotate-180" aria-hidden />
         </summary>
-        <div className="mt-2 min-w-[200px] max-w-full space-y-1.5 rounded-lg border border-[#e6ebf1] bg-[#fafbfd] p-3 text-left text-[12px] text-[#425466]">
+        <div className="mt-2 min-w-[200px] max-w-full space-y-1.5 rounded-lg border border-rule bg-surface-2 p-3 text-left text-[12px] text-ink-2">
           <div className="flex items-center gap-1.5">
             <Mail className="h-3.5 w-3.5 shrink-0 text-[#aab7c4]" aria-hidden />
             {contact.email ? (
-              <a href={`mailto:${contact.email}`} className="break-all text-[#425466] no-underline hover:text-[#635bff]">{contact.email}</a>
+              <a href={`mailto:${contact.email}`} className="break-all text-ink-2 no-underline hover:text-accent">{contact.email}</a>
             ) : (
               <span className="text-[#aab7c4]">{ct.noEmail}</span>
             )}
@@ -255,7 +255,7 @@ export default function ContactsView() {
           <div className="flex items-center gap-1.5">
             <Phone className="h-3.5 w-3.5 shrink-0 text-[#aab7c4]" aria-hidden />
             {contact.phone ? (
-              <a href={`tel:${contact.phone}`} className="text-[#425466] no-underline hover:text-[#635bff]">{contact.phone}</a>
+              <a href={`tel:${contact.phone}`} className="text-ink-2 no-underline hover:text-accent">{contact.phone}</a>
             ) : (
               <span className="text-[#aab7c4]">{ct.noPhone}</span>
             )}
@@ -270,17 +270,17 @@ export default function ContactsView() {
       {/* Encabezado */}
  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[#0a2540] tracking-tight">
+          <h1 className="text-2xl font-bold text-ink tracking-tight">
             {ct.header.title}
           </h1>
-          <p className="text-sm text-[#425466] mt-1">
+          <p className="text-sm text-ink-2 mt-1">
             {ct.header.subtitle}
           </p>
         </div>
       </div>
 
       {/* Barra de Filtros y Búsqueda */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-3.5 rounded-xl border border-[#e6ebf1] shadow-xs">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-surface p-3.5 rounded-xl border border-rule shadow-xs">
         {/* Pestañas de categoría */}
         <div className="flex flex-wrap items-center gap-1.5">
           {categories.map((cat) => {
@@ -292,8 +292,8 @@ export default function ContactsView() {
                 onClick={() => setSelectedCategory(cat.value)}
                 className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-all ${
                   isActive
-                    ? 'bg-[#f0efff] text-[#635bff] font-semibold border border-[#d6d3ff]'
-                    : 'text-[#425466] hover:bg-[#f6f9fc] hover:text-[#0a2540] border border-transparent'
+                    ? 'bg-accent-soft text-accent font-semibold border border-[#d6d3ff]'
+                    : 'text-ink-2 hover:bg-bg hover:text-ink border border-transparent'
                 }`}
               >
                 {cat.label}
@@ -310,7 +310,7 @@ export default function ContactsView() {
             placeholder={ct.searchPlaceholder}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-3 py-1.5 text-sm bg-white border border-[#e6ebf1] rounded-lg text-[#0a2540] placeholder-[#aab7c4] focus:outline-none focus:ring-2 focus:ring-[#635bff]/20 focus:border-[#635bff]"
+            className="w-full pl-9 pr-3 py-1.5 text-sm bg-surface border border-rule rounded-lg text-ink placeholder-[#aab7c4] focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent"
           />
         </div>
       </div>
@@ -318,7 +318,7 @@ export default function ContactsView() {
       {/* Contactos: tabla de 4 columnas (mockup v1.13: Contact · Role · Note · Action) desde md;
           tarjetas apiladas bajo md. Correo y telefono ya no son columnas: quedan dentro de
           "Ver datos de contacto" (elemento <details>, funciona con teclado y en tactil). */}
-      <div className="hidden overflow-hidden rounded-xl border border-[#e6ebf1] bg-white shadow-xs md:block">
+      <div className="hidden overflow-hidden rounded-xl border border-rule bg-surface shadow-xs md:block">
         <table className="w-full table-fixed border-collapse text-left">
           <colgroup>
             <col className="w-[30%]" />
@@ -327,7 +327,7 @@ export default function ContactsView() {
             <col className="w-[28%]" />
           </colgroup>
           <thead>
-            <tr className="border-b border-[#e6ebf1] bg-[#fafbfd] text-[11px] font-bold uppercase tracking-wider text-[#aab7c4]">
+            <tr className="border-b border-rule bg-surface-2 text-[11px] font-bold uppercase tracking-wider text-[#aab7c4]">
               <th className="px-4 py-3.5">{ct.table.contact}</th>
               <th className="px-4 py-3.5">{ct.table.role}</th>
               <th className="px-4 py-3.5">{ct.table.note}</th>
@@ -345,7 +345,7 @@ export default function ContactsView() {
               <tr key={contact.id} className="align-top transition-colors hover:bg-[#f8fafc]">
                 <td className="px-4 py-4">{contactCell(contact)}</td>
                 <td className="px-4 py-4">{getCategoryBadge(contact.category)}</td>
-                <td className="px-4 py-4 text-[#425466]">{noteCell(contact)}</td>
+                <td className="px-4 py-4 text-ink-2">{noteCell(contact)}</td>
                 <td className="px-4 py-4 text-right">{actionCell(contact)}</td>
               </tr>
             ))}
@@ -356,18 +356,18 @@ export default function ContactsView() {
       {/* Tarjetas (bajo md) */}
       <div className="space-y-3 md:hidden">
         {isLoading || error || filteredContacts.length === 0 ? (
-          <div className={`rounded-xl border border-[#e6ebf1] bg-white p-[40px_16px] text-center text-sm ${error ? "text-red-500" : "text-[#aab7c4]"}`}>
+          <div className={`rounded-xl border border-rule bg-surface p-[40px_16px] text-center text-sm ${error ? "text-red-500" : "text-[#aab7c4]"}`}>
             {stateMessage}
           </div>
         ) : filteredContacts.map((contact) => (
-          <div key={contact.id} className="rounded-xl border border-[#e6ebf1] bg-white p-4 shadow-xs">
+          <div key={contact.id} className="rounded-xl border border-rule bg-surface p-4 shadow-xs">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">{contactCell(contact)}</div>
               <div className="shrink-0">{getCategoryBadge(contact.category)}</div>
             </div>
             <div className="mt-3 text-[12px]">
               <span className="text-[#aab7c4]">{ct.table.note}: </span>
-              <span className="text-[#425466]">{noteCell(contact)}</span>
+              <span className="text-ink-2">{noteCell(contact)}</span>
             </div>
             <div className="mt-3 flex justify-end border-t border-[#f0f3f7] pt-3">{actionCell(contact)}</div>
           </div>
