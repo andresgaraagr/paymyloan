@@ -22,8 +22,7 @@ interface Contact {
 }
 
 export default function ContactsView() {
-  const { lang, t } = useSite();
-  const isEs = lang === 'es';
+  const { t } = useSite();
   // Textos de la tabla v1.13 (Contact · Role · Note · Action)
   const ct = t.dashboardLender.contactsTable;
 
@@ -35,12 +34,12 @@ export default function ContactsView() {
   const [selectedCategory, setSelectedCategory] = useState<ContactCategory>('ALL');
 
   const categories: { label: string; value: ContactCategory }[] = [
-    { label: isEs ? 'Todos' : 'All Contacts', value: 'ALL' },
-    { label: isEs ? 'Prestatarios' : 'Borrowers', value: 'BORROWER' },
-    { label: isEs ? 'Titulo y Fideicomiso' : 'Title & Escrow', value: 'TITLE' },
-    { label: isEs ? 'Seguros' : 'Insurance', value: 'INSURANCE' },
-    { label: isEs ? 'Contadores' : 'Bookkeepers', value: 'BOOKKEEPER' },
-    { label: isEs ? 'Proveedores' : 'Vendors', value: 'VENDOR' },
+    { label: ct.categories.all, value: 'ALL' },
+    { label: ct.categories.borrowers, value: 'BORROWER' },
+    { label: ct.categories.title, value: 'TITLE' },
+    { label: ct.categories.insurance, value: 'INSURANCE' },
+    { label: ct.categories.bookkeepers, value: 'BOOKKEEPER' },
+    { label: ct.categories.vendors, value: 'VENDOR' },
   ];
 
   // Obtenemos los borrowers reales conectados a la compania del lender[cite: 2]
@@ -66,7 +65,7 @@ export default function ContactsView() {
         borrowersList.forEach((b: any) => {
            borrowersMap.set(b.id, {
              id: b.id,
-             name: b.user?.name || (isEs ? "Sin nombre" : "Unnamed"),
+             name: b.user?.name || ct.unnamed,
              company: b.entityName || undefined,
              category: 'BORROWER',
              email: b.user?.email || "",
@@ -135,7 +134,7 @@ export default function ContactsView() {
       }
     }
     fetchContacts();
-  }, [isEs]);
+  }, [ct]);
 
   const getCategoryBadge = (category: ContactCategory) => {
     switch (category) {
@@ -272,12 +271,10 @@ export default function ContactsView() {
  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-[#0a2540] tracking-tight">
-            {isEs ? "Contactos y Directorio" : "Contacts & Directory"}
+            {ct.header.title}
           </h1>
           <p className="text-sm text-[#425466] mt-1">
-            {isEs
-              ? "Gestiona tu red de companias de titulo, agentes de seguros, prestatarios, contadores y proveedores."
-              : "Manage your network of Title companies, Insurance agents, Borrowers, Bookkeepers, and Vendors."}
+            {ct.header.subtitle}
           </p>
         </div>
       </div>
@@ -310,7 +307,7 @@ export default function ContactsView() {
           <Search className="w-4 h-4 text-[#aab7c4] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
-            placeholder={isEs ? "Buscar contactos..." : "Search contacts..."}
+            placeholder={ct.searchPlaceholder}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="w-full pl-9 pr-3 py-1.5 text-sm bg-white border border-[#e6ebf1] rounded-lg text-[#0a2540] placeholder-[#aab7c4] focus:outline-none focus:ring-2 focus:ring-[#635bff]/20 focus:border-[#635bff]"

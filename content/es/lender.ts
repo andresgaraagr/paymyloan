@@ -31,6 +31,10 @@ export const lender = {
       emptyTab: "No hay ofertas en esta pestaña."
     },
     contactsTable: {
+      header: { title: "Contactos y Directorio", subtitle: "Gestiona tu red de compañías de título, agentes de seguros, prestatarios, contadores y proveedores." },
+      categories: { all: "Todos", borrowers: "Prestatarios", title: "Título y Fideicomiso", insurance: "Seguros", bookkeepers: "Contadores", vendors: "Proveedores" },
+      searchPlaceholder: "Buscar contactos...",
+      unnamed: "Sin nombre",
       roles: { BORROWER: "Prestatario", TITLE: "Cía. de títulos", INSURANCE: "Seguros", BOOKKEEPER: "Contador", VENDOR: "Proveedor" },
       loading: "Cargando contactos...",
       empty: "No se encontraron contactos en tu red.",

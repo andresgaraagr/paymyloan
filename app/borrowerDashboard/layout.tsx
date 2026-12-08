@@ -43,11 +43,10 @@ export default function BorrowerDashboardLayout({ children }: { children: React.
 
 function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { lang, t } = useSite();
-  const bs = t.borrowerSidebar;
+  const { t } = useSite();
+  const sb = t.borrowerSidebar;
   const unreadMessages = useUnreadMessages("borrower");
   const unreadNotifications = useUnreadNotifications();
-  const isEs = lang === "es";
 
   // Tratos abiertos = solicitudes PUBLISHED (esperando ofertas). Se recarga al navegar.
   const [openDeals, setOpenDeals] = useState(0);
@@ -63,28 +62,9 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
     api<SubscriptionView>(API_ROUTES.subscription.me).then(setSub).catch(() => {});
   }, [pathname]);
   const subBanner = !sub ? null
-    : !sub.hasAccess ? (isEs ? "Tu suscripción venció: solo puedes pagar tus deudas actuales. Suscríbete para pedir nuevos tratos." : "Your subscription expired: you can only pay your existing loans. Subscribe to request new deals.")
-    : sub.status === "TRIALING" ? (isEs ? `Te quedan ${sub.daysLeftInTrial} días de prueba gratuita.` : `${sub.daysLeftInTrial} days left in your free trial.`)
+    : !sub.hasAccess ? sb.subExpired
+    : sub.status === "TRIALING" ? sb.subTrial.replace("{n}", String(sub.daysLeftInTrial))
     : null;
-
-  const sb = {
-    subscription: isEs ? "Suscripción" : "Subscription",
-    dashboard: "Dashboard",
-    deals: isEs ? "Tratos" : "Deals",
-    contracts: isEs ? "Contratos" : "Contracts",
-    notifications: isEs ? "Notificaciones" : "Notifications",
-    messages: isEs ? "Mensajes" : "Messages",
-    contacts: isEs ? "Contactos" : "Contacts",
-    payments: isEs ? "Pagos" : "Payments",
-    documents: isEs ? "Documentos" : "Documents",
-    affiliates: isEs ? "Afiliados" : "Affiliates",
-    entities: isEs ? "Entidades" : "Entities",
-    settings: isEs ? "Configuracion" : "Settings",
-    postDeal: isEs ? "+ Analizar y Publicar" : "+ Analyze & Post a Deal",
-    inviteLender: isEs ? "Invita a tu Prestamista" : "Invite your Lender",
-    support: isEs ? "Soporte" : "Support",
-    faqHelp: isEs ? "Preguntas Frecuentes" : "Faq/Help",
-  };
 
   // --- Cajon del menu en telefono -------------------------------------------
   // "Abierto" se guarda atado a la ruta: al navegar (enlace, atras/adelante) se cierra solo.
@@ -207,8 +187,8 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
           type="button"
           aria-expanded={open}
           aria-controls="borrower-sidebar"
-          aria-label={bs.openAria}
-          title={bs.tabLabel}
+          aria-label={sb.openAria}
+          title={sb.tabLabel}
           tabIndex={open ? -1 : 0}
           onClick={openDrawer}
           className={`fixed left-0 top-1/2 z-40 flex h-12 w-6 -translate-y-1/2 items-center justify-center rounded-r-[8px] border border-l-0 border-rule bg-surface text-ink-3 shadow-sm transition-opacity hover:bg-surface-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-accent md:hidden max-md:motion-reduce:transition-none ${open ? "pointer-events-none opacity-0" : ""}`}
@@ -222,19 +202,19 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
         {/* SIDEBAR: cajon en telefono, riel de iconos en tableta, completo en escritorio */}
         <nav
           id="borrower-sidebar"
-          aria-label={bs.navAria}
+          aria-label={sb.navAria}
           onClick={(e) => { if ((e.target as HTMLElement).closest("a")) closeDrawer(); }}
           className={`flex flex-col overflow-y-auto border-r border-rule bg-surface py-[16px] max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-[70] max-md:w-[280px] max-md:max-w-[85vw] max-md:overscroll-contain max-md:shadow-xl max-md:duration-200 max-md:ease-out max-md:motion-reduce:transition-none md:sticky md:top-[52px] md:h-[calc(100vh-52px)] md:w-16 md:shrink-0 lg:w-[200px] ${open ? "max-md:visible max-md:translate-x-0 max-md:transition-transform" : "max-md:invisible max-md:-translate-x-full max-md:transition-[transform,visibility]"}`}
         >
           {/* Cabecera del cajon (solo telefono) */}
           <div className="mb-2 flex flex-col gap-3 border-b border-rule px-[18px] pb-3 md:hidden">
             <div className="flex items-center justify-between">
-              <span className="text-[13px] font-[700] text-ink">{bs.drawerTitle}</span>
+              <span className="text-[13px] font-[700] text-ink">{sb.drawerTitle}</span>
               <button
                 ref={closeRef}
                 type="button"
-                aria-label={bs.closeAria}
-                title={bs.closeAria}
+                aria-label={sb.closeAria}
+                title={sb.closeAria}
                 onClick={closeDrawer}
                 className="-mr-2 flex h-11 w-11 items-center justify-center rounded-[6px] text-ink-3 hover:bg-surface-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
               >
@@ -327,7 +307,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
           {subBanner && pathname !== "/billing" && (
             <div className={`mb-5 flex items-center justify-between gap-4 rounded-lg border px-4 py-3 text-[13px] ${sub?.hasAccess ? "border-rule bg-surface-2 text-ink-2" : "border-crit text-crit"}`}>
               <span>{subBanner}</span>
-              <Link href="/billing" className="shrink-0 font-[700] text-accent no-underline">{isEs ? "Activar suscripción" : "Activate subscription"}</Link>
+              <Link href="/billing" className="shrink-0 font-[700] text-accent no-underline">{sb.activateSub}</Link>
             </div>
           )}
           {children}

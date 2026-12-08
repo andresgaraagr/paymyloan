@@ -33,6 +33,10 @@ export const lender: typeof Es = {
       emptyTab: "No offers in this tab."
     },
     contactsTable: {
+      header: { title: "Contacts & Directory", subtitle: "Manage your network of Title companies, Insurance agents, Borrowers, Bookkeepers, and Vendors." },
+      categories: { all: "All Contacts", borrowers: "Borrowers", title: "Title & Escrow", insurance: "Insurance", bookkeepers: "Bookkeepers", vendors: "Vendors" },
+      searchPlaceholder: "Search contacts...",
+      unnamed: "Unnamed",
       roles: { BORROWER: "Borrower", TITLE: "Title Co.", INSURANCE: "Insurance", BOOKKEEPER: "Bookkeeper", VENDOR: "Vendor" },
       loading: "Loading contacts...",
       empty: "No contacts found in your network.",

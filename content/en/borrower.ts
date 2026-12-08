@@ -94,7 +94,26 @@ export const borrower: typeof Es = {
     openAria: "Open the navigation menu",
     closeAria: "Close the navigation menu",
     drawerTitle: "Menu",
-    navAria: "Dashboard navigation"
+    navAria: "Dashboard navigation",
+    subscription: "Subscription",
+    dashboard: "Dashboard",
+    deals: "Deals",
+    contracts: "Contracts",
+    notifications: "Notifications",
+    messages: "Messages",
+    contacts: "Contacts",
+    payments: "Payments",
+    documents: "Documents",
+    affiliates: "Affiliates",
+    entities: "Entities",
+    settings: "Settings",
+    postDeal: "+ Analyze & Post a Deal",
+    inviteLender: "Invite your Lender",
+    support: "Support",
+    faqHelp: "Faq/Help",
+    subExpired: "Your subscription expired: you can only pay your existing loans. Subscribe to request new deals.",
+    subTrial: "{n} days left in your free trial.",
+    activateSub: "Activate subscription"
   },
 
   feeAgreement: {

@@ -10,17 +10,17 @@ export const admin = {
       pendingVerif: "Verif. pendientes",
       latePayments: "Pagos atrasados",
       thisWeek: "+{n} esta semana",
-      allTime: "Historico",
+      allTime: "Histórico",
       thisMonth: "+${n} este mes",
-      awaitingReview: "Esperando revision",
-      actionNeeded: "Accion requerida"
+      awaitingReview: "Esperando revisión",
+      actionNeeded: "Acción requerida"
     },
     revenue: {
       title: "Ingresos este mes",
-      sub: "Suscripciones + tarifas de cierre + comision de interes",
+      sub: "Suscripciones + tarifas de cierre + comisión de interés",
       subscriptions: "Suscripciones",
       closingFees: "Tarifas de cierre",
-      interestShare: "Comision de interes",
+      interestShare: "Comisión de interés",
       affiliatePayouts: "Pagos a afiliados",
       netRevenue: "Ingreso neto"
     },
@@ -30,9 +30,9 @@ export const admin = {
       viewAll: "Ver todos",
       viewAllUsers: "Ver todos los usuarios",
       property: "Propiedad",
-      loan: "Prestamo",
+      loan: "Préstamo",
       status: "Estado",
-      nextPayment: "Proximo pago",
+      nextPayment: "Próximo pago",
       name: "Nombre",
       type: "Tipo",
       signedUp: "Registro",
@@ -41,19 +41,19 @@ export const admin = {
       revenue: "Ingresos",
       pillActive: "Activo",
       pillPending: "Pendiente",
-      pillLate: "{n} dias atrasado",
+      pillLate: "{n} días atrasado",
       pillClosed: "Cerrado"
     },
     actions: {
-      title: "Requiere atencion",
+      title: "Requiere atención",
       clearAll: "Limpiar todo",
       today: "Hoy",
       items: [
-        { text: "— {n} dias de atraso. Enviar alerta al prestamista." },
-        { text: "— entidades de prestamistas esperando revision." },
+        { text: "— {n} días de atraso. Enviar alerta al prestamista." },
+        { text: "— entidades de prestamistas esperando revisión." },
         { text: "— cierre pendiente, tarifa PML aun no confirmada." },
         { text: "— ${n} en cola para el {date}. Confirmar cuentas bancarias." },
-        { text: "— esperando aprobacion del prestamista en {n} propiedades." }
+        { text: "— esperando aprobación del prestamista en {n} propiedades." }
       ]
     },
     drawer: { tabLabel: "Abrir menú", openAria: "Abrir el menú de navegación", closeAria: "Cerrar el menú de navegación", drawerTitle: "Menú", navAria: "Navegación de administración" },
@@ -69,26 +69,26 @@ export const admin = {
       payments: "Centro de Pagos",
       affiliates: "Afiliados",
       verifications: "Verificaciones",
-      promoCodes: "Codigos Promo",
+      promoCodes: "Códigos promo",
       catalog: "Catálogo",
       auditLogs: "Auditoría",
-      settings: "Configuracion"
+      settings: "Configuración"
     },
     views: {
       allDeals: { title: "Todos los Tratos", subtitle: "Listado completo de contratos activos, en mora y cerrados." },
       lenders: { title: "Prestamistas", subtitle: "Directorio de inversores y sus entidades.", searchPlaceholder: "Buscar por nombre, correo o empresa...", companies: "Empresas", detailTitle: "Ficha del prestamista", close: "Cerrar", borrowers: "Deudores", activeContracts: "Contratos activos", noCompanies: "Este prestamista aún no tiene empresas.", active: "Activa", suspended: "Suspendida", openToDeals: "Acepta nuevos tratos", closedToDeals: "No acepta nuevos tratos", notFound: "No se encontró el prestamista (puede haber sido eliminado).", addCompany: "Agregar empresa", editCompany: "Editar empresa", deleteCompanyConfirm: "¿Eliminar la empresa {name}? Sus datos se conservan, pero deja de operar. No se puede si tiene contratos activos.", errorEinTaken: "Este EIN ya lo usa otra empresa.", errorActiveContracts: "No se puede eliminar: la empresa tiene contratos activos o en mora.", errorCompanyNotFound: "La empresa ya no existe; recarga la ficha.", form: { companyName: "Nombre de la empresa", contactPhone: "Teléfono de contacto", contactEmail: "Correo de contacto", addressLine1: "Dirección", addressLine2: "Dirección (línea 2)", city: "Ciudad", state: "Estado", postalCode: "C.P.", einHint: "Formato XX-XXXXXXX", stateHint: "2 letras, ej. TX", optionalHint: "Teléfono y dirección (línea 2) no se pueden dejar vacíos si ya tienen valor: vacío = sin cambio." } },
-      borrowers: { title: "Prestatarios", subtitle: "Directorio de clientes y su estado de verificacion." },
-      revenue: { title: "Ingresos", subtitle: "Metricas de facturacion y pagos." },
-      affiliates: { title: "Afiliados", subtitle: "Gestion de referidos y pagos a afiliados." },
+      borrowers: { title: "Prestatarios", subtitle: "Directorio de clientes y su estado de verificación." },
+      revenue: { title: "Ingresos", subtitle: "Métricas de facturación y pagos." },
+      affiliates: { title: "Afiliados", subtitle: "Gestión de referidos y pagos a afiliados." },
       verifications: { title: "Verificaciones", subtitle: "Solicitudes de identidad y entidades pendientes.", statuses: { PENDING: "Pendientes", APPROVED: "Aprobadas", REJECTED: "Rechazadas" }, table: { entity: "Entidad", type: "Tipo", role: "Rol", submittedBy: "Solicitante", date: "Fecha", actions: "Acciones" }, approve: "Aprobar", reject: "Rechazar", approveConfirm: "¿Aprobar la verificación de {name}?", rejectPrompt: "Motivo del rechazo de {name} (lo verá el solicitante):", reasonLabel: "Motivo:", alreadyReviewed: "Otro administrador ya revisó esta solicitud. Se actualizó la lista.", empty: "No hay solicitudes en este estado." },
-      promoCodes: { title: "Codigos Promo", subtitle: "Administracion de descuentos y cupones." },
+      promoCodes: { title: "Códigos promo", subtitle: "Administración de descuentos y cupones." },
       catalog: { title: "Catálogo", subtitle: "Gestión de productos, suscripciones y cupones." },
       auditLogs: { title: "Auditoría", subtitle: "Historial completo de acciones y eventos del sistema." },
-      settings: { title: "Configuracion", subtitle: "Tu perfil y la seguridad de tu cuenta.", profileTitle: "Mi perfil", saved: "Cambios guardados.", currentPassword: "Contraseña actual", wrongPassword: "La contraseña no es correcta.", emailChangeWarning: "Al cambiar el correo se cerrarán todas tus sesiones y tendrás que volver a entrar.", securityTitle: "Seguridad de la cuenta", twoFactor: "Verificación en dos pasos (2FA)", enabled: "Activa", disabled: "Inactiva", disable2fa: "Desactivar 2FA", regenerateCodes: "Regenerar códigos de recuperación", disableHelp: "Para desactivar 2FA confirma tu contraseña y un código de tu app autenticadora. Se borran también tus códigos de recuperación.", regenHelp: "Los códigos anteriores dejarán de funcionar. Confirma tu contraseña y un código de tu app autenticadora.", password: "Contraseña", code: "Código de 6 dígitos", wrongPasswordOrCode: "La contraseña o el código no son correctos.", newCodesHelp: "Tus nuevos códigos de recuperación. Guárdalos ahora: no se volverán a mostrar.", savedCodes: "Ya los guardé", logoutAll: "Cerrar todas las sesiones", logoutAllHelp: "Cierra la sesión en todos tus dispositivos, incluido este.", logoutAllConfirm: "¿Cerrar la sesión en todos tus dispositivos? Tendrás que volver a entrar." },
-      placeholder: { subtitle: "Esta vista estara disponible proximamente." }
+      settings: { title: "Configuración", subtitle: "Tu perfil y la seguridad de tu cuenta.", profileTitle: "Mi perfil", saved: "Cambios guardados.", currentPassword: "Contraseña actual", wrongPassword: "La contraseña no es correcta.", emailChangeWarning: "Al cambiar el correo se cerrarán todas tus sesiones y tendrás que volver a entrar.", securityTitle: "Seguridad de la cuenta", twoFactor: "Verificación en dos pasos (2FA)", enabled: "Activa", disabled: "Inactiva", disable2fa: "Desactivar 2FA", regenerateCodes: "Regenerar códigos de recuperación", disableHelp: "Para desactivar 2FA confirma tu contraseña y un código de tu app autenticadora. Se borran también tus códigos de recuperación.", regenHelp: "Los códigos anteriores dejarán de funcionar. Confirma tu contraseña y un código de tu app autenticadora.", password: "Contraseña", code: "Código de 6 dígitos", wrongPasswordOrCode: "La contraseña o el código no son correctos.", newCodesHelp: "Tus nuevos códigos de recuperación. Guárdalos ahora: no se volverán a mostrar.", savedCodes: "Ya los guardé", logoutAll: "Cerrar todas las sesiones", logoutAllHelp: "Cierra la sesión en todos tus dispositivos, incluido este.", logoutAllConfirm: "¿Cerrar la sesión en todos tus dispositivos? Tendrás que volver a entrar." },
+      placeholder: { subtitle: "Esta vista estará disponible próximamente." }
     },
     loading: "Cargando panel...",
-    errorAuth: "Sesion invalida.",
+    errorAuth: "Sesión inválida.",
     errorFetch: "Error al cargar datos del administrador.",
     errorNetwork: "Error de red"
   },
@@ -97,7 +97,7 @@ export const admin = {
 
   adminAddUser: { title: "Crear Usuario", subtitle: "Da de alta a un administrador, prestamista, prestatario, contador o aseguradora.", roleLabel: "Rol en la plataforma", roles: { admin: "Administrador", lender: "Prestamista", borrower: "Prestatario", bookkeeper: "Contador", insurance: "Aseguradora" }, nameLabel: "Nombre completo", namePh: "Ej. Jane Doe", emailLabel: "Correo electrónico", emailPh: "correo@ejemplo.com", phoneLabel: "Teléfono", phonePh: "Ej. 555 123 4567", submit: "Registrar cuenta", back: "Volver al panel", submitting: "Registrando...", phoneHint: "Debe tener exactamente 10 dígitos (opcional).", errorFetch: "Error al crear el usuario.", errorNetwork: "Error de red desconocido", successTitle: "¡Usuario creado exitosamente!", successDesc1: "Se ha registrado la cuenta para", successTempPw: "Contraseña temporal generada:", successCreateAnother: "Crear otro", successViewList: "Ver listado" },
 
-  auditLogs: { searchPlaceholder: "Acción exacta, ej. CONTRACT_CREATED", allEntities: "Todas las entidades", system: "Sistema", totalRecords: "Total de registros:", dateHour: "Fecha / Hora", actor: "Actor", action: "Acción", entity: "Entidad", metadata: "Detalle", filtersNote: "Filtra por acción y entidad exactas. El rango de fechas y el rol del actor todavía no los filtra el back.", noRecords: "No se encontraron registros de auditoria.", page: "Página", of: "de", prev: "Anterior", next: "Siguiente" },
+  auditLogs: { searchPlaceholder: "Acción exacta, ej. CONTRACT_CREATED", allEntities: "Todas las entidades", system: "Sistema", totalRecords: "Total de registros:", dateHour: "Fecha / Hora", actor: "Actor", action: "Acción", entity: "Entidad", metadata: "Detalle", filtersNote: "Filtra por acción y entidad exactas. El rango de fechas y el rol del actor todavía no los filtra el back.", noRecords: "No se encontraron registros de auditoría.", page: "Página", of: "de", prev: "Anterior", next: "Siguiente" },
 
   catalog: {
     title: "Catálogo de productos",

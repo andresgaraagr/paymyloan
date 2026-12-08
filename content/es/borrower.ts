@@ -92,7 +92,26 @@ export const borrower = {
     openAria: "Abrir el menú de navegación",
     closeAria: "Cerrar el menú de navegación",
     drawerTitle: "Menú",
-    navAria: "Navegación del panel"
+    navAria: "Navegación del panel",
+    subscription: "Suscripción",
+    dashboard: "Dashboard",
+    deals: "Tratos",
+    contracts: "Contratos",
+    notifications: "Notificaciones",
+    messages: "Mensajes",
+    contacts: "Contactos",
+    payments: "Pagos",
+    documents: "Documentos",
+    affiliates: "Afiliados",
+    entities: "Entidades",
+    settings: "Configuración",
+    postDeal: "+ Analizar y Publicar",
+    inviteLender: "Invita a tu Prestamista",
+    support: "Soporte",
+    faqHelp: "Preguntas Frecuentes",
+    subExpired: "Tu suscripción venció: solo puedes pagar tus deudas actuales. Suscríbete para pedir nuevos tratos.",
+    subTrial: "Te quedan {n} días de prueba gratuita.",
+    activateSub: "Activar suscripción"
   },
 
   feeAgreement: {
