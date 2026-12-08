@@ -83,6 +83,7 @@ export const API_ROUTES = {
     base: `${BASE_URL}/api/contracts`,
     byId: (id: string) => `${BASE_URL}/api/contracts/${id}`,
     cancel: (id: string) => `${BASE_URL}/api/contracts/${id}/cancel`,
+    activate: (id: string) => `${BASE_URL}/api/contracts/${id}/activate`,
     borrowers: (id: string) => `${BASE_URL}/api/contracts/${id}/borrowers`,
     borrowerById: (id: string, borrowerId: string) => `${BASE_URL}/api/contracts/${id}/borrowers/${borrowerId}`,
     terms: (id: string) => `${BASE_URL}/api/contracts/${id}/terms`,

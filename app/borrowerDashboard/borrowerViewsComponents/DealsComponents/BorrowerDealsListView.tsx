@@ -273,9 +273,9 @@ export default function BorrowerDealsListView() {
                 <div className="mb-[10px] flex items-start justify-between">
                   <div>
                     <div className="text-[14px] font-[700] text-ink">{contract.property?.addressLine1}, {contract.property?.city} {contract.property?.state}</div>
-                    <div className="mt-[2px] text-[12px] text-ink-3">{contract.contractNumber} • {formatCurrencyCompact(contract.currentTerms?.principalAmount)} • Funded</div>
+                    <div className="mt-[2px] text-[12px] text-ink-3">{contract.contractNumber} • {formatCurrencyCompact(contract.currentTerms?.principalAmount)}{["ACTIVE", "DELINQUENT", "PAID_OFF"].includes(contract.status) && " • Funded"}</div>
                   </div>
-                  <span className={`rounded-[10px] px-[10px] py-[3px] text-[11px] font-[700] ${contract.status === "ACTIVE" ? "bg-info-soft text-info" : contract.status === "DELINQUENT" ? "bg-crit-soft text-crit" : "bg-success-soft text-success"}`}>
+                  <span className={`rounded-[10px] px-[10px] py-[3px] text-[11px] font-[700] ${contract.status === "ACTIVE" ? "bg-info-soft text-info" : contract.status === "DELINQUENT" ? "bg-crit-soft text-crit" : contract.status === "PAID_OFF" ? "bg-success-soft text-success" : "bg-amber-soft text-amber"}`}>
                     {contract.status}
                   </span>
                 </div>

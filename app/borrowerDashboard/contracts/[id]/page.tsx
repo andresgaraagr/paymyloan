@@ -29,6 +29,7 @@ interface ContractData {
     structure: string;
     calculatedMonthlyPayment: number | string | null;
     maturityDate?: string;
+    status: string;
   };
   loanRequest?: { id: string } | null;
   lenderCompany?: {
@@ -256,7 +257,12 @@ if (isLoading) {
           </Link>
         </div>
 
-        {contract.status === "PENDING_ACCEPTANCE" && (
+        {contract.status === "PENDING_ACCEPTANCE" && contract.currentTerms?.status === "ACCEPTED" && (
+          <p className="mb-6 rounded-xl border border-accent bg-accent-soft p-5 text-sm font-bold text-accent">
+            {lang === "es" ? "Aceptaste los términos. El contrato se activará cuando el lender autorice los documentos." : "You accepted the terms. The contract becomes active once the lender authorizes the documents."}
+          </p>
+        )}
+        {contract.status === "PENDING_ACCEPTANCE" && contract.currentTerms?.status !== "ACCEPTED" && (
           <Link href={`/borrowerDashboard/contracts/${contract.id}/commitment`} className="mb-6 block rounded-xl border border-accent bg-accent-soft p-5 text-sm font-bold text-accent">
             {t.commitmentLetter.title} &rarr;
           </Link>
@@ -317,7 +323,7 @@ if (isLoading) {
         </div>
 
         {/* Boveda de Documentos */}
-        <DocumentVault contractId={contract.id} loanRequestId={contract.loanRequest?.id} />
+        <DocumentVault contractId={contract.id} loanRequestId={contract.loanRequest?.id} letterLocked={!["DRAFT", "PENDING_ACCEPTANCE"].includes(contract.status)} />
 
         <section>
           <div className="mb-4 flex items-center justify-between">

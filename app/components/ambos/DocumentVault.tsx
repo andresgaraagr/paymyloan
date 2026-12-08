@@ -26,9 +26,11 @@ const SLOTS = [
   { category: "PROPERTY_INSURANCE", es: "Seguro de la propiedad", en: "Property Insurance" },
 ];
 
+// onSigned: categorías ya confirmadas (pasar un setter de estado, debe ser estable).
 // canConfirm: solo la vista del lender; el back vuelve a validarlo.
+// letterLocked: contrato activo, la carta compromiso ya no se reemplaza ni se elimina.
 // loanRequestId: si viene, se listan también los documentos subidos al solicitar el préstamo.
-export default function DocumentVault({ contractId, loanRequestId, canConfirm = false }: { contractId: string; loanRequestId?: string; canConfirm?: boolean }) {
+export default function DocumentVault({ contractId, loanRequestId, canConfirm = false, letterLocked = false, onSigned }: { contractId: string; loanRequestId?: string; canConfirm?: boolean; letterLocked?: boolean; onSigned?: (categories: string[]) => void }) {
   const { t, lang } = useSite();
   const dv = t.documentVault;
   const es = lang === "es";
@@ -42,8 +44,12 @@ export default function DocumentVault({ contractId, loanRequestId, canConfirm = 
 
   const load = useCallback(() => {
     if (loanRequestId) api<unknown>(API_ROUTES.documents.byLoanRequest(loanRequestId)).then((d) => setRequestDocs(toList<DocumentItem>(d)), () => {});
-    return api<unknown>(url).then((d) => setDocuments(toList<DocumentItem>(d)), (e) => setError(e.message));
-  }, [url, loanRequestId]);
+    return api<unknown>(url).then((d) => {
+      const list = toList<DocumentItem>(d);
+      setDocuments(list);
+      onSigned?.(list.flatMap((doc) => (doc.category && doc.signedAt ? [doc.category] : [])));
+    }, (e) => setError(e.message));
+  }, [url, loanRequestId, onSigned]);
   useEffect(() => {
     load();
     api<{ user?: { id: string } }>(API_ROUTES.auth.me).then((me) => setMeId(me?.user?.id ?? ""), () => {});
@@ -79,7 +85,10 @@ export default function DocumentVault({ contractId, loanRequestId, canConfirm = 
   };
 
   const confirmSigned = (doc: DocumentItem) => {
-    if (!confirm(es ? `¿Confirmar que "${doc.originalFileName}" ya está firmado? No se podrá reemplazar ni eliminar.` : `Confirm "${doc.originalFileName}" is signed? It can no longer be replaced or deleted.`)) return;
+    const question = doc.requiresSignature
+      ? es ? `¿Confirmar que "${doc.originalFileName}" ya está firmado?` : `Confirm "${doc.originalFileName}" is signed?`
+      : es ? `¿Autorizar "${doc.originalFileName}"?` : `Authorize "${doc.originalFileName}"?`;
+    if (!confirm(`${question} ${es ? "No se podrá reemplazar ni eliminar." : "It can no longer be replaced or deleted."}`)) return;
     run(() => api(API_ROUTES.documents.confirmSignature(doc.id), { method: "POST", body: JSON.stringify({ updatedAt: doc.updatedAt }) }));
   };
 
@@ -120,6 +129,7 @@ export default function DocumentVault({ contractId, loanRequestId, canConfirm = 
           <tbody className="text-ink-2 divide-y divide-rule">
             {rows.map(({ key, label, category, doc }) => {
               const mine = doc?.uploadedByUserId === meId;
+              const frozen = letterLocked && category === "COMMITMENT_LETTER";
               const picker = (text: string, icon: React.ReactNode) => (
                 <label className={action}>
                   {icon}
@@ -153,7 +163,7 @@ export default function DocumentVault({ contractId, loanRequestId, canConfirm = 
                       <span className={`${badge} border-rule text-ink-3`}>{es ? "Sin archivo" : "No file"}</span>
                     ) : doc.signedAt ? (
                       <span className={`${badge} border-green-200 bg-green-50 text-green-700 dark:border-green-900/40 dark:bg-green-900/10 dark:text-green-400`}>
-                        <CheckCircle2 className="h-3 w-3" /> {dv.status.signed}
+                        <CheckCircle2 className="h-3 w-3" /> {doc.requiresSignature ? dv.status.signed : es ? "Autorizado" : "Authorized"}
                       </span>
                     ) : doc.requiresSignature ? (
                       <span className={`${badge} border-amber/30 bg-amber-soft text-amber`}>{dv.status.pending}</span>
@@ -175,14 +185,14 @@ export default function DocumentVault({ contractId, loanRequestId, canConfirm = 
                           </button>
                           {!doc.signedAt && (
                             <>
-                              {(mine || doc.requiresSignature) &&
+                              {!frozen && (mine || doc.requiresSignature) &&
                                 picker(doc.requiresSignature ? (es ? "Subir firmado" : "Upload signed") : es ? "Reemplazar" : "Replace", <RefreshCw className="h-4 w-4" />)}
                               {canConfirm && (
                                 <button className={`${action} text-accent`} disabled={busy} onClick={() => confirmSigned(doc)}>
-                                  <CheckCircle2 className="h-4 w-4" /> {es ? "Confirmar firmado" : "Confirm signed"}
+                                  <CheckCircle2 className="h-4 w-4" /> {doc.requiresSignature ? (es ? "Confirmar firmado" : "Confirm signed") : es ? "Autorizar" : "Authorize"}
                                 </button>
                               )}
-                              {mine && (
+                              {mine && !frozen && (
                                 <button className={`${action} text-crit`} disabled={busy} onClick={() => remove(doc)}>
                                   <Trash2 className="h-4 w-4" /> {es ? "Eliminar" : "Delete"}
                                 </button>

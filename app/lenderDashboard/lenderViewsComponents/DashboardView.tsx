@@ -51,9 +51,9 @@ export default function DashboardView() {
             }
           }
 
-          // Filtramos solo los contratos activos, pendientes o en mora desde el frontend
+          // Solo activos o en mora: los pendientes de activar no son préstamos activos.
           const active = allContracts.filter((c: any) => 
-            c.status === "ACTIVE" || c.status === "PENDING_ACCEPTANCE" || c.status === "DELINQUENT"
+            c.status === "ACTIVE" || c.status === "DELINQUENT"
           );
           setActiveContracts(active);
         }

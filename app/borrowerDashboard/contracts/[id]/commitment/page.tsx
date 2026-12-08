@@ -33,6 +33,7 @@ interface ContractData {
     paymentDueDay: number;
     calculatedMonthlyPayment: number | string | null;
     feeItems: FeeItem[];
+    status: string;
   } | null;
 }
 
@@ -224,6 +225,8 @@ function CommitmentLetterContent() {
             {cl.disclaimer}
           </p>
 
+          {/* Solo se decide mientras la versión está pendiente. */}
+          {contract?.currentTerms?.status === "PENDING_ACCEPTANCE" && (
           <div className="flex flex-col gap-4 sm:flex-row sm:justify-center">
             <button 
               onClick={handleReject}
@@ -240,6 +243,7 @@ function CommitmentLetterContent() {
               {isSubmitting ? cl.accepting : cl.actions.accept}
             </button>
           </div>
+          )}
         </div>
       </div>
       {promptDialog}

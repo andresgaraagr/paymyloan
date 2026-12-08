@@ -71,6 +71,8 @@ function ContractDetailContent() {
   // Modal Cancelacion
   const [reload, setReload] = useState(0);
   const [isResending, setIsResending] = useState(false);
+  const [isActivating, setIsActivating] = useState(false);
+  const [signed, setSigned] = useState<string[]>([]);
   const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
   const [cancelReason, setCancelReason] = useState("");
   const [cancelReasonError, setCancelReasonError] = useState<string | null>(null);
@@ -157,6 +159,29 @@ function ContractDetailContent() {
 
   const isPendingContract = ["DRAFT", "PENDING_ACCEPTANCE"].includes(contract?.status || "");
   const wasRejected = contract?.status === "DRAFT" && contract.currentTerms?.status === "REJECTED";
+
+  // Requisitos para que el lender pueda activar (el back los vuelve a validar).
+  const requirements = [
+    { done: contract?.currentTerms?.status === "ACCEPTED", es: "El borrower aceptó los términos", en: "Borrower accepted the terms" },
+    { done: signed.includes("COMMITMENT_LETTER"), es: "Carta compromiso firmada y confirmada", en: "Commitment Letter signed and confirmed" },
+    { done: signed.includes("PROMISSORY_NOTE"), es: "Pagaré firmado y confirmado", en: "Promissory Note signed and confirmed" },
+    { done: signed.includes("PROPERTY_INSURANCE"), es: "Seguro de la propiedad autorizado", en: "Property Insurance authorized" },
+  ];
+
+  const handleActivate = async () => {
+    const message = lang === "es" ? "¿Activar el contrato? Se genera el calendario de pagos y la carta compromiso ya no se podrá modificar." : "Activate the contract? The payment schedule is generated and the commitment letter can no longer be changed.";
+    if (!(await confirm({ message, confirmLabel: lang === "es" ? "Activar" : "Activate" }))) return;
+    setIsActivating(true);
+    try {
+      await api(API_ROUTES.contracts.activate(contractId), { method: "POST" });
+      notify("success", lang === "es" ? "Contrato activado" : "Contract activated");
+      setReload((n) => n + 1);
+    } catch (err) {
+      notify("error", apiErrorMessage(t.apiErrors, err));
+    } finally {
+      setIsActivating(false);
+    }
+  };
 
   // Tras un rechazo: versión nueva (DRAFT) con las mismas condiciones, para ajustar fechas y reenviar.
   const handleResend = async () => {
@@ -337,7 +362,7 @@ function ContractDetailContent() {
             <p className="mt-[4px] text-[14px] text-ink-3">{cd.subtitle}</p>
           </div>
           <div className="flex flex-wrap gap-3">
-            {!wasRejected && (
+            {isPendingContract && contract.currentTerms?.status === "DRAFT" && (
             <Link href={`/lenderDashboard/contracts/${contract.id}/issue-commitment`} className="inline-flex items-center justify-center rounded-lg border border-accent bg-accent-soft px-4 py-2 text-sm font-bold text-accent transition-colors hover:opacity-80">
               {t.issueCommitment.title}
             </Link>
@@ -386,6 +411,22 @@ function ContractDetailContent() {
           <p className="mb-6 rounded-xl border border-crit bg-crit-soft p-4 text-sm font-bold text-crit">
             {lang === "es" ? "El borrower rechazó el contrato. Pulsa «Reenviar al borrower» para preparar una versión nueva, revisa las fechas y envíala a firma." : "The borrower rejected the contract. Click “Resend to borrower” to prepare a new version, check the dates and send it to sign."}
           </p>
+        )}
+
+        {isPendingContract && (
+          <div className="mb-6 flex flex-col justify-between gap-4 rounded-xl border border-amber/30 bg-amber-soft p-5 md:flex-row md:items-center">
+            <div>
+              <h3 className="text-[15px] font-bold text-amber">{lang === "es" ? "Pendiente: el contrato aún no está activo" : "Pending: the contract is not active yet"}</h3>
+              <ul className="mt-2 text-[13px] text-ink-2">
+                {requirements.map((r) => (
+                  <li key={r.en}>{r.done ? "✅" : "⬜"} {lang === "es" ? r.es : r.en}</li>
+                ))}
+              </ul>
+            </div>
+            <button onClick={handleActivate} disabled={isActivating || requirements.some((r) => !r.done)} className="shrink-0 cursor-pointer rounded-lg bg-accent px-5 py-2.5 text-sm font-bold text-accent-ink transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
+              {lang === "es" ? "Activar contrato" : "Activate contract"}
+            </button>
+          </div>
         )}
 
         {!isPendingContract && (
@@ -482,7 +523,7 @@ function ContractDetailContent() {
         </div>
 
         {/* Boveda de Documentos */}
-        <DocumentVault contractId={contract.id} loanRequestId={contract.loanRequest?.id} canConfirm />
+        <DocumentVault contractId={contract.id} loanRequestId={contract.loanRequest?.id} canConfirm letterLocked={!isPendingContract} onSigned={setSigned} />
 
         <section>
           <div className="mb-4 flex items-center justify-between">
