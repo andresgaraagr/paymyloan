@@ -38,7 +38,7 @@ function MarketplaceDetailContent() {
   const [rateStr, setRateStr] = useState("");
   const [termMonths, setTermMonths] = useState(9);
   const [pointsVal, setPointsVal] = useState(0);
-  const [structure, setStructure] = useState<"INTEREST_ONLY" | "AMORTIZED">("INTEREST_ONLY");
+  const [structure, setStructure] = useState<"INTEREST_ONLY" | "AMORTIZED">("AMORTIZED");
   const [drawStruct, setDrawStruct] = useState("full");
   const [offerMessage, setOfferMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -110,7 +110,7 @@ function MarketplaceDetailContent() {
       
       const json = await res.json();
       if (json.success) {
-        router.push("/lenderDashboard/offers-sent");
+        router.push(`/lenderDashboard/browse-deals/${params.id}`);
       } else {
         setOfferError(apiErrorMessage(t.apiErrors, apiErrorFromBody(json, res.status, t.forms.offer.errorSubmit)));
       }
@@ -403,8 +403,8 @@ function MarketplaceDetailContent() {
               <div>
                 <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.5px] text-ink-2">{isEs ? "Estructura" : "Structure"}</label>
                 <select value={structure} onChange={(e) => setStructure(e.target.value as "INTEREST_ONLY" | "AMORTIZED")} className="w-full rounded-md border border-rule px-3 py-2 text-[13px] text-ink outline-none transition-colors focus:border-accent bg-white">
-                  <option value="INTEREST_ONLY">{isEs ? "Solo interés" : "Interest only"}</option>
                   <option value="AMORTIZED">{isEs ? "Amortizado" : "Amortized"}</option>
+                  <option value="INTEREST_ONLY">{isEs ? "Solo interés" : "Interest only"}</option>
                 </select>
               </div>
               <div>

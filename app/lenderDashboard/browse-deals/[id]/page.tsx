@@ -299,7 +299,7 @@ function LenderDealDetailContent() {
         dealId={params.id as string} 
         requestedAmount={requested} 
         initial={reply}
-        onSent={myQuote ? () => setReloadKey((k) => k + 1) : undefined}
+        onSent={() => setReloadKey((k) => k + 1)}
       />
     </div>
   );

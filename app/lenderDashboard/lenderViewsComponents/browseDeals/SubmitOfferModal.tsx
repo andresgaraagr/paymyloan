@@ -1,6 +1,5 @@
 "use client";
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
 import { useSite } from "@/app/components/layout/SiteShell";
 import { TERM_OPTIONS } from "@/app/components/ambos/QuoteHistory";
 import { FieldError, FormMessage } from "@/app/components/ambos/FormFeedback";
@@ -17,11 +16,10 @@ interface SubmitOfferModalProps {
   /** En una contraoferta: empresa fija y términos precargados. */
   initial?: { structure?: string; lenderCompanyId: string; principalAmount: number | string; interestRate: number | string; amortizationTermMonths: number };
   /** Si no se pasa, tras enviar va a "Ofertas enviadas". */
-  onSent?: () => void;
+  onSent: () => void;
 }
 
 export default function SubmitOfferModal({ isOpen, onClose, dealId, requestedAmount, initial, onSent }: SubmitOfferModalProps) {
-  const router = useRouter();
   const { t, lang } = useSite();
   const isEs = lang === "es";
   const m = t.marketplace.dealDetails;
@@ -34,7 +32,7 @@ export default function SubmitOfferModal({ isOpen, onClose, dealId, requestedAmo
   const [loanRaw, setLoanRaw] = useState("");
   const [rateStr, setRateStr] = useState("");
   const [termMonths, setTermMonths] = useState(12);
-  const [structure, setStructure] = useState<"INTEREST_ONLY" | "AMORTIZED">("INTEREST_ONLY");
+  const [structure, setStructure] = useState<"INTEREST_ONLY" | "AMORTIZED">("AMORTIZED");
   const [offerMessage, setOfferMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<"company" | "amount" | "rate", ValidationError>>>({});
@@ -48,7 +46,7 @@ export default function SubmitOfferModal({ isOpen, onClose, dealId, requestedAmo
       setLoanRaw(amount ? amount.toString() : "");
       setRateStr(initial ? String(Number(initial.interestRate)) : "");
       setTermMonths(initial?.amortizationTermMonths ?? 12);
-      setStructure(initial?.structure === "AMORTIZED" ? "AMORTIZED" : "INTEREST_ONLY");
+      setStructure(initial?.structure === "INTEREST_ONLY" ? "INTEREST_ONLY" : "AMORTIZED");
       setOfferMessage("");
       setFieldErrors({});
       setError(null);
@@ -115,8 +113,7 @@ export default function SubmitOfferModal({ isOpen, onClose, dealId, requestedAmo
 
       await throwIfNotOk(res);
       onClose();
-      if (onSent) onSent();
-      else router.push("/lenderDashboard/offers-sent");
+      onSent();
     } catch (err) {
       setError(apiErrorMessage(t.apiErrors, err, { generic: o.errorSubmit }));
     } finally {
@@ -194,8 +191,8 @@ export default function SubmitOfferModal({ isOpen, onClose, dealId, requestedAmo
           <div>
             <label className="mb-1 block text-[11px] font-bold uppercase tracking-[0.5px] text-ink-2">{isEs ? "Estructura" : "Structure"}</label>
             <select value={structure} onChange={(e) => setStructure(e.target.value as "INTEREST_ONLY" | "AMORTIZED")} className="w-full rounded-md border border-rule px-3 py-2 text-[13px] text-ink outline-none transition-colors focus:border-accent bg-white cursor-pointer">
-              <option value="INTEREST_ONLY">{isEs ? "Solo interés (capital al final)" : "Interest only (principal at end)"}</option>
               <option value="AMORTIZED">{isEs ? "Amortizado (capital + interés)" : "Amortized (principal + interest)"}</option>
+              <option value="INTEREST_ONLY">{isEs ? "Solo interés (capital al final)" : "Interest only (principal at end)"}</option>
             </select>
           </div>
 
