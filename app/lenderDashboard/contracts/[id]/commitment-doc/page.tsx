@@ -22,6 +22,9 @@ interface ContractData {
   id: string;
   contractNumber: string;
   status: string;
+  loanStartDate: string | null;
+  lenderCompany?: { companyName: string; contactEmail: string | null; contactPhone: string | null };
+  loanRequest?: { projectType: string } | null;
   property: {
     addressLine1: string;
     city: string;
@@ -38,6 +41,12 @@ interface ContractData {
     structure: string;
     calculatedMonthlyPayment: number | string | null;
     maturityDate?: string;
+    status: string;
+    dayCountConvention: string;
+    firstPaymentDate: string;
+    lateFeeType: string;
+    lateFeeAmount: number | string;
+    gracePeriodDays: number;
     feeItems: FeeItem[];
   } | null;
   borrowers?: {
@@ -50,6 +59,14 @@ interface ContractData {
     }
   }[];
 }
+
+// Sin nombre propio el back guarda el código como etiqueta de la tarifa.
+const FEE_NAMES: Record<string, [es: string, en: string]> = {
+  ORIGINATION_POINTS: ["Puntos de originación", "Origination points"],
+  PROCESSING: ["Tarifa de procesamiento", "Processing fee"],
+  UNDERWRITING: ["Tarifa de underwriting", "Underwriting fee"],
+  DOC_PREP: ["Preparación de documentos", "Document preparation"],
+};
 
 export default function CommitmentLetterDocPage() {
   return <CommitmentLetterDocContent />;
@@ -193,15 +210,31 @@ function CommitmentLetterDocContent() {
 
   // Datos calculados
   const primaryBorrower = contract.borrowers?.find(b => b.isPrimary) || contract.borrowers?.[0];
-  const borrowerName = primaryBorrower?.borrowerProfile?.user?.name || "Prestatario";
+  const borrowerName = primaryBorrower?.borrowerProfile?.user?.name || "N/D";
   const propertyAddress = `${contract.property.addressLine1}, ${contract.property.city}, ${contract.property.state} ${contract.property.postalCode || ""}`;
   
   const feeItems = contract.currentTerms.feeItems || [];
   const totalFees = feeItems.reduce((sum, item) => sum + Number(item.computedAmount), 0);
   
-  const arv = contract.property.afterRepairValue;
-  const principal = Number(contract.currentTerms.principalAmount);
-  const ltv = arv && arv > 0 ? ((principal / arv) * 100).toFixed(1) : "N/D";
+  const terms = contract.currentTerms;
+  const es = lang === "es";
+  const arv = Number(contract.property.afterRepairValue || 0);
+  const principal = Number(terms.principalAmount);
+  const ltv = arv > 0 ? `${((principal / arv) * 100).toFixed(1)}%` : "N/D";
+
+  const lenderName = contract.lenderCompany?.companyName || "N/D";
+  const lenderContact = [contract.lenderCompany?.contactEmail, contract.lenderCompany?.contactPhone].filter(Boolean).join(" · ") || "N/D";
+  const interestOnly = terms.structure === "INTEREST_ONLY";
+  const yearDays = terms.dayCountConvention === "ACTUAL_365" ? 365 : 360;
+  const lateFee = terms.lateFeeType === "PERCENTAGE" ? `${Number(terms.lateFeeAmount)}%` : formatCurrency(terms.lateFeeAmount);
+  const marketplaceFee = feeItems.find((fee) => fee.code === "MARKETPLACE_CONNECTION");
+  const conditions = doc.conditionsList.filter((c) => arv > 0 || !c.includes("{arv}")).map((c) => c.replace("{arv}", formatCurrency(arv)));
+  // Firma electrónica: el lender al emitir la carta, el borrower al aceptarla.
+  const lenderSigned = terms.status !== "DRAFT";
+  const borrowerSigned = terms.status === "ACCEPTED";
+  const pendingSignature = (
+    <span className="absolute bottom-[4px] left-0 text-[11px] italic text-[#aab7c4]">{es ? "Pendiente de firma" : "Pending signature"}</span>
+  );
 
   return (
     // Agregamos clases de impresion (print:*) para limpiar la vista en papel/PDF nativo
@@ -212,7 +245,7 @@ function CommitmentLetterDocContent() {
       <div className="mb-[16px] flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center print:hidden">
         <div className="flex w-full items-center justify-between sm:w-auto sm:justify-start sm:gap-4">
             <Link href={`/lenderDashboard/contracts/${contractId}`} className="text-[12px] font-[600] text-[#8898aa] hover:text-[#635bff] transition-colors">
-              &larr; Volver al contrato
+              &larr; {lang === "es" ? "Volver al contrato" : "Back to contract"}
             </Link>
           </div>
           <div className="flex w-full gap-[8px] sm:w-auto">
@@ -220,7 +253,7 @@ function CommitmentLetterDocContent() {
               {doc.print}
             </button>
             <button onClick={handleDownloadPDF} disabled={isGeneratingPDF} className="flex-1 cursor-pointer rounded-[6px] border-none bg-[#0a2540] px-[14px] py-[7px] text-[12px] font-[700] text-white transition-colors hover:bg-[#153457] disabled:opacity-50 sm:flex-none">
-              {isGeneratingPDF ? "Procesando..." : doc.download}
+              {isGeneratingPDF ? (lang === "es" ? "Procesando..." : "Processing...") : doc.download}
             </button>
           </div>
         </div>
@@ -255,11 +288,11 @@ function CommitmentLetterDocContent() {
               <div className="grid grid-cols-2 gap-[10px]">
                 <div className="rounded-[7px] bg-[#f6f9fc] p-[10px_14px] print:bg-[#f6f9fc]">
                   <div className="mb-[3px] text-[10px] font-[700] uppercase tracking-[0.4px] text-[#aab7c4]">{doc.labels.lender}</div>
-                  <div className="text-[13px] font-[700] text-[#0a2540]">Entidad Prestamista LLC</div>
+                  <div className="text-[13px] font-[700] text-[#0a2540]">{lenderName}</div>
                 </div>
                 <div className="rounded-[7px] bg-[#f6f9fc] p-[10px_14px] print:bg-[#f6f9fc]">
-                  <div className="mb-[3px] text-[10px] font-[700] uppercase tracking-[0.4px] text-[#aab7c4]">{doc.labels.lenderSig}</div>
-                  <div className="text-[13px] font-[700] text-[#0a2540]">Representante Legal</div>
+                  <div className="mb-[3px] text-[10px] font-[700] uppercase tracking-[0.4px] text-[#aab7c4]">{es ? "Contacto del prestamista" : "Lender contact"}</div>
+                  <div className="break-words text-[13px] font-[700] text-[#0a2540]">{lenderContact}</div>
                 </div>
                 <div className="rounded-[7px] bg-[#f6f9fc] p-[10px_14px] print:bg-[#f6f9fc]">
                   <div className="mb-[3px] text-[10px] font-[700] uppercase tracking-[0.4px] text-[#aab7c4]">{doc.labels.borrower}</div>
@@ -286,10 +319,12 @@ function CommitmentLetterDocContent() {
                   <div className="mb-[3px] text-[10px] font-[700] uppercase tracking-[0.4px] text-[#aab7c4]">{doc.labels.propType}</div>
                   <div className="text-[13px] font-[700] text-[#0a2540] capitalize">{contract.property.propertyType.replace(/_/g, " ")}</div>
                 </div>
-                <div className="rounded-[7px] bg-[#f6f9fc] p-[10px_14px] print:bg-[#f6f9fc]">
-                  <div className="mb-[3px] text-[10px] font-[700] uppercase tracking-[0.4px] text-[#aab7c4]">{doc.labels.exit}</div>
-                  <div className="text-[13px] font-[700] text-[#0a2540]">Standard</div>
-                </div>
+                {contract.loanRequest && (
+                  <div className="rounded-[7px] bg-[#f6f9fc] p-[10px_14px] print:bg-[#f6f9fc]">
+                    <div className="mb-[3px] text-[10px] font-[700] uppercase tracking-[0.4px] text-[#aab7c4]">{es ? "Tipo de proyecto" : "Project type"}</div>
+                    <div className="text-[13px] font-[700] capitalize text-[#0a2540]">{contract.loanRequest.projectType.replace(/_/g, " ").toLowerCase()}</div>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -306,23 +341,35 @@ function CommitmentLetterDocContent() {
                   </tr>
                   <tr>
                     <td className="w-[45%] py-[9px] text-[13px] align-top text-[#8898aa]">{doc.labels.interestRate}</td>
-                    <td className="py-[9px] text-[13px] font-[700] align-top text-[#0a2540]">{contract.currentTerms.interestRate}% {doc.values.perAnnum}</td>
+                    <td className="py-[9px] text-[13px] font-[700] align-top text-[#0a2540]">{Number(terms.interestRate)}% {es ? `anual (año de ${yearDays} días)` : `per annum (${yearDays}-day year)`}</td>
                   </tr>
                   <tr>
-                    <td className="w-[45%] py-[9px] text-[13px] align-top text-[#8898aa]">{doc.labels.monthlyPayment}</td>
-                    <td className="py-[9px] text-[13px] font-[700] align-top text-[#0a2540]">{formatCurrency(contract.currentTerms.calculatedMonthlyPayment)} {doc.values.io}</td>
+                    <td className="w-[45%] py-[9px] text-[13px] align-top text-[#8898aa]">{es ? "Pago mensual" : "Monthly payment"}</td>
+                    <td className="py-[9px] text-[13px] font-[700] align-top text-[#0a2540]">{formatCurrency(terms.calculatedMonthlyPayment)} {interestOnly ? doc.values.io : es ? "(capital + interés)" : "(principal + interest)"}</td>
                   </tr>
                   <tr>
                     <td className="w-[45%] py-[9px] text-[13px] align-top text-[#8898aa]">{doc.labels.term}</td>
-                    <td className="py-[9px] text-[13px] font-[700] align-top text-[#0a2540]">{contract.currentTerms.amortizationTermMonths} meses</td>
+                    <td className="py-[9px] text-[13px] font-[700] align-top text-[#0a2540]">{terms.amortizationTermMonths} {es ? "meses" : "months"}</td>
+                  </tr>
+                  <tr>
+                    <td className="w-[45%] py-[9px] text-[13px] align-top text-[#8898aa]">{es ? "Inicio (desembolso)" : "Start (disbursement)"}</td>
+                    <td className="py-[9px] text-[13px] font-[700] align-top text-[#0a2540]">{contract.loanStartDate ? formatDate(contract.loanStartDate) : es ? "Por definir" : "To be defined"}</td>
+                  </tr>
+                  <tr>
+                    <td className="w-[45%] py-[9px] text-[13px] align-top text-[#8898aa]">{es ? "Primer pago" : "First payment"}</td>
+                    <td className="py-[9px] text-[13px] font-[700] align-top text-[#0a2540]">{formatDate(terms.firstPaymentDate)}</td>
                   </tr>
                   <tr>
                     <td className="w-[45%] py-[9px] text-[13px] align-top text-[#8898aa]">{doc.labels.maturity}</td>
                     <td className="py-[9px] text-[13px] font-[700] align-top text-[#0a2540]">{formatDate(contract.currentTerms.maturityDate)}</td>
                   </tr>
                   <tr>
+                    <td className="w-[45%] py-[9px] text-[13px] align-top text-[#8898aa]">{es ? "Cargo por mora" : "Late fee"}</td>
+                    <td className="py-[9px] text-[13px] font-[700] align-top text-[#0a2540]">{lateFee} {es ? `tras ${terms.gracePeriodDays} días de gracia` : `after a ${terms.gracePeriodDays}-day grace period`}</td>
+                  </tr>
+                  <tr>
                     <td className="w-[45%] py-[9px] text-[13px] align-top text-[#8898aa]">{doc.labels.ltv}</td>
-                    <td className="py-[9px] text-[13px] font-[700] align-top text-[#0a2540]">{ltv}%</td>
+                    <td className="py-[9px] text-[13px] font-[700] align-top text-[#0a2540]">{ltv}</td>
                   </tr>
                 </tbody>
               </table>
@@ -337,13 +384,13 @@ function CommitmentLetterDocContent() {
                 <tbody className="divide-y divide-[#f0f4f8]">
                   {feeItems.map((fee) => (
                     <tr key={fee.id}>
-                      <td className="py-[8px] text-[13px] text-[#0a2540]">{fee.label}</td>
+                      <td className="py-[8px] text-[13px] text-[#0a2540]">{fee.label === fee.code ? (FEE_NAMES[fee.code]?.[es ? 0 : 1] ?? fee.label) : fee.label}</td>
                       <td className="py-[8px] text-right text-[13px] font-[700] text-[#0a2540]">{formatCurrency(fee.computedAmount)}</td>
                     </tr>
                   ))}
                   {feeItems.length === 0 && (
                     <tr>
-                      <td colSpan={2} className="py-[8px] text-[13px] text-[#8898aa] text-center">No hay tarifas registradas</td>
+                      <td colSpan={2} className="py-[8px] text-[13px] text-[#8898aa] text-center">{es ? "No hay tarifas registradas" : "No fees recorded"}</td>
                     </tr>
                   )}
                   <tr>
@@ -352,9 +399,11 @@ function CommitmentLetterDocContent() {
                   </tr>
                 </tbody>
               </table>
-              <div className="mt-[14px] rounded-[7px] border border-[#c7c4ff] bg-[#f0efff] p-[12px_14px] text-[12px] leading-[1.6] text-[#635bff] print:bg-[#f0efff]">
-                {doc.pmlFeeNote}
-              </div>
+              {marketplaceFee && (
+                <div className="mt-[14px] rounded-[7px] border border-[#c7c4ff] bg-[#f0efff] p-[12px_14px] text-[12px] leading-[1.6] text-[#635bff] print:bg-[#f0efff]">
+                  {doc.pmlFeeNote.replace("{amount}", formatCurrency(marketplaceFee.computedAmount))}
+                </div>
+              )}
             </div>
 
             {/* Section: Conditions */}
@@ -363,7 +412,7 @@ function CommitmentLetterDocContent() {
                 {doc.sections.conditions}
               </div>
               <ul className="list-none p-0">
-                {doc.conditionsList.map((condition, i) => (
+                {conditions.map((condition, i) => (
                   <li key={i} className="flex gap-[8px] border-b border-[#f6f9fc] py-[6px] text-[13px] leading-[1.6] text-[#425466]">
                     <span className="shrink-0 font-[700] text-[#635bff]">·</span>
                     <span>{condition}</span>
@@ -392,30 +441,28 @@ function CommitmentLetterDocContent() {
                     {doc.labels.lenderSigRole}
                   </div>
                   <div className="relative mb-[6px] h-[40px] border-b-[1.5px] border-[#0a2540]">
-                    <span className="absolute bottom-[4px] left-0 text-[11px] font-[700] italic text-[#635bff]">
-                      {doc.values.esignedBy} Entidad Prestamista LLC
-                    </span>
+                    {lenderSigned ? (
+                      <span className="absolute bottom-[4px] left-0 text-[11px] font-[700] italic text-[#635bff]">
+                        {doc.values.esignedBy} {lenderName}
+                      </span>
+                    ) : pendingSignature}
                   </div>
-                  <div className="text-[13px] font-[700] text-[#0a2540]">Entidad Prestamista LLC</div>
-                  <div className="text-[11px] text-[#8898aa]">Lender</div>
+                  <div className="text-[13px] font-[700] text-[#0a2540]">{lenderName}</div>
+                  <div className="text-[11px] text-[#8898aa]">{doc.labels.lender}</div>
                 </div>
                 <div>
                   <div className="mb-[20px] text-[10px] font-[700] uppercase tracking-[0.6px] text-[#aab7c4]">
                     {doc.labels.borrowerSigRole}
                   </div>
                   <div className="relative mb-[6px] h-[40px] border-b-[1.5px] border-[#0a2540]">
-                    {contract.status === "ACTIVE" || contract.status === "DELINQUENT" ? (
+                    {borrowerSigned ? (
                       <span className="absolute bottom-[4px] left-0 text-[11px] font-[700] italic text-[#635bff]">
                         {doc.values.esignedBy} {borrowerName}
                       </span>
-                    ) : (
-                      <span className="absolute bottom-[4px] left-0 text-[11px] italic text-[#aab7c4]">
-                        Pendiente de firma
-                      </span>
-                    )}
+                    ) : pendingSignature}
                   </div>
                   <div className="text-[13px] font-[700] text-[#0a2540]">{borrowerName}</div>
-                  <div className="text-[11px] text-[#8898aa]">Prestatario principal</div>
+                  <div className="text-[11px] text-[#8898aa]">{es ? "Prestatario principal" : "Primary borrower"}</div>
                 </div>
               </div>
             </div>

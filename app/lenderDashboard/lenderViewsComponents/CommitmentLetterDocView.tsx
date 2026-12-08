@@ -249,7 +249,7 @@ function CommitmentLetterDocContent() {
             )}
             
             <div className="mt-[14px] rounded-[7px] border border-[#c7c4ff] bg-[#f0efff] p-[12px_14px] text-[12px] leading-[1.6] text-[#635bff]">
-              {doc.pmlFeeNote}
+              {doc.pmlFeeNote.replace("{amount}", formatCurrency(Number(fees.find((f: any) => f.code === "MARKETPLACE_CONNECTION")?.computedAmount ?? 0)))}
             </div>
           </div>
 
@@ -259,7 +259,7 @@ function CommitmentLetterDocContent() {
               {doc.sections.conditions}
             </div>
             <ul className="list-none p-0">
-              {doc.conditionsList.map((condition: string, i: number) => (
+              {doc.conditionsList.map((c: string) => c.replace("{arv}", formatCurrency(Number(contract.property?.afterRepairValue ?? 0)))).map((condition: string, i: number) => (
                 <li key={i} className="flex gap-[8px] border-b border-[#f6f9fc] py-[6px] text-[13px] leading-[1.6] text-[#425466]">
                   <span className="shrink-0 font-[700] text-[#635bff]">✓</span>
                   <span>{condition}</span>

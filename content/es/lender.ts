@@ -92,9 +92,9 @@ dashboardBorrower: { title: "Panel de Prestatario", subtitle: "Tus préstamos, p
       footerLegal: "Este documento es legalmente vinculante tras la ejecución electrónica de ambas partes.",
       footerTag: "Construido para Main Street, No Wall Street"
     },
-    pmlFeeNote: "La tarifa de plataforma PML ($1,150) se paga a PayMyLoan LLC al cierre. Las instrucciones de transferencia se han proporcionado directamente a la compañía de títulos. Esta tarifa aplica porque PayMyLoan.ai facilitó la conexión entre prestatario y prestamista.",
+    pmlFeeNote: "La tarifa de plataforma PML ({amount}) se paga a PayMyLoan LLC al cierre. Las instrucciones de transferencia se han proporcionado directamente a la compañía de títulos. Esta tarifa aplica porque PayMyLoan.ai facilitó la conexión entre prestatario y prestamista.",
     conditionsList: [
-      "Avalúo satisfactorio confirmando ARV de no menos de $165,000",
+      "Avalúo satisfactorio confirmando ARV de no menos de {arv}",
       "Evidencia de seguro de propiedad con el prestamista nombrado como asegurado adicional",
       "Título limpio y póliza de seguro de título al cierre",
       "Documentos de la entidad prestataria (operating agreement, carta EIN)",
