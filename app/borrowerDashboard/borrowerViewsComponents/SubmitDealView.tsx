@@ -9,6 +9,7 @@ import FileDropzone from "@/app/components/ui/FileDropzone";
 import PropertyMap, { loadMaps, type GeocodedAddress } from "@/app/components/ui/PropertyMap";
 import { FormMessage } from "@/app/components/ambos/FormFeedback";
 import { apiErrorMessage, apiErrorFromBody } from "@/app/lib/apiErrors";
+import { StepTabs, BandCard, PlainCard, ActionCard } from "./submitDeal/AnalyzerChrome";
 
 // Fuera del componente: Date.now() es impuro y react-hooks/purity lo rechaza dentro.
 // Orden = sd.property.propTypes (single, multi 2-4, multi 5+, comercial, terreno).
@@ -19,6 +20,7 @@ const inDays = (n: number) => new Date(Date.now() + n * 86400000).toISOString();
 export default function SubmitDealView() {
   const { t, lang } = useSite();
   const sd = t.submitDeal;
+  const ui = sd.ui;
   const router = useRouter();
 
   const [step, setStep] = useState(1);
@@ -412,9 +414,9 @@ export default function SubmitDealView() {
   };
 
   // Clases compartidas
-  const LABEL = "mb-1 block text-[12px] font-semibold uppercase tracking-[0.4px] text-ink-2";
-  const EXAMPLE = "mb-1.5 text-[11px] text-ink-3";
-  const INPUT = "w-full rounded-md border border-rule bg-surface px-3 py-2.5 text-[14px] text-ink outline-none transition-colors focus:border-accent focus:ring-[3px] focus:ring-accent/10";
+  const LABEL = "mb-1 block text-[13px] font-bold text-ink";
+  const EXAMPLE = "mb-1.5 text-[11.5px] text-ink-2";
+  const INPUT = "min-h-[42px] w-full rounded-lg border border-ink-3/50 bg-surface px-3 py-2.5 text-[14px] text-ink outline-none transition-colors focus:border-accent focus:ring-[3px] focus:ring-accent/15";
   const inputClass = (field: string) => {
     const st = fieldStatus[field];
     if (st === "missing") return `${INPUT} border-red-400 bg-red-50/40 ring-[3px] ring-red-400/20 animate-pulse focus:animate-none`;
@@ -424,48 +426,26 @@ export default function SubmitDealView() {
   const SELECT = `${INPUT} appearance-none cursor-pointer bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%238898aa%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E')] bg-[length:16px] bg-[right_12px_center] bg-no-repeat pr-8`;
 
   return (
-    <div className="flex flex-1 flex-col pb-[80px]">
-      <main className="flex flex-1 items-start justify-center p-6 sm:p-9">
-        <div className="w-full max-w-[620px]">
-          
-          {/* Header */}
-          <div className="mb-8">
-            <h1 className="mb-1 text-[22px] font-bold tracking-tight text-ink">{sd.title}</h1>
-            <p className="text-[14px] text-ink-3">{sd.subtitle}</p>
+    <div className="flex flex-1 flex-col">
+      <main className="flex flex-1 items-start justify-center px-4 py-6 sm:p-9">
+        <div className="w-full min-w-0 max-w-[880px]">
+
+          {/* Encabezado "Build your Pitch Deck". El cambio prestatario/prestamista
+              (DashboardSwitcher, solo usuarios duales) ya vive en el header del dashboard. */}
+          <div className="mb-5 min-w-0">
+            <h1 className="mb-1 text-[24px] font-bold tracking-tight text-ink sm:text-[28px]">{ui.title}</h1>
+            <p className="text-[13px] font-medium text-ink-2">
+              {ui.stepLine.replace("{current}", String(step)).replace("{total}", String(sd.steps.length)).replace("{stepName}", sd.steps[step - 1])}
+            </p>
+            <p className="mt-1 text-[13px] text-ink-2">{sd.subtitle}</p>
           </div>
 
-          {/* Steps Bar */}
-          <div className="mb-8 flex items-center">
-            {sd.steps.map((stepName, idx) => {
-              const sNum = idx + 1;
-              const isActive = sNum === step;
-              const isPast = sNum < step;
-              return (
-                <div key={idx} className="flex flex-1 items-center">
-                  <div className="flex flex-col items-center gap-1.5">
-                    <div className={`flex h-7 w-7 items-center justify-center rounded-full border-2 text-[12px] font-bold transition-all ${
-                      isActive ? "border-accent bg-accent text-white shadow-[0_0_0_4px_rgba(99,91,255,.15)]" 
-                      : isPast ? "border-accent bg-accent text-white" 
-                      : "border-rule bg-surface text-ink-3"
-                    }`}>
-                      {isPast ? "✓" : sNum}
-                    </div>
-                    <div className={`whitespace-nowrap text-[11px] ${isActive ? "font-semibold text-accent" : isPast ? "text-accent" : "text-ink-3"}`}>
-                      {stepName}
-                    </div>
-                  </div>
-                  {idx < 3 && (
-                    <div className={`mx-2 h-[2px] flex-1 ${sNum < step ? "bg-accent" : "bg-rule"}`}></div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
+          <StepTabs steps={sd.steps} current={step} label={ui.stepsLabel} doneLabel={ui.stepDone} />
 
           {/* Badge Resumen si no estamos en paso 1 */}
           {step > 1 && (
-            <div className="mb-4 inline-flex items-center gap-1.5 rounded-lg border border-accent/20 bg-accent-soft px-3 py-2 text-[12px] text-accent">
-              ⚡ {sd.selectedBadge.replace("{type}", loanTypeLabels[formData.loanType])} <span className="ml-1 cursor-pointer font-semibold underline" onClick={() => setStep(1)}>{sd.review.edit}</span>
+            <div className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-accent/25 bg-accent-soft px-3.5 py-1.5 text-[12px] font-semibold text-ink">
+              ⚡ {sd.selectedBadge.replace("{type}", loanTypeLabels[formData.loanType])} <span className="ml-1 cursor-pointer font-bold underline" onClick={() => setStep(1)}>{sd.review.edit}</span>
             </div>
           )}
 
@@ -479,9 +459,8 @@ export default function SubmitDealView() {
           {/* PASO 1: Tipo de Préstamo */}
           {step === 1 && (
             <div className="animate-in fade-in duration-300">
-              <div className="rounded-xl border border-rule bg-surface p-7 sm:p-8">
-                <h2 className="mb-1 text-[18px] font-bold tracking-tight text-ink">{sd.loanType.title}</h2>
-                <p className="mb-6 text-[13px] text-ink-3">{sd.loanType.sub}</p>
+              <BandCard title={sd.loanType.title}>
+                <p className="mb-4 text-[13px] text-ink-2">{sd.loanType.sub}</p>
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {[
@@ -494,29 +473,27 @@ export default function SubmitDealView() {
                       <div 
                         key={type.key} 
                         onClick={() => updateField("loanType", type.key)}
-                        className={`cursor-pointer rounded-lg border-[1.5px] p-4 transition-all ${
-                          isActive ? "border-accent bg-accent-soft" : "border-rule bg-surface hover:border-ink-3"
+                        className={`cursor-pointer rounded-xl border-2 p-4 text-center transition-all ${
+                          isActive ? "border-accent bg-accent-soft shadow-[0_0_0_3px_rgba(99,91,255,.12)]" : "border-rule-strong bg-surface hover:border-accent"
                         }`}
                       >
-                        <div className="mb-2 text-[20px]">{type.icon}</div>
-                        <div className={`mb-1 text-[13px] font-bold ${isActive ? "text-accent" : "text-ink"}`}>
+                        <div className="mb-1.5 text-[20px]" aria-hidden="true">{type.icon}</div>
+                        <div className="mb-1 text-[14px] font-bold text-ink">
+                          {isActive && <span aria-hidden="true">👊 </span>}
                           {type.title}
-                          {isActive && <span className="float-right text-[14px]">✓</span>}
                         </div>
-                        <div className="text-[11px] leading-[1.5] text-ink-3">{type.sub}</div>
+                        <div className="text-[12px] leading-[1.5] text-ink-2">{type.sub}</div>
                       </div>
                     );
                   })}
                 </div>
-              </div>
+              </BandCard>
             </div>
           )}
 
           {/* PASO 2: Property Details (se mantiene montado con hidden para preservar PropertyMap y el pin ajustado) */}
           <div className={step === 2 ? "animate-in fade-in duration-300" : "hidden"}>
-            <div className="rounded-xl border border-rule bg-surface p-7 sm:p-8">
-              <h2 className="mb-1 text-[18px] font-bold tracking-tight text-ink">{sd.property.title}</h2>
-              <p className="mb-4 text-[13px] text-ink-3">{sd.property.sub}</p>
+            <PlainCard title={sd.property.title} sub={sd.property.sub}>
               <PropertyMap address={submittedAddress} trigger={lookupTrigger} onGeocode={handleGeocode} />
 
               <div className="mb-4">
@@ -565,12 +542,12 @@ export default function SubmitDealView() {
                     type="button"
                     onClick={handleViewProperty}
                     disabled={isLookingUp || fullAddress().trim().length < 10}
-                    className="shrink-0 rounded-md bg-accent px-4 py-2.5 text-[13px] font-bold text-white transition-colors hover:bg-blue-700 disabled:opacity-50 cursor-pointer"
+                    className="shrink-0 rounded-lg bg-accent px-4 py-2.5 text-[13px] font-bold text-white transition-colors hover:bg-[#4f46e5] disabled:opacity-50 cursor-pointer"
                   >
                     {isLookingUp ? "..." : sd.property.viewMapBtn}
                   </button>
                 </div>
-                <div className="mt-1 text-[11px] text-ink-3">{sd.property.addressHint}</div>
+                <div className="mt-1 text-[11px] text-ink-2">{sd.property.addressHint}</div>
               </div>
 
               <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -629,8 +606,8 @@ export default function SubmitDealView() {
                       key={i} 
                       type="button"
                       onClick={() => updateField("condition", i)}
-                      className={`flex-1 rounded-md border p-2.5 text-center text-[12px] font-semibold transition-colors ${
-                        formData.condition === i ? "border-accent bg-accent-soft text-accent" : "border-rule bg-surface text-ink-2 hover:border-ink-3"
+                      className={`flex-1 rounded-lg border-2 p-2.5 text-center text-[12px] font-bold transition-colors ${
+                        formData.condition === i ? "border-accent bg-accent-soft text-ink" : "border-rule-strong bg-surface text-ink-2 hover:border-accent"
                       }`}
                     >
                       {cond}
@@ -649,22 +626,20 @@ export default function SubmitDealView() {
                 ></textarea>
               </div>
 
-            </div>
+            </PlainCard>
           </div>
 
           {/* PASO 3: Financials */}
           {step === 3 && (
             <div className="animate-in fade-in duration-300">
-              <div className="rounded-xl border border-rule bg-surface p-7 sm:p-8">
-                <h2 className="mb-1 text-[18px] font-bold tracking-tight text-ink">{sd.financials.title}</h2>
-                <p className="mb-6 text-[13px] text-ink-3">{sd.financials.sub}</p>
+              <PlainCard title={sd.financials.title} sub={sd.financials.sub}>
 
                 <div className="mb-4 grid grid-cols-2 gap-4">
                   <div>
                     <label className={LABEL}>{sd.financials.purchasePrice}</label>
                     <div className={EXAMPLE}>{lang === "es" ? "Ej. 85,000" : "e.g. 85,000"}</div>
                     <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[14px] text-ink-3">$</span>
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[14px] text-ink-2">$</span>
                       <input type="text" value={formData.purchasePrice} onChange={(e) => updateField("purchasePrice", e.target.value)} className={`${INPUT} pl-7`} />
                     </div>
                   </div>
@@ -672,10 +647,10 @@ export default function SubmitDealView() {
                     <label className={LABEL}>{sd.financials.loanAmount}</label>
                     <div className={EXAMPLE}>{lang === "es" ? "Ej. 110,000" : "e.g. 110,000"}</div>
                     <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[14px] text-ink-3">$</span>
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[14px] text-ink-2">$</span>
                       <input type="text" value={formData.loanAmount} onChange={(e) => updateField("loanAmount", e.target.value)} className={`${INPUT} pl-7`} />
                     </div>
-                    <div className="mt-1 text-[11px] text-ink-3">{sd.financials.loanHint}</div>
+                    <div className="mt-1 text-[11px] text-ink-2">{sd.financials.loanHint}</div>
                   </div>
                 </div>
 
@@ -684,16 +659,16 @@ export default function SubmitDealView() {
                     <label className={LABEL}>{sd.financials.arv}</label>
                     <div className={EXAMPLE}>{lang === "es" ? "Ej. 165,000" : "e.g. 165,000"}</div>
                     <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[14px] text-ink-3">$</span>
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[14px] text-ink-2">$</span>
                       <input type="text" value={formData.arv} onChange={(e) => updateField("arv", e.target.value)} className={`${INPUT} pl-7`} />
                     </div>
-                    <div className="mt-1 text-[11px] text-ink-3">{sd.financials.arvHint}</div>
+                    <div className="mt-1 text-[11px] text-ink-2">{sd.financials.arvHint}</div>
                   </div>
                   <div>
                     <label className={LABEL}>{sd.financials.rehab}</label>
                     <div className={EXAMPLE}>{lang === "es" ? "Ej. 30,000" : "e.g. 30,000"}</div>
                     <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[14px] text-ink-3">$</span>
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[14px] text-ink-2">$</span>
                       <input type="text" value={formData.rehab} onChange={(e) => updateField("rehab", e.target.value)} className={`${INPUT} pl-7`} />
                     </div>
                   </div>
@@ -715,7 +690,7 @@ export default function SubmitDealView() {
                 </div>
 
                 {/* LTV Indicator Visual */}
-                <div className="mt-4 rounded-lg border border-rule bg-surface-2 p-3.5 sm:p-4">
+                <div className="mt-4 rounded-xl border border-rule-strong bg-surface p-3.5 sm:p-4">
                   <div className="mb-2 flex justify-between text-[12px] text-ink-2">
                     <span>{sd.financials.ltvLabel}</span>
                     <span className={`font-bold ${ltv > 75 ? "text-crit" : "text-accent"}`}>{ltv}%</span>
@@ -723,7 +698,7 @@ export default function SubmitDealView() {
                   <div className="h-1.5 w-full overflow-hidden rounded-full bg-rule">
                     <div className={`h-full rounded-full transition-all duration-300 ${ltvColor}`} style={{ width: `${Math.min(ltv, 100)}%` }} />
                   </div>
-                  <div className="mt-2 text-[11px] text-ink-3">{ltvText}</div>
+                  <div className="mt-2 text-[11px] text-ink-2">{ltvText}</div>
                 </div>
 
                 <div className="my-5 h-px bg-rule"></div>
@@ -735,10 +710,11 @@ export default function SubmitDealView() {
                       <div 
                         key={i} 
                         onClick={() => updateField("exitStrategy", i)}
-                        className={`cursor-pointer rounded-md border-[1.5px] p-2.5 text-center text-[13px] font-semibold transition-colors ${
-                          formData.exitStrategy === i ? "border-accent bg-accent-soft text-accent" : "border-rule bg-surface text-ink-2 hover:border-accent hover:text-accent"
+                        className={`cursor-pointer rounded-xl border-2 p-3 text-center text-[13px] font-bold transition-colors ${
+                          formData.exitStrategy === i ? "border-accent bg-accent-soft text-ink shadow-[0_0_0_3px_rgba(99,91,255,.12)]" : "border-rule-strong bg-surface text-ink hover:border-accent"
                         }`}
                       >
+                        {formData.exitStrategy === i && <span aria-hidden="true">👊 </span>}
                         {exit}
                       </div>
                     ))}
@@ -746,26 +722,27 @@ export default function SubmitDealView() {
                 </div>
 
                 {/* LIVE CALC BOX */}
-                <div className="rounded-lg border border-rule bg-surface-2 p-5">
-                  <div className="mb-3 text-[12px] font-bold uppercase tracking-wide text-ink-2">{sd.liveCalc.title}</div>
+                <div className="overflow-hidden rounded-xl border-2 border-brand-dark bg-surface theme-dark:border-rule-strong">
+                  <div className="bg-brand-dark px-5 py-3 text-[14px] font-bold text-white">{sd.liveCalc.title}</div>
+                  <div className="p-5">
                   <div className="flex items-center justify-between py-1.5 text-[13px]">
-                    <span className="text-ink-3">{sd.liveCalc.purchase}</span>
+                    <span className="text-ink-2">{sd.liveCalc.purchase}</span>
                     <span className="font-semibold text-ink">{formatCurrency(numPurchase)}</span>
                   </div>
                   <div className="flex items-center justify-between py-1.5 text-[13px]">
-                    <span className="text-ink-3">{sd.liveCalc.loan}</span>
+                    <span className="text-ink-2">{sd.liveCalc.loan}</span>
                     <span className="font-semibold text-ink">{formatCurrency(numLoan)}</span>
                   </div>
                   <div className="flex items-center justify-between py-1.5 text-[13px]">
-                    <span className="text-ink-3">{sd.liveCalc.rehab}</span>
+                    <span className="text-ink-2">{sd.liveCalc.rehab}</span>
                     <span className="font-semibold text-ink">{formatCurrency(numRehab)}</span>
                   </div>
                   <div className="flex items-center justify-between py-1.5 text-[13px]">
-                    <span className="text-ink-3">{sd.liveCalc.arv}</span>
+                    <span className="text-ink-2">{sd.liveCalc.arv}</span>
                     <span className="font-semibold text-green-600 theme-dark:text-green-400">{formatCurrency(numArv)}</span>
                   </div>
                   <div className="flex items-center justify-between py-1.5 text-[13px]">
-                    <span className="text-ink-3">{sd.liveCalc.ltv}</span>
+                    <span className="text-ink-2">{sd.liveCalc.ltv}</span>
                     <span className="font-semibold text-ink">{ltv > 0 ? `${ltv}%` : "—"}</span>
                   </div>
                   <div className="mt-2 flex items-center justify-between border-t border-rule pt-3 text-[13px]">
@@ -777,9 +754,10 @@ export default function SubmitDealView() {
                       {sd.liveCalc.warning}
                     </div>
                   )}
+                  </div>
                 </div>
 
-              </div>
+              </PlainCard>
             </div>
           )}
 
@@ -793,91 +771,89 @@ export default function SubmitDealView() {
                 </div>
                 <div className="text-[13px] leading-[1.6] text-ink">
                   <strong className="font-bold">{sd.review.visTitle}</strong><br/>
-                  <span className="text-[11px] text-accent">{sd.review.visSub}</span>
+                  <span className="text-[11px] text-ink-2">{sd.review.visSub}</span>
                 </div>
               </div>
 
-              <div className="rounded-xl border border-rule bg-surface p-7 sm:p-8">
-                <h2 className="mb-1 text-[18px] font-bold tracking-tight text-ink">{sd.review.title}</h2>
-                <p className="mb-5 text-[13px] text-ink-3">{sd.review.sub}</p>
+              <PlainCard title={sd.review.title} sub={sd.review.sub}>
 
                 <div className="mb-5">
-                  <div className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.7px] text-ink-3">{sd.review.secType}</div>
+                  <div className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.7px] text-ink-2">{sd.review.secType}</div>
                   <div className="flex items-center justify-between border-b border-surface-2 py-2">
-                    <span className="text-[13px] text-ink-3">{sd.review.type}</span>
+                    <span className="text-[13px] text-ink-2">{sd.review.type}</span>
                     <span className="text-[13px] font-semibold text-ink">{loanTypeLabels[formData.loanType]} <span className="ml-2 cursor-pointer text-[11px] font-semibold text-accent hover:underline" onClick={() => setStep(1)}>{sd.review.edit}</span></span>
                   </div>
                   <div className="flex items-center justify-between py-2">
-                    <span className="text-[13px] text-ink-3">{sd.review.term}</span>
+                    <span className="text-[13px] text-ink-2">{sd.review.term}</span>
                     <span className="text-[13px] font-semibold text-ink">{sd.financials.terms[formData.term]}</span>
                   </div>
                 </div>
 
                 <div className="mb-5">
-                  <div className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.7px] text-ink-3">{sd.review.secProp}</div>
+                  <div className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.7px] text-ink-2">{sd.review.secProp}</div>
                   <div className="flex items-center justify-between border-b border-surface-2 py-2">
-                    <span className="text-[13px] text-ink-3">{sd.review.address}</span>
+                    <span className="text-[13px] text-ink-2">{sd.review.address}</span>
                     <span className="text-[13px] font-semibold text-ink">{formData.address || "N/A"}, {formData.city} {formData.state} <span className="ml-2 cursor-pointer text-[11px] font-semibold text-accent hover:underline" onClick={() => setStep(2)}>{sd.review.edit}</span></span>
                   </div>
                   <div className="flex items-center justify-between border-b border-surface-2 py-2">
-                    <span className="text-[13px] text-ink-3">{sd.review.type}</span>
+                    <span className="text-[13px] text-ink-2">{sd.review.type}</span>
                     <span className="text-[13px] font-semibold text-ink">{sd.property.propTypes[formData.propertyType]}</span>
                   </div>
                   <div className="flex items-center justify-between py-2">
-                    <span className="text-[13px] text-ink-3">{sd.review.condition}</span>
+                    <span className="text-[13px] text-ink-2">{sd.review.condition}</span>
                     <span className="text-[13px] font-semibold text-ink">{sd.property.conditions[formData.condition]}</span>
                   </div>
                 </div>
 
                 <div className="mb-5">
-                  <div className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.7px] text-ink-3">{sd.review.secFin}</div>
+                  <div className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.7px] text-ink-2">{sd.review.secFin}</div>
                   <div className="flex items-center justify-between border-b border-surface-2 py-2">
-                    <span className="text-[13px] text-ink-3">{sd.financials.purchasePrice}</span>
+                    <span className="text-[13px] text-ink-2">{sd.financials.purchasePrice}</span>
                     <span className="text-[13px] font-semibold text-ink">{formatCurrency(numPurchase)} <span className="ml-2 cursor-pointer text-[11px] font-semibold text-accent hover:underline" onClick={() => setStep(3)}>{sd.review.edit}</span></span>
                   </div>
                   <div className="flex items-center justify-between border-b border-surface-2 py-2">
-                    <span className="text-[13px] text-ink-3">{sd.financials.loanAmount}</span>
+                    <span className="text-[13px] text-ink-2">{sd.financials.loanAmount}</span>
                     <span className="text-[13px] font-semibold text-ink">{formatCurrency(numLoan)}</span>
                   </div>
                   <div className="flex items-center justify-between border-b border-surface-2 py-2">
-                    <span className="text-[13px] text-ink-3">{sd.financials.arv}</span>
+                    <span className="text-[13px] text-ink-2">{sd.financials.arv}</span>
                     <span className="text-[13px] font-semibold text-ink">{formatCurrency(numArv)}</span>
                   </div>
                   <div className="flex items-center justify-between border-b border-surface-2 py-2">
-                    <span className="text-[13px] text-ink-3">{sd.financials.rehab}</span>
+                    <span className="text-[13px] text-ink-2">{sd.financials.rehab}</span>
                     <span className="text-[13px] font-semibold text-ink">{formatCurrency(numRehab)}</span>
                   </div>
                   <div className="flex items-center justify-between border-b border-surface-2 py-2">
-                    <span className="text-[13px] text-ink-3">{sd.review.ltv}</span>
+                    <span className="text-[13px] text-ink-2">{sd.review.ltv}</span>
                     <span className="text-[13px] font-semibold text-ink">{ltv}%</span>
                   </div>
                   <div className="flex items-center justify-between border-b border-surface-2 py-2">
-                    <span className="text-[13px] text-ink-3">{sd.review.maxRate}</span>
+                    <span className="text-[13px] text-ink-2">{sd.review.maxRate}</span>
                     <span className="text-[13px] font-semibold text-ink">{sd.financials.maxRates[formData.rate]}</span>
                   </div>
                   <div className="flex items-center justify-between py-2">
-                    <span className="text-[13px] text-ink-3">{sd.review.exitStrategy}</span>
+                    <span className="text-[13px] text-ink-2">{sd.review.exitStrategy}</span>
                     <span className="text-[13px] font-semibold text-ink">{sd.financials.exits[formData.exitStrategy]}</span>
                   </div>
                 </div>
 
                 <div className="mb-5">
-                  <div className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.7px] text-ink-3">{sd.review.secBiz}</div>
+                  <div className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.7px] text-ink-2">{sd.review.secBiz}</div>
                   <div className="flex items-center justify-between border-b border-surface-2 py-2">
-                    <span className="text-[13px] text-ink-3">{sd.review.entity}</span>
+                    <span className="text-[13px] text-ink-2">{sd.review.entity}</span>
                     <span className="text-[13px] font-semibold text-ink">Memphis Realty LLC</span>
                   </div>
                   <div className="flex items-center justify-between border-b border-surface-2 py-2">
-                    <span className="text-[13px] text-ink-3">{sd.review.states}</span>
+                    <span className="text-[13px] text-ink-2">{sd.review.states}</span>
                     <span className="text-[13px] font-semibold text-ink">TN, MS, AR</span>
                   </div>
                   <div className="flex items-center justify-between py-2">
-                    <span className="text-[13px] text-ink-3">{sd.review.verification}</span>
+                    <span className="text-[13px] text-ink-2">{sd.review.verification}</span>
                     <span className="text-[13px] font-semibold text-amber">{sd.review.unverified}</span>
                   </div>
                 </div>
                 <div className="mb-5">
-                  <div className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.7px] text-ink-3">
+                  <div className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.7px] text-ink-2">
                     {sd.review.photosTitle}
                   </div>
                   <FileDropzone files={files} onChange={setFiles} isEs={lang === "es"} disabled={isSubmitting} />
@@ -886,45 +862,38 @@ export default function SubmitDealView() {
                 <button 
                   onClick={() => handlePostDeal(false)}
                   disabled={isSubmitting}
-                  className="w-full rounded-md bg-accent p-3.5 text-[15px] font-extrabold tracking-tight text-white transition-colors hover:bg-blue-700 disabled:opacity-50 cursor-pointer"
+                  className="w-full rounded-lg bg-accent p-3.5 text-[15px] font-extrabold tracking-tight text-white transition-colors hover:bg-[#4f46e5] disabled:opacity-50 cursor-pointer"
                 >
                   {isSubmitting ? sd.review.processing : sd.review.btnPost}
                 </button>
                 <button 
                   onClick={() => handlePostDeal(true)}
                   disabled={isSubmitting}
-                  className="mt-3 w-full rounded-md bg-surface-2 border border-rule p-3.5 text-[15px] font-extrabold tracking-tight text-ink-2 transition-colors hover:bg-rule disabled:opacity-50 cursor-pointer"
+                  className="mt-3 w-full rounded-lg bg-surface-2 border border-rule-strong p-3.5 text-[15px] font-extrabold tracking-tight text-ink-2 transition-colors hover:bg-rule disabled:opacity-50 cursor-pointer"
                 >
                   {isSubmitting ? sd.review.processing : sd.review.btnDraft}
                 </button>
-                <div className="mt-2.5 text-center text-[11px] leading-[1.6] text-ink-3 whitespace-pre-line">
+                <div className="mt-2.5 text-center text-[11px] leading-[1.6] text-ink-2 whitespace-pre-line">
                   {sd.review.postNote}
                 </div>
-              </div>
+              </PlainCard>
             </div>
           )}
 
+          <ActionCard
+            step={step}
+            title={ui.guide[step - 1].title}
+            line={ui.guide[step - 1].line}
+            backLabel={sd.actions.back}
+            nextLabel={ui.next.replace("{step}", sd.steps[Math.min(step, sd.steps.length - 1)])}
+            onBack={handlePrev}
+            onNext={handleNext}
+            showBack={step > 1}
+            showNext={step < 4}
+            lendyAlt={step === 4 ? ui.lendyScoutAlt : ui.lendyAlt}
+          />
         </div>
-    </main>
-
-    {/* Bottom Fixed Bar */}
-    <div className="fixed bottom-0 left-0 md:left-16 lg:left-[200px] right-0 z-40 flex items-center justify-between border-t border-rule bg-surface px-8 py-3.5 shadow-[0_-4px_24px_rgba(0,0,0,0.04)]">
-      <button
-        onClick={handlePrev}
-          className={`rounded-md border border-rule bg-surface px-4 py-2 text-[13px] font-semibold text-ink-2 transition-colors hover:border-ink-3 hover:text-ink ${step === 1 ? "invisible" : ""}`}
-        >
-          {sd.actions.back}
-        </button>
-        <span className="text-[12px] font-medium text-ink-3">
-          {sd.stepHint.replace("{current}", step.toString()).replace("{total}", "4").replace("{stepName}", sd.steps[step - 1])}
-        </span>
-        <button 
-          onClick={handleNext} 
-          className={`rounded-md bg-accent px-6 py-2 text-[13px] font-bold text-white shadow-sm transition-colors hover:bg-blue-700 ${step === 4 ? "hidden" : ""}`}
-        >
-          {step === 3 ? sd.actions.review : sd.actions.continue}
-        </button>
-      </div>
+      </main>
     </div>
   );
 }
