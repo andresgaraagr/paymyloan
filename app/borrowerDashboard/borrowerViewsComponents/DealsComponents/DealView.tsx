@@ -121,7 +121,9 @@ export default function DealView() {
       
       if (res.ok) {
         notify("success", t.forms.acceptOffer.accepted);
-        router.push("/borrowerDashboard");
+        const contractId = (await res.json()).data?.contractId;
+        if (contractId) router.push(`/borrowerDashboard/contracts/${contractId}`);
+        else setReloadKey((k) => k + 1);
       } else {
         const err = await res.json();
         notify("error", apiErrorMessage(t.apiErrors, apiErrorFromBody(err, res.status, t.forms.acceptOffer.error)));
