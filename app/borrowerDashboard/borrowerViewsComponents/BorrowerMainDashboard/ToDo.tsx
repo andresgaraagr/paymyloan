@@ -84,8 +84,8 @@ export function ToDo({ dict, checklist }: { dict: Copy, checklist: Checklist }) 
         <div className="flex flex-col gap-4 @md:flex-row @md:items-end @md:justify-between">
           <ul className="flex min-w-0 flex-1 flex-col gap-1 @md:max-w-md">
             {contacts.map((ct) => (
-              <li key={ct.key} className="flex min-h-[44px] flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                <div className="flex min-w-0 items-center gap-3">
+              <li key={ct.key} className="flex min-h-[44px] items-center justify-between gap-x-3">
+                <div className="flex min-w-0 flex-1 items-center gap-3">
                   <span aria-hidden className={`${BOX} ${ct.done ? "border-success bg-success text-white" : "border-rule-strong bg-surface"}`}>
                     {ct.done && <Check size={14} strokeWidth={3} />}
                   </span>
@@ -96,7 +96,7 @@ export function ToDo({ dict, checklist }: { dict: Copy, checklist: Checklist }) 
                   <span className="sr-only">{ct.done ? c.statusDone : c.statusPending}</span>
                 </div>
                 {!ct.done && (
-                  <Link href="/borrowerDashboard/contacts" className="inline-flex min-h-[44px] items-center rounded-md border border-rule bg-surface px-3 text-xs font-bold text-ink no-underline sm:min-h-[36px]">
+                  <Link href="/borrowerDashboard/contacts" className="inline-flex shrink-0 min-h-[44px] items-center rounded-md border border-rule bg-surface px-3 text-xs font-bold text-ink no-underline sm:min-h-[36px]">
                     {c.addContact}
                   </Link>
                 )}
