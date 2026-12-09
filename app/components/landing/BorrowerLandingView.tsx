@@ -26,7 +26,7 @@ export default function BorrowerLandingView() {
         </p>
         <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
           <Link
-            href="/register"
+            href="/signup"
             className="inline-block rounded-[7px] bg-accent px-8 py-[14px] text-[16px] font-bold text-white transition-opacity hover:bg-[#524ddb]"
           >
             {l.hero.btn1}
@@ -173,7 +173,7 @@ export default function BorrowerLandingView() {
         </p>
         <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
           <Link
-            href="/register"
+            href="/signup"
             className="inline-block rounded-[7px] bg-accent px-[34px] py-[15px] text-[16px] font-bold text-white transition-opacity hover:bg-[#524ddb]"
           >
             {l.cta.btn1}

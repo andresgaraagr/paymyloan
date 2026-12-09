@@ -6,11 +6,12 @@ export const landing: typeof Es = {
     lenderLanding: {
       hero: {
         badge: "For Private Lenders",
-        title1: "Become a",
-        title2: " Deal Magnet.",
-        sub: "Scan for deals in your market, deploy your capital, and let us handle everything else. Borrower vetting, deal underwriting, payment tracking, payoff letters — all done. You just say yes.",
+        // v1.2 handoff (landing-lender, 6-nov round 52d). LEGAL-FLAG(v1.2): "Passive" in the subhead is still open with legal.
+        title1: "Stop Babysitting Borrowers",
+        title2: "",
+        sub: "It's Time for Private Money Lending to be Passive, Seamless and Easy. You Lend Money. We Run Your Desk.",
         btn1: "Browse open deals",
-        btn2: "Create free account",
+        btn2: "Join as a lender",
         demoBtn: "Take the Interactive Demo Tour"
       },
       ribbon: {
@@ -61,9 +62,10 @@ export const landing: typeof Es = {
         loansSuffix: "loans"
       },
       cta: {
-        title: "Become a Deal Magnet.",
-        sub: "Scan for deals. Deploy your capital. We handle the rest. Lenders are always free on PayMyLoan.ai.",
-        btn1: "Create free lender account",
+        // v1.2 says "We Run Your Desk for Free" (LEGAL-FLAG). v1.14 (later) names lender access "No Current Monthly Cost", so that wording wins.
+        title: "We Run Your Desk",
+        sub: "You Lend Money. We Run Your Desk. Lenders have No Current Monthly Cost on PayMyLoan.ai.",
+        btn1: "Lenders Sign Up Here 👊",
         btn2: "Browse open deals"
       }
     },
@@ -72,11 +74,12 @@ export const landing: typeof Es = {
     borrowerLanding: {
       hero: {
         badge: "For Real Estate Borrowers",
-        title1: "You bring the deal.",
-        title2: " We do the rest.",
-        sub: "Show lenders who you are, what the deal is, and why it pencils — in minutes. Get funded, keep your lender happy, and move on to the next deal. PML handles everything in between.",
-        btn1: "Post your deal free",
-        btn2: "See how it works"
+        // v1.2 handoff (landing-borrower, 6-nov round 52d). LEGAL-FLAG(v1.2): "Making Money" in the subhead is a possible earnings claim.
+        title1: "Stop Begging for Money.",
+        title2: " Start Borrowing Like a Pro",
+        sub: "Use PML to Take your Private Money Lending Game to the next level. Let us Clear your Desk. Get back to Making Money.",
+        btn1: "Start your 1st Deal 👊",
+        btn2: "Live demo"
       },
       proof: {
         items: [
@@ -89,7 +92,7 @@ export const landing: typeof Es = {
       features: {
         label: "What you get",
         title: "Become a Borrowing Pro.",
-        sub: "Everything you need to find money fast, close clean, and keep coming back.",
+        sub: "Analyze your deal, pitch to your lenders, set up autopay, order payoff. Your All in One PML payment platform.",
         cards: [
           { title: "No more clerical errors or disorganization", desc: "Every document, deal, and payment lives in one place. Offers, draw requests, extensions, payoff letters — organized automatically. No more digging through emails or losing paperwork." },
           { title: "No more missed payments", desc: "Automated reminders before every due date. Your dashboard shows exactly what is owed and when. Pay on time, every time — protect your lender relationship and your borrower score." },
@@ -110,10 +113,11 @@ export const landing: typeof Es = {
         ]
       },
       cta: {
-        title1: "You bring the deal.",
-        title2: "We do the rest.",
-        sub: "Post free with a referral code, or {subPrice}/month. No banks, no credit checks, no runaround. Lenders in your market are ready right now.",
-        btn1: "Post your deal free",
+        title1: "Ready to Get Fired?",
+        title2: "Step out of the back office today",
+        // "$1/mo" comes from the handoff (Starter plan, v1.14 catalog). The $99 is {subPrice}, which the back sends (SUBSCRIPTION_PRICE_CENTS).
+        sub: "You didn't get into the business to sit in an office. Let PML take your Desk. Get back to doing more deals. $1/mo until your first loan pitch, then {subPrice}/mo. Card required on the next step. Cancel anytime before your charge date.",
+        btn1: "Start your 1st Deal 👊",
         btn2: "See a live demo"
       }
     },

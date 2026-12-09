@@ -4,11 +4,12 @@ export const landing = {
     lenderLanding: {
       hero: {
         badge: "Para Prestamistas Privados",
-        title1: "Conviértete en un",
-        title2: " Imán de Tratos.",
-        sub: "Escanea tratos en tu mercado, despliega tu capital y déjanos el resto a nosotros. Evaluación de prestatarios, análisis del trato, rastreo de pagos, cartas de liquidación — todo listo. Tú solo di que sí.",
+        // Handoff v1.2 (landing de prestamista, demo 6-nov ronda 52d). LEGAL-FLAG(v1.2): "pasivos" en el subtítulo sigue abierto con legal.
+        title1: "Deja de Hacerla de Niñera de Prestatarios",
+        title2: "",
+        sub: "Es hora de que los préstamos privados sean pasivos, fluidos y fáciles. Tú prestas el dinero. Nosotros llevamos tu escritorio.",
         btn1: "Explorar tratos abiertos",
-        btn2: "Crear cuenta gratis",
+        btn2: "Únete como prestamista",
         demoBtn: "Tomar el Tour de Demostración"
       },
       ribbon: {
@@ -59,9 +60,10 @@ export const landing = {
         loansSuffix: "préstamos"
       },
       cta: {
-        title: "Conviértete en un Imán de Tratos.",
-        sub: "Escanea tratos. Despliega tu capital. Nosotros hacemos el resto. Los prestamistas siempre usan PayMyLoan.ai gratis.",
-        btn1: "Crear cuenta gratis",
+        // v1.2 dice "We Run Your Desk for Free" (LEGAL-FLAG). v1.14 (posterior) llama al acceso de prestamista "No Current Monthly Cost"; gana ese texto.
+        title: "Nosotros llevamos tu escritorio",
+        sub: "Tú prestas el dinero. Nosotros llevamos tu escritorio. Los prestamistas no tienen costo mensual actual en PayMyLoan.ai.",
+        btn1: "Prestamistas: regístrate aquí 👊",
         btn2: "Explorar tratos abiertos"
       }
     },
@@ -70,11 +72,12 @@ export const landing = {
     borrowerLanding: {
       hero: {
         badge: "Para Prestatarios Inmobiliarios",
-        title1: "Tú traes el trato.",
-        title2: " Nosotros el resto.",
-        sub: "Muestra a los prestamistas quién eres, de qué trata el trato y por qué cuadran los números — en minutos. Consigue fondeo, mantén feliz a tu prestamista y pasa al siguiente trato. PML se encarga de todo lo demás.",
-        btn1: "Publicar trato gratis",
-        btn2: "Mira cómo funciona"
+        // Handoff v1.2 (landing de prestatario, demo 6-nov ronda 52d). LEGAL-FLAG(v1.2): "volver a ganar dinero" es una posible promesa de ganancias.
+        title1: "Deja de Rogar por Dinero.",
+        title2: " Empieza a Pedir Prestado como un Pro",
+        sub: "Usa PML para llevar tu negocio de préstamos privados al siguiente nivel. Deja que despejemos tu escritorio y vuelve a ganar dinero.",
+        btn1: "Empieza tu 1er trato 👊",
+        btn2: "Demo en vivo"
       },
       proof: {
         items: [
@@ -87,7 +90,7 @@ export const landing = {
       features: {
         label: "Lo que obtienes",
         title: "Conviértete en un Profesional.",
-        sub: "Todo lo que necesitas para encontrar dinero rápido, cerrar limpio y seguir volviendo.",
+        sub: "Analiza tu trato, preséntalo a tus prestamistas, configura el pago automático y solicita la liquidación. Tu plataforma de pagos PML todo en uno.",
         cards: [
           { title: "No más errores ni desorganización", desc: "Cada documento, trato y pago vive en un solo lugar. Ofertas, retiros, extensiones, cartas de liquidación — organizados automáticamente. No más buscar en correos o perder papeleo." },
           { title: "No más pagos perdidos", desc: "Recordatorios automáticos antes de cada vencimiento. Tu panel muestra exactamente qué se debe y cuándo. Paga a tiempo siempre — protege tu relación con el prestamista y tu calificación." },
@@ -108,10 +111,11 @@ export const landing = {
         ]
       },
       cta: {
-        title1: "Tú traes el trato.",
-        title2: "Nosotros el resto.",
-        sub: "Publica gratis con un código de referido, o {subPrice}/mes. Sin bancos, sin revisión de crédito, sin rodeos. Los prestamistas en tu mercado están listos ahora mismo.",
-        btn1: "Publicar trato gratis",
+        title1: "¿Listo para que te Despidan?",
+        title2: "Sal del trabajo de oficina hoy mismo",
+        // "$1/mes" viene del handoff (plan Starter, catálogo v1.14). Los $99 son {subPrice}, que manda el back (SUBSCRIPTION_PRICE_CENTS).
+        sub: "No te metiste a este negocio para sentarte en una oficina. Deja que PML se encargue de tu escritorio. Vuelve a hacer más tratos. $1/mes hasta tu primer pitch de préstamo, luego {subPrice}/mes. Se requiere tarjeta en el siguiente paso. Cancela cuando quieras antes de tu fecha de cobro.",
+        btn1: "Empieza tu 1er trato 👊",
         btn2: "Ver una demo en vivo"
       }
     },
