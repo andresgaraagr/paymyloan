@@ -344,6 +344,22 @@ export const borrower = {
       publishError: "Error al publicar",
       postNote: "Tu trato se publicará de inmediato. Los prestamistas serán notificados.\nPuedes editarlo o eliminarlo en cualquier momento desde tu panel."
     },
+    ui: {
+      title: "Arma tu Pitch Deck",
+      stepLine: "Paso {current} de {total} · {stepName}",
+      stepsLabel: "Pasos del Pitch Deck",
+      stepDone: "completado",
+      next: "Siguiente: {step}",
+      guide: [
+        { title: "Empieza por el tipo de préstamo.", line: "Cuéntame cómo piensas financiar este trato y luego buscamos la propiedad." },
+        { title: "Démosle vida a la propiedad.", line: "Agrega la dirección y sus datos para que los prestamistas sepan qué están financiando." },
+        { title: "Dejemos claros los números.", line: "Ingresa el precio, el préstamo y el ARV, y yo reviso tu LTV." },
+        { title: "Tu Pitch Deck está listo.", line: "Revisa todo, agrega fotos y publícalo o guárdalo como borrador." }
+      ],
+      lendyAlt: "Lendy, tu guía de PML, señala el botón para seguir",
+      demoFinal: { title: "Tu Pitch Deck está listo.", line: "Así verían los prestamistas tu trato. Regístrate para publicarlo de verdad o termina la demo." },
+      lendyScoutAlt: "Lendy sentada en una banca con Scout, su perro, mientras revisas tu trato"
+    },
     actions: { back: "← Atrás", continue: "Continuar →", review: "Revisar y publicar" }
   },
 

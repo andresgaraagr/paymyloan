@@ -346,6 +346,22 @@ export const borrower: typeof Es = {
       publishError: "Error publishing",
       postNote: "Your deal goes live immediately. Lenders will be notified.\nYou can edit or remove it at any time from your dashboard."
     },
+    ui: {
+      title: "Build your Pitch Deck",
+      stepLine: "Step {current} of {total} · {stepName}",
+      stepsLabel: "Pitch Deck steps",
+      stepDone: "completed",
+      next: "Next: {step}",
+      guide: [
+        { title: "Start with the loan type.", line: "Tell me how you plan to finance this deal, then let's find the property." },
+        { title: "Let's bring the property to life.", line: "Add the address and its details so lenders know what they're funding." },
+        { title: "Let's make the numbers clear.", line: "Enter the price, loan and ARV, and I'll check your LTV." },
+        { title: "Your Pitch Deck is ready.", line: "Review everything, add photos, then post it or save a draft." }
+      ],
+      lendyAlt: "Lendy, your PML guide, pointing at the next button",
+      demoFinal: { title: "Your Pitch Deck is ready.", line: "This is how lenders would see your deal. Register to post it for real, or end the demo." },
+      lendyScoutAlt: "Lendy sitting on a bench with Scout, her dog, while you review your deal"
+    },
     actions: { back: "← Back", continue: "Continue →", review: "Review & post" }
   },
 
