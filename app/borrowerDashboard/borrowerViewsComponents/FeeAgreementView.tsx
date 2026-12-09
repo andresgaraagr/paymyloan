@@ -105,9 +105,11 @@ export default function FeeAgreementView() {
                 <span className="text-[20px] font-black text-ink">{fa.platformFees.totalAmt}</span>
               </div>
               
-              <p className="mt-2.5 text-[12px] leading-[1.7] text-ink-3">
-                {fa.platformFees.note}
-              </p>
+              {fa.platformFees.note && (
+                <p className="mt-2.5 text-[12px] leading-[1.7] text-ink-3">
+                  {fa.platformFees.note}
+                </p>
+              )}
             </div>
 
             {/* Seccion: Authorization */}

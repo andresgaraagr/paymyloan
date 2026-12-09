@@ -117,38 +117,36 @@ export const borrower = {
   feeAgreement: {
     docType: "Acuerdo de Tarifas del Prestatario",
     title: "Acuerdo de Tarifas del Prestatario",
-    subtitle: "Este acuerdo se celebra al momento de publicar el trato en PayMyLoan.ai. No se deben tarifas al firmar. Todas las tarifas listadas se deben unicamente bajo los eventos descritos a continuacion. Este documento autoriza a PayMyLoan.ai a cobrar las tarifas aplicables al cierre mediante el estado de liquidacion.",
+    subtitle: "Este acuerdo se celebra al momento de publicar el trato en PayMyLoan.ai. No se deben tarifas al firmar. Todas las tarifas listadas se deben únicamente bajo los eventos descritos a continuación. Este documento autoriza a PayMyLoan.ai a cobrar las tarifas aplicables que se listan a continuación.",
     sections: { borrower: "Prestatario", platformFees: "Tarifas de la plataforma", auth: "Autorizacion", ack: "Reconocimientos del prestatario" },
     borrower: { entity: "Nombre de la entidad", sig: "Firmante", address: "Direccion de la propiedad", date: "Fecha del acuerdo", dealId: "ID del trato" },
     platformFees: {
       desc1: "Las siguientes tarifas aplican a los prestatarios que usan PayMyLoan.ai. Todas las tarifas se deben al ocurrir el evento descrito — no al momento de firmar este acuerdo.",
       desc2Pre: "Estas tarifas son cobradas por PayMyLoan.ai y son ",
       desc2Bold: "independientes de cualquier tarifa que cobre el prestamista.",
-      desc2Post: " Los prestamistas en PML conocen nuestra tarifa de plataforma y la consideran en los terminos de su oferta.",
+      desc2Post: "",
       table: { fee: "Tarifa", amount: "Monto", when: "Cuando se debe" },
       items: [
         { name: "Suscripcion mensual", amt: "{subPrice}/mes", when: "Mensual, iniciando al publicar el trato. Exenta si el prestatario tiene un codigo promocional valido o enlace de referido." },
         { name: "Tarifa del reporte de perfil del prestatario", amt: "{verifyFee} (única vez)", when: "Cuando un prestamista solicita tu reporte de perfil del prestatario y tú lo apruebas." },
-        { name: "Tarifa de conexion al prestamista", amt: "1% del prestamo", when: "Al cierre — solo si PML conecto al prestatario con el prestamista. Pagada en el estado de liquidacion." }
+        // TODO(v1.14): se quitó la tarifa de conexión del 1% (ticket 08, "1% fee dropped"). El handoff lista una tarifa de plataforma de $999
+        // (única por cada par prestatario–prestamista nuevo, al firmar la primera carta de compromiso), pero su texto legal y las reglas de
+        // reembolso siguen abiertos (Bossman / Brenda). No agregar una fila de tarifa aquí hasta que se decidan.
       ],
       totalDue: "Total a pagar hoy",
       totalAmt: "$0",
-      note: "La tarifa de conexion del 1% aplica solo si PayMyLoan.ai facilito la presentacion entre prestatario y prestamista. Si traes a tu propio prestamista, esta tarifa no aplica. El monto exacto se basa en el monto final fondeado."
+      note: ""
     },
     auth: {
       desc1: "Al firmar este acuerdo, el prestatario autoriza a PayMyLoan.ai a:",
       items: [
-        "1. Incluir la tarifa de conexion (1% del monto fondeado) como una linea en el estado de liquidacion al cierre, a ser pagada por el prestatario a PayMyLoan LLC.",
-        "2. Enviar este acuerdo firmado a la compania de titulos o abogado de cierre que maneje la transaccion como autorizacion para cobrar la tarifa de la plataforma al cierre.",
-        "3. Cobrar la suscripcion mensual aplicable comenzando cuando se publique el trato (exenta con un codigo promocional valido o enlace de referido)."
+        "1. Cobrar la suscripción mensual aplicable a partir de que se publique el trato (exenta con un código promocional válido o un enlace de referido)."
       ],
-      desc2: "El prestatario reconoce que estas tarifas se divulgan en su totalidad, que no se debe ninguna tarifa al momento de esta firma, y que la tarifa de conexion del 1% esta condicionada a que PayMyLoan.ai lo conecte exitosamente con un prestamista que fondee el trato."
+      desc2: "El prestatario reconoce que estas tarifas se divulgan en su totalidad y que no se debe ninguna tarifa al momento de esta firma."
     },
     ack: {
       items: [
-        "Entiendo que una <strong>tarifa de conexion del 1%</strong> ($1,150 estimado) se cobrara al cierre via el estado de liquidacion si PayMyLoan.ai me conecto con mi prestamista.",
         "Entiendo que una <strong>suscripcion de {subPrice}/mes</strong> comienza cuando publico mi trato. Esta tarifa es exenta si tengo un codigo promocional o enlace de referido.",
-        "Autorizo a PayMyLoan.ai a enviar este acuerdo firmado a mi compania de titulos como autorizacion para incluir la tarifa de plataforma en el estado de liquidacion.",
         "He leido y acepto los <strong>Terminos de Servicio</strong> y el <strong>Aviso de Privacidad</strong> de PayMyLoan.ai."
       ]
     },

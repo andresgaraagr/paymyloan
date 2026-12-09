@@ -119,38 +119,36 @@ export const borrower: typeof Es = {
   feeAgreement: {
     docType: "Borrower Fee Agreement",
     title: "Borrower Fee Agreement",
-    subtitle: "This agreement is entered into at the time of deal posting on PayMyLoan.ai. No fees are due at signing. All fees listed are due only upon the events described below. This document authorizes PayMyLoan.ai to collect applicable fees at closing via the settlement statement.",
+    subtitle: "This agreement is entered into at the time of deal posting on PayMyLoan.ai. No fees are due at signing. All fees listed are due only upon the events described below. This document authorizes PayMyLoan.ai to collect the applicable fees listed below.",
     sections: { borrower: "Borrower", platformFees: "Platform fees", auth: "Authorization", ack: "Borrower acknowledgments" },
     borrower: { entity: "Entity name", sig: "Signatory", address: "Property address", date: "Agreement date", dealId: "Deal ID" },
     platformFees: {
       desc1: "The following fees apply to borrowers using PayMyLoan.ai. All fees are due upon the triggering event described — not at the time of signing this agreement.",
       desc2Pre: "These fees are charged by PayMyLoan.ai and are ",
       desc2Bold: "separate from any fees the lender charges.",
-      desc2Post: " Lenders on PML are aware of our platform fee and factor it into their offer terms.",
+      desc2Post: "",
       table: { fee: "Fee", amount: "Amount", when: "When due" },
       items: [
         { name: "Monthly subscription", amt: "{subPrice}/mo", when: "Monthly, beginning when deal is posted. Waived if borrower has a valid promo code or affiliate referral link." },
         { name: "Borrower profile report fee", amt: "{verifyFee} (one-time)", when: "When a lender requests your Borrower profile report and you approve it" },
-        { name: "Lender connection fee", amt: "1% of loan amount", when: "At closing — only if PML connected borrower to lender. Paid via settlement statement." }
+        // TODO(v1.14): the 1% lender connection fee was removed (ticket 08, "1% fee dropped"). The handoff lists a $999 platform fee
+        // (one-time per new borrower–lender pair, charged on signing the first commitment letter) but its legal text and refund rules
+        // are still open (Bossman / Brenda). Do not add a fee row here until they are decided.
       ],
       totalDue: "Total due today",
       totalAmt: "$0",
-      note: "The 1% lender connection fee applies only if PayMyLoan.ai facilitated the introduction between borrower and lender. If you bring your own lender, this fee does not apply. Exact amount is based on the final funded loan amount."
+      note: ""
     },
     auth: {
       desc1: "By signing this agreement, the borrower authorizes PayMyLoan.ai to:",
       items: [
-        "1. Include the lender connection fee (1% of funded loan amount) as a line item on the settlement statement at closing, to be paid by the borrower to PayMyLoan LLC.",
-        "2. Send this signed agreement to the title company or closing attorney handling the transaction as authorization to collect the platform fee at closing.",
-        "3. Charge the applicable monthly subscription fee beginning when the deal is posted (waived with a valid promo code or affiliate referral link)."
+        "1. Charge the applicable monthly subscription fee beginning when the deal is posted (waived with a valid promo code or affiliate referral link)."
       ],
-      desc2: "The borrower acknowledges that these fees are disclosed in full, that no fees are due at the time of this signing, and that the 1% connection fee is contingent on PayMyLoan.ai successfully connecting the borrower with a lender who funds the deal."
+      desc2: "The borrower acknowledges that these fees are disclosed in full and that no fees are due at the time of this signing."
     },
     ack: {
       items: [
-        "I understand that a <strong>1% lender connection fee</strong> ($1,150 estimated) will be collected at closing via the settlement statement if PayMyLoan.ai connected me with my lender.",
         "I understand that a <strong>{subPrice}/month subscription fee</strong> begins when I post my deal. This fee is waived if I have a valid promo code or affiliate referral link.",
-        "I authorize PayMyLoan.ai to send this signed agreement to my title company as authorization to include the platform fee on the settlement statement.",
         "I have read and agree to the PayMyLoan.ai <strong>Terms of Service</strong> and <strong>Privacy Policy</strong>."
       ]
     },
