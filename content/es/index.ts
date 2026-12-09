@@ -6,5 +6,6 @@ import { lender } from "./lender";
 import { borrower } from "./borrower";
 import { shared } from "./shared";
 import { commitmentPreview } from "./commitmentPreview";
+import { dealAnalyzer } from "./dealAnalyzer";
 
-export default { ...landing, ...auth, ...legal, ...admin, ...lender, ...borrower, ...shared, ...commitmentPreview };
+export default { ...landing, ...auth, ...legal, ...admin, ...lender, ...borrower, ...shared, ...commitmentPreview, ...dealAnalyzer };
