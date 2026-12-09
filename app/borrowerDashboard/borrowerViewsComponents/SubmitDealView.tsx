@@ -1,7 +1,12 @@
 "use client";
 
+// Deal Analyzer del dashboard en 5 pasos (handoff UI-02 v1.4, screens 01–06):
+// Address · Property Details · Comps · Profit Projections · Borrower Profile, y luego
+// la revisión con el Pitch Deck que verán los prestamistas antes de publicar.
+// Se publica con la API de siempre (POST /api/borrowers/me/loan-requests + publish);
+// lo que la API aún no acepta queda solo en el estado del cliente (README: "Necesita backend").
 import { apiFetch } from "@/app/lib/apiFetch";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useSite } from "@/app/components/layout/SiteShell";
 import { API_ROUTES } from "@/app/lib/endpoints";
@@ -9,92 +14,65 @@ import FileDropzone from "@/app/components/ui/FileDropzone";
 import PropertyMap, { loadMaps, type GeocodedAddress } from "@/app/components/ui/PropertyMap";
 import { FormMessage } from "@/app/components/ambos/FormFeedback";
 import { apiErrorMessage, apiErrorFromBody } from "@/app/lib/apiErrors";
-import { StepTabs, BandCard, PlainCard, ActionCard } from "./submitDeal/AnalyzerChrome";
+import { StepTabs, PlainCard, ActionCard, PreviewToggle } from "./submitDeal/AnalyzerChrome";
+import { AddressStep, PropertyStep, CompsStep, ProfitStep, ProfileStep, type SetField } from "./submitDeal/steps";
+import PhotoPicker from "./submitDeal/PhotoPicker";
+import LenderPreview from "./submitDeal/LenderPreview";
+import { INPUT, fill } from "./submitDeal/fields";
+import {
+  emptyDraft, validateStep, stepsDone, toLoanRequestPayload, PROP_TYPE_ENUM,
+  type DealDraft, type Photo, type StepErrors, type PropTypeEnum,
+} from "./submitDeal/analyzerModel";
 
-// Fuera del componente: Date.now() es impuro y react-hooks/purity lo rechaza dentro.
-// Orden = sd.property.propTypes (single, multi 2-4, multi 5+, comercial, terreno).
-const PROP_TYPE_ENUM = ["SINGLE_FAMILY", "MULTI_FAMILY", "MULTI_FAMILY", "COMMERCIAL", "LAND"];
-const PROP_TYPE_IDX: Record<string, number> = { SINGLE_FAMILY: 0, CONDO: 0, TOWNHOUSE: 0, MULTI_FAMILY: 1, COMMERCIAL: 3, LAND: 4 };
-const inDays = (n: number) => new Date(Date.now() + n * 86400000).toISOString();
+const REVIEW = 6;
+// Pose de Lendy por paso (índices de POSES en AnalyzerChrome): 5 variaciones apuntando y Scout en la revisión.
+const POSE_BY_STEP = [0, 1, 2, 4, 5, 3];
+const PROPERTY_RESET_FIELDS = ["beds", "baths", "sqft", "yearBuilt", "lotSize", "sale", "propertyType"] as const;
 
 export default function SubmitDealView() {
   const { t, lang } = useSite();
   const sd = t.submitDeal;
-  const ui = sd.ui;
+  const c = t.dealAnalyzer;
   const router = useRouter();
 
   const [step, setStep] = useState(1);
+  const [view, setView] = useState<"borrower" | "lender">("borrower");
+  const [d, setD] = useState<DealDraft>(emptyDraft);
+  const [photos, setPhotos] = useState<Photo[]>([]);
+  const [errors, setErrors] = useState<StepErrors>({});
+  const [topError, setTopError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [postError, setPostError] = useState<string | null>(null);
   const [files, setFiles] = useState<File[]>([]);
+  const [lookupFilled, setLookupFilled] = useState(false);
 
-  const [stepError, setStepError] = useState("");
-  const RATE_VALUES = [10, 12, 14, 12] as const;
+  // Referencias siempre actualizadas para llamadas asíncronas (RentCast / geocoding).
+  const dRef = useRef(d);
+  useEffect(() => { dRef.current = d; }, [d]);
+  const photosRef = useRef(photos);
+  useEffect(() => { photosRef.current = photos; }, [photos]);
+  useEffect(() => () => photosRef.current.forEach((p) => URL.revokeObjectURL(p.url)), []);
 
-  // Estados del Formulario Combinado (claves e índices estables para no romperse al cambiar idioma)
-  const [formData, setFormData] = useState({
-    loanType: "FIX_AND_FLIP" as "FIX_AND_FLIP" | "SLOW_FLIP" | "RENTAL",
-    address: "",
-    city: "",
-    state: "TN",
-    zip: "",
-    propertyType: 0,
-    occupancy: 0,
-    beds: "",
-    baths: "",
-    sqft: "",
-    condition: 1,
-    description: "",
-    purchasePrice: "",
-    loanAmount: "",
-    arv: "",
-    rehab: "",
-    term: 2,
-    rate: 1,
-    exitStrategy: 0
-  });
-
-  // Referencia siempre actualizada para evitar stale closures en llamadas asíncronas
-  const formDataRef = useRef(formData);
-  useEffect(() => { formDataRef.current = formData; }, [formData]);
-
-  const loanTypeLabels: Record<"FIX_AND_FLIP" | "SLOW_FLIP" | "RENTAL", string> = {
-    FIX_AND_FLIP: sd.loanType.bridge,
-    SLOW_FLIP: sd.loanType.slowFlip,
-    RENTAL: sd.loanType.rental,
-  };
-
-  // Estados de consulta RentCast + trigger manual ("View") + resaltado de campos
-  const [isLookingUp, setIsLookingUp] = useState(false);
-  const [submittedAddress, setSubmittedAddress] = useState("");
-  const [lookupTrigger, setLookupTrigger] = useState(0);
-  const [fieldStatus, setFieldStatus] = useState<Record<string, "missing" | "filled">>({});
-  const MANUAL_FIELDS = ["city", "state", "zip", "beds", "baths", "sqft"] as const;
-  const PROPERTY_RESET_FIELDS = ["city", "state", "zip", "beds", "baths", "sqft", "propertyType", "occupancy", "arv"] as const;
-
-  // Funciones de actualización de estado
-  const updateField = <K extends keyof typeof formData>(field: K, value: (typeof formData)[K]) => {
-    touched.current.add(field);
-    setStepError("");
-    setFormData(prev => ({ ...prev, [field]: value }));
-    setFieldStatus(prev => {
-      if (!prev[field]) return prev;
-      return { ...prev, [field]: String(value).trim() ? "filled" : "missing" };
-    });
-  };
-
-  // Autollenado RentCast (vía back). Solo se dispara al presionar el botón "View".
-  const lastQuery = useRef("");
   const touched = useRef(new Set<string>()); // campos que el usuario editó: RentCast no los pisa
   const rcType = useRef<string | null>(null);
 
-  const markMissingFields = (snapshot: Record<string, unknown>) => {
-    const next: Record<string, "missing" | "filled"> = {};
-    for (const f of MANUAL_FIELDS) {
-      if (!String(snapshot[f] ?? "").trim()) next[f] = "missing";
-    }
-    setFieldStatus(next);
+  const set: SetField = (k, v) => {
+    touched.current.add(k);
+    setTopError("");
+    setErrors((prev) => {
+      if (!(k in prev)) return prev;
+      const next = { ...prev };
+      delete next[k];
+      return next;
+    });
+    setD((prev) => ({ ...prev, [k]: v }));
   };
+
+  // ---- Autollenado RentCast (vía back), igual que antes; ahora también año y lote. ----
+  const [isLookingUp, setIsLookingUp] = useState(false);
+  const [submittedAddress, setSubmittedAddress] = useState("");
+  const [lookupTrigger, setLookupTrigger] = useState(0);
+  const lastQuery = useRef("");
 
   const lookupAddress = async (query: string) => {
     const q = query.trim();
@@ -102,48 +80,42 @@ export default function SubmitDealView() {
     if (q.length < 10 || key === lastQuery.current) return;
     lastQuery.current = key;
     setIsLookingUp(true);
-    setFieldStatus({});
     try {
       const res = await apiFetch(`${API_ROUTES.borrowers.propertyLookup}?address=${encodeURIComponent(q)}`);
       if (!res.ok) throw new Error(String(res.status));
-      const d = (await res.json()).data;
-      if (!d) throw new Error("Respuesta vacía de propertyLookup");
+      const r = (await res.json()).data;
+      if (!r) throw new Error("Respuesta vacía de propertyLookup");
       const free = (f: string) => !touched.current.has(f);
-      const num = (v: unknown) => (v == null ? undefined : String(v));
-      const cur = formDataRef.current;
-      rcType.current = d.propertyType ?? null;
-      const nextVals = {
-        city: free("city") ? d.city || cur.city : cur.city,
-        state: free("state") ? d.state || cur.state : cur.state,
-        zip: free("zip") ? d.postalCode || cur.zip : cur.zip,
-        beds: free("beds") ? num(d.bedrooms) ?? "" : cur.beds,
-        baths: free("baths") ? num(d.bathrooms) ?? "" : cur.baths,
-        sqft: free("sqft") ? num(d.squareFootage) ?? "" : cur.sqft,
-      };
+      const str = (v: unknown) => (v == null ? "" : String(v));
+      rcType.current = r.propertyType ?? null;
+      const typeIdx = r.propertyType ? PROP_TYPE_ENUM.indexOf(r.propertyType as PropTypeEnum) : -1;
       // Los campos que el usuario no editó se reemplazan siempre (incluso por vacío): son de la propiedad anterior.
-      setFormData(prev => ({
+      setD((prev) => ({
         ...prev,
-        ...nextVals,
-        arv: free("arv") ? (d.afterRepairValue ? String(Math.round(d.afterRepairValue)) : "") : prev.arv,
-        propertyType: free("propertyType") && d.propertyType ? (PROP_TYPE_IDX[d.propertyType] ?? 0) : prev.propertyType,
-        // RentCast solo informa ownerOccupied=true con certeza; false no distingue vacante de inquilino.
-        occupancy: free("occupancy") && d.ownerOccupied === true ? 1 : prev.occupancy,
+        city: free("city") ? r.city || prev.city : prev.city,
+        state: free("state") ? r.state || prev.state : prev.state,
+        zip: free("zip") ? r.postalCode || prev.zip : prev.zip,
+        beds: free("beds") ? str(r.bedrooms) : prev.beds,
+        baths: free("baths") ? str(r.bathrooms) : prev.baths,
+        sqft: free("sqft") ? str(r.squareFootage) : prev.sqft,
+        yearBuilt: free("yearBuilt") ? str(r.yearBuilt) : prev.yearBuilt,
+        lotSize: free("lotSize") ? str(r.lotSize) : prev.lotSize,
+        sale: free("sale") ? (r.afterRepairValue ? String(Math.round(r.afterRepairValue)) : "") : prev.sale,
+        propertyType: free("propertyType") && typeIdx >= 0 ? typeIdx : prev.propertyType,
       }));
-      // Si RentCast dejó algún campo vacío, se resalta suavemente en rojo para llenado manual.
-      markMissingFields(nextVals);
+      setLookupFilled([r.bedrooms, r.bathrooms, r.squareFootage, r.yearBuilt, r.lotSize].some((v) => v != null));
     } catch (err) {
       console.warn("propertyLookup error:", err);
       lastQuery.current = ""; // permite reintentar si falla
-      markMissingFields(formDataRef.current);
     } finally {
       setIsLookingUp(false);
     }
   };
 
-  // El estado por defecto ("TN") solo cuenta si ya hay ciudad o zip; solo con la calle sería una consulta engañosa.
-  const fullAddress = () => [formData.address, formData.city, (formData.city || formData.zip) && formData.state, formData.zip].filter(Boolean).join(", ");
+  // El estado solo cuenta si ya hay ciudad o zip; solo con la calle sería una consulta engañosa.
+  const fullAddress = () => [d.address, d.city, (d.city || d.zip) && d.state, d.zip].filter(Boolean).join(", ");
 
-  // Trigger único (botón "View"): dispara PropertyMap (Geocoding + Street View) y RentCast al mismo tiempo.
+  // Botón "View on map": dispara PropertyMap (Geocoding + Street View) y RentCast al mismo tiempo.
   const handleViewProperty = () => {
     const q = fullAddress().trim();
     if (q.length < 10) return;
@@ -152,52 +124,29 @@ export default function SubmitDealView() {
       PROPERTY_RESET_FIELDS.forEach((f) => touched.current.delete(f));
       rcType.current = null;
       lastQuery.current = "";
-      setFormData(prev => ({
-        ...prev,
-        beds: "",
-        baths: "",
-        sqft: "",
-        arv: "",
-        propertyType: 0,
-        occupancy: 0,
-      }));
+      setLookupFilled(false);
+      setD((prev) => ({ ...prev, beds: "", baths: "", sqft: "", yearBuilt: "", lotSize: "", sale: "", propertyType: 0 }));
     }
     setSubmittedAddress(q);
-    setLookupTrigger(prev => prev + 1);
+    setLookupTrigger((prev) => prev + 1);
     // Si ya hay ciudad y zip, consultamos RentCast directo; si faltan, esperamos a que PropertyMap geocodifique.
-    if (formData.city.trim() && formData.zip.trim()) {
-      lookupAddress(q);
-    }
+    if (d.city.trim() && d.zip.trim()) lookupAddress(q);
   };
 
   const handleGeocode = (geo: GeocodedAddress) => {
-    const cur = formDataRef.current;
+    const cur = dRef.current;
     const hadCityAndZip = Boolean(cur.city.trim() && cur.zip.trim());
     const nextCity = !touched.current.has("city") && geo.city ? geo.city : cur.city;
     const nextState = !touched.current.has("state") && geo.state ? geo.state : cur.state;
     const nextZip = !touched.current.has("zip") && geo.zip ? geo.zip : cur.zip;
-
-    setFormData(prev => ({
-      ...prev,
-      city: nextCity || prev.city,
-      state: nextState || prev.state,
-      zip: nextZip || prev.zip,
-    }));
-
-    setFieldStatus(prev => ({
-      ...prev,
-      ...(nextCity ? { city: "filled" as const } : {}),
-      ...(nextState ? { state: "filled" as const } : {}),
-      ...(nextZip ? { zip: "filled" as const } : {}),
-    }));
-
+    setD((prev) => ({ ...prev, city: nextCity || prev.city, state: nextState || prev.state, zip: nextZip || prev.zip }));
     if (!hadCityAndZip) {
       const normalized = [geo.street || cur.address, nextCity, nextState, nextZip].filter(Boolean).join(", ");
       if (normalized.length >= 10) lookupAddress(normalized);
     }
   };
 
-  // Sugerencias de Google Places con dropdown propio (AutocompleteService clásico).
+  // ---- Sugerencias de Google Places con dropdown propio (AutocompleteService clásico). ----
   const [suggestions, setSuggestions] = useState<{ id: string; text: string }[]>([]);
   /* eslint-disable @typescript-eslint/no-explicit-any */
   const places = useRef<{ g: any; svc: any; det: any; token: any } | null>(null);
@@ -219,9 +168,7 @@ export default function SubmitDealView() {
       places.current?.svc.getPlacePredictions(
         { input: val, types: ["address"], componentRestrictions: { country: "us" }, sessionToken: places.current.token },
         (r: any[] | null, status: string) => {
-          if (status !== "OK" && status !== "ZERO_RESULTS") {
-            console.warn("Places autocomplete status:", status);
-          }
+          if (status !== "OK" && status !== "ZERO_RESULTS") console.warn("Places autocomplete status:", status);
           setSuggestions((r ?? []).map((x) => ({ id: x.place_id, text: x.description })));
         },
       );
@@ -229,7 +176,7 @@ export default function SubmitDealView() {
   };
 
   useEffect(() => {
-    if (step !== 2 || places.current) return;
+    if (step !== 1 || places.current) return;
     let cancelled = false;
     (async () => {
       try {
@@ -243,9 +190,7 @@ export default function SubmitDealView() {
           det: new g.places.PlacesService(document.createElement("div")),
           token: new g.places.AutocompleteSessionToken(),
         };
-        if (pendingQuery.current && pendingQuery.current.trim().length >= 4) {
-          suggest(pendingQuery.current);
-        }
+        if (pendingQuery.current && pendingQuery.current.trim().length >= 4) suggest(pendingQuery.current);
       } catch (e) {
         console.warn("Places autocomplete no disponible:", e);
       }
@@ -253,11 +198,7 @@ export default function SubmitDealView() {
     return () => { cancelled = true; };
   }, [step]);
 
-  useEffect(() => {
-    return () => {
-      if (sugTimer.current) clearTimeout(sugTimer.current);
-    };
-  }, []);
+  useEffect(() => () => { if (sugTimer.current) clearTimeout(sugTimer.current); }, []);
 
   const pickSuggestion = (id: string) => {
     if (sugTimer.current) clearTimeout(sugTimer.current);
@@ -268,128 +209,84 @@ export default function SubmitDealView() {
     pl.det.getDetails({ placeId: id, fields: ["address_components", "formatted_address"], sessionToken: pl.token }, (place: any) => {
       pl.token = new pl.g.places.AutocompleteSessionToken();
       if (!place?.address_components) return;
-      const get = (type: string, short = false) => { const c = place.address_components.find((x: any) => x.types.includes(type)); return (short ? c?.short_name : c?.long_name) ?? ""; };
+      const get = (type: string, short = false) => { const x = place.address_components.find((y: any) => y.types.includes(type)); return (short ? x?.short_name : x?.long_name) ?? ""; };
       const street = [get("street_number"), get("route")].filter(Boolean).join(" ");
       PROPERTY_RESET_FIELDS.forEach((f) => touched.current.delete(f));
-      setFieldStatus({});
-      setStepError("");
+      ["city", "state", "zip"].forEach((f) => touched.current.delete(f));
+      setErrors({});
+      setTopError("");
+      setLookupFilled(false);
       const city = get("locality") || get("sublocality") || get("administrative_area_level_2");
       const state = get("administrative_area_level_1", true);
       const zip = get("postal_code");
-      setFormData(prev => ({
-        ...prev,
-        address: street || prev.address,
-        city,
-        state: state || prev.state,
-        zip,
-      }));
-      // RentCast al elegir la sugerencia: beds/baths/sqft se llenan junto con city/state/zip (View queda solo para Street View).
+      setD((prev) => ({ ...prev, address: street || prev.address, city, state: state || prev.state, zip }));
+      // RentCast al elegir la sugerencia; el mapa se muestra igual que al presionar "View on map".
       const full = [street, city, state, zip].filter(Boolean).join(", ");
       lookupAddress(full);
-      // Street View: igual que presionar View.
       setSubmittedAddress(full);
-      setLookupTrigger(prev => prev + 1);
+      setLookupTrigger((prev) => prev + 1);
     });
   };
   /* eslint-enable @typescript-eslint/no-explicit-any */
 
-  // Cálculos en vivo (Live Calc y LTV)
-  const parseNum = (val: string) => parseFloat(val.replace(/[^0-9.]/g, "")) || 0;
-  const numPurchase = parseNum(formData.purchasePrice);
-  const numLoan = parseNum(formData.loanAmount);
-  const numArv = parseNum(formData.arv);
-  const numRehab = parseNum(formData.rehab);
-
-  const ltv = numArv > 0 ? Math.round((numLoan / numArv) * 100) : 0;
-  const selectedRate = RATE_VALUES[formData.rate] ?? 12;
-  const estimatedMonthly = (numLoan * (selectedRate / 100)) / 12;
-
-  let ltvColor = "bg-accent";
-  let ltvText = sd.financials.ltvGood;
-  if (ltv > 75) {
-    ltvColor = "bg-crit";
-    ltvText = sd.financials.ltvHigh;
-  } else if (ltv > 65) {
-    ltvColor = "bg-amber";
-    ltvText = sd.financials.ltvMod;
-  }
-
-  const formatCurrency = (val: number) => {
-    return val > 0 ? new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(val) : "—";
+  // ---- Navegación con validación por paso (errores en línea) ----
+  const focusFirstError = () => {
+    requestAnimationFrame(() => {
+      const el = document.querySelector<HTMLElement>("[data-analyzer] [aria-invalid='true']");
+      el?.focus();
+    });
   };
-
-  // Navegación con validación por paso
+  const scrollTop = () => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+  };
+  const goTo = (n: number) => {
+    setErrors({});
+    setTopError("");
+    setStep(n);
+    scrollTop();
+  };
   const handleNext = () => {
-    if (step === 2) {
-      if (!formData.address.trim() || !formData.city.trim() || !formData.state.trim() || !formData.zip.trim()) {
-        setStepError(sd.validation.propertyRequired);
-        return;
-      }
+    if (step >= REVIEW) return;
+    const errs = validateStep(step, d, c.errors);
+    if (Object.keys(errs).length) {
+      setView("borrower");
+      setErrors(errs);
+      setTopError(c.errors.fixBelow);
+      focusFirstError();
+      return;
     }
-    if (step === 3) {
-      if (numLoan <= 0) {
-        setStepError(sd.validation.loanRequired);
-        return;
-      }
-    }
-    setStepError("");
-    if (step < 4) setStep(step + 1);
+    if (step === 5) setView("borrower");
+    goTo(step + 1);
   };
-  const handlePrev = () => {
-    setStepError("");
-    if (step > 1) setStep(step - 1);
-  };
+  const handlePrev = () => { if (step > 1) goTo(step - 1); };
+  const prevent = (e: FormEvent) => e.preventDefault();
 
-  // Envío al Backend
+  // ---- Envío al back: mismos endpoints y flujo (multipart si hay archivos, luego publish) ----
   const handlePostDeal = async (isDraft = false) => {
     setPostError(null);
-    if (!formData.address.trim() || !formData.city.trim() || !formData.state.trim() || !formData.zip.trim()) {
-      setStepError(sd.validation.propertyRequired);
-      setStep(2);
-      return;
+    for (const n of [1, 2, 4, 5]) {
+      const errs = validateStep(n, d, c.errors);
+      if (Object.keys(errs).length) {
+        setStep(n);
+        setView("borrower");
+        setErrors(errs);
+        setTopError(c.errors.fixBelow);
+        focusFirstError();
+        return;
+      }
     }
-    if (numLoan <= 0) {
-      setStepError(sd.validation.loanRequired);
-      setStep(3);
-      return;
-    }
-
     setIsSubmitting(true);
     try {
-      const payload = {
-        property: {
-          addressLine1: formData.address.trim(),
-          city: formData.city.trim(),
-          state: formData.state.trim(),
-          postalCode: formData.zip.trim(),
-          propertyType: (!touched.current.has("propertyType") && rcType.current) || PROP_TYPE_ENUM[formData.propertyType] || "SINGLE_FAMILY",
-          bedrooms: parseInt(formData.beds) || null,
-          bathrooms: parseFloat(formData.baths) || null,
-          squareFootage: parseInt(formData.sqft) || null,
-          afterRepairValue: numArv || null
-        },
-        projectType: formData.loanType,
-        purchasePrice: numPurchase || null,
-        rehabAmount: numRehab || null,
-        totalLoanAmountRequested: numLoan,
-        requestedClosingDate: inDays(30).slice(0, 10), // la API espera YYYY-MM-DD
-        requestedTimelineNotes: formData.description,
-        visibility: "PUBLIC"
-      };
-
-      // Con archivos: multipart (data + files), todo o nada en el back.
-      // Zod rechaza null en opcionales: se omiten las claves vacias
-      const clean = (o: any): any => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== null && v !== "").map(([k, v]) => [k, v && typeof v === "object" ? clean(v) : v]));
-      const cleanPayload = clean(payload);
-      let body: BodyInit = JSON.stringify(cleanPayload);
+      const payload = toLoanRequestPayload(d, { lookupPropertyType: rcType.current, propertyTypeTouched: touched.current.has("propertyType"), now: Date.now() });
+      let body: BodyInit = JSON.stringify(payload);
       if (files.length) {
         const fd = new FormData();
-        fd.append("data", JSON.stringify(cleanPayload));
+        fd.append("data", JSON.stringify(payload));
         files.forEach((f) => fd.append("files", f));
         body = fd;
       }
       const createRes = await apiFetch(API_ROUTES.borrowers.meLoanRequests, { method: "POST", body });
-
       const createJson = await createRes.json().catch(() => ({}));
       if (!createRes.ok) {
         console.error("Crear loan request:", createRes.status, createJson);
@@ -403,7 +300,6 @@ export default function SubmitDealView() {
           throw apiErrorFromBody(pubJson, pubRes.status, sd.review.publishError);
         }
       }
-
       router.push("/borrowerDashboard");
     } catch (error) {
       console.error(error);
@@ -413,487 +309,188 @@ export default function SubmitDealView() {
     }
   };
 
-  // Clases compartidas
-  const LABEL = "mb-1 block text-[13px] font-bold text-ink";
-  const EXAMPLE = "mb-1.5 text-[11.5px] text-ink-2";
-  const INPUT = "min-h-[42px] w-full rounded-lg border border-ink-3/50 bg-surface px-3 py-2.5 text-[14px] text-ink outline-none transition-colors focus:border-accent focus:ring-[3px] focus:ring-accent/15";
-  const inputClass = (field: string) => {
-    const st = fieldStatus[field];
-    if (st === "missing") return `${INPUT} border-red-400 bg-red-50/40 ring-[3px] ring-red-400/20 animate-pulse focus:animate-none`;
-    if (st === "filled") return `${INPUT} border-emerald-500 bg-emerald-50/30 ring-[3px] ring-emerald-500/15`;
-    return INPUT;
-  };
-  const SELECT = `${INPUT} appearance-none cursor-pointer bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%238898aa%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E')] bg-[length:16px] bg-[right_12px_center] bg-no-repeat pr-8`;
+  const done = stepsDone(d, photos.length);
+  const isReview = step === REVIEW;
+  const stepName = isReview ? c.reviewStepName : c.steps[step - 1];
+  const mode = view === "lender" || isReview ? c.modeLender : c.modeBorrower;
+  const showDeck = view === "lender" || isReview;
+  const guide = c.guide[step - 1];
+  const stepProps = { d, set, errors, c };
+
+  const addressInput = ({ id, describedBy, invalid }: { id: string; describedBy: string | undefined; invalid: boolean }) => (
+    <div className="flex flex-col gap-2.5 sm:flex-row">
+      <div className="relative min-w-0 flex-1">
+        <input
+          id={id}
+          type="text"
+          autoComplete="off"
+          aria-autocomplete="list"
+          aria-describedby={describedBy}
+          aria-invalid={invalid || undefined}
+          placeholder={c.address.placeholder}
+          value={d.address}
+          onChange={(e) => { set("address", e.target.value); suggest(e.target.value); }}
+          onFocus={() => { if (d.address.trim().length >= 4 && suggestions.length === 0) suggest(d.address); }}
+          onBlur={() => { if (sugTimer.current) clearTimeout(sugTimer.current); setSuggestions([]); }}
+          className={INPUT}
+        />
+        {suggestions.length > 0 && (
+          <ul className="absolute left-0 right-0 top-full z-20 mt-1 overflow-hidden rounded-md border border-rule bg-surface shadow-lg">
+            {suggestions.map((x) => (
+              <li key={x.id} onMouseDown={(e) => { e.preventDefault(); pickSuggestion(x.id); }} className="cursor-pointer px-3 py-2 text-[13px] text-ink hover:bg-accent-soft">
+                {x.text.replace(/, USA$/, "")}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      <button
+        type="button"
+        onClick={handleViewProperty}
+        disabled={isLookingUp || fullAddress().trim().length < 10}
+        className="shrink-0 cursor-pointer rounded-lg bg-accent px-4 py-2.5 text-[13px] font-bold text-white transition-colors hover:bg-[#4f46e5] disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        {isLookingUp ? c.address.looking : c.address.viewBtn}
+      </button>
+    </div>
+  );
 
   return (
     <div className="flex flex-1 flex-col">
-      <main className="flex flex-1 items-start justify-center px-4 py-6 sm:p-9">
-        <div className="w-full min-w-0 max-w-[880px]">
-
-          {/* Encabezado "Build your Pitch Deck". El cambio prestatario/prestamista
-              (DashboardSwitcher, solo usuarios duales) ya vive en el header del dashboard. */}
-          <div className="mb-5 min-w-0">
-            <h1 className="mb-1 text-[24px] font-bold tracking-tight text-ink sm:text-[28px]">{ui.title}</h1>
-            <p className="text-[13px] font-medium text-ink-2">
-              {ui.stepLine.replace("{current}", String(step)).replace("{total}", String(sd.steps.length)).replace("{stepName}", sd.steps[step - 1])}
-            </p>
-            <p className="mt-1 text-[13px] text-ink-2">{sd.subtitle}</p>
+      <div className="flex flex-1 items-start justify-center px-4 py-6 sm:p-9">
+        <div data-analyzer className={`w-full min-w-0 ${showDeck ? "max-w-[1040px]" : "max-w-[880px]"}`}>
+          {/* Encabezado. El interruptor de vista es solo una vista previa local; el cambio de panel
+              prestatario/prestamista (DashboardSwitcher, usuarios duales) sigue en el header del dashboard. */}
+          <div className="mb-5 flex min-w-0 flex-col-reverse gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div className="min-w-0">
+              <h1 className="mb-1 text-[24px] font-bold tracking-tight text-ink sm:text-[28px]">{c.title}</h1>
+              <p className="text-[13px] font-medium text-ink-2">
+                {isReview
+                  ? fill(c.reviewLine, { mode })
+                  : fill(c.stepLine, { current: step, total: c.steps.length, stepName, mode })}
+              </p>
+              <p className="mt-1 max-w-[640px] text-[13px] text-ink-2">{c.intro}</p>
+            </div>
+            {!isReview && (
+              <PreviewToggle label={c.view.label} borrower={c.view.borrower} lender={c.view.lender} value={view} onChange={setView} />
+            )}
           </div>
 
-          <StepTabs steps={sd.steps} current={step} label={ui.stepsLabel} doneLabel={ui.stepDone} />
+          <StepTabs steps={c.steps} current={step} label={c.stepsLabel} doneLabel={c.stepDone} done={done} />
 
-          {/* Badge Resumen si no estamos en paso 1 */}
-          {step > 1 && (
-            <div className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-accent/25 bg-accent-soft px-3.5 py-1.5 text-[12px] font-semibold text-ink">
-              ⚡ {sd.selectedBadge.replace("{type}", loanTypeLabels[formData.loanType])} <span className="ml-1 cursor-pointer font-bold underline" onClick={() => setStep(1)}>{sd.review.edit}</span>
+          {topError && (
+            <div role="alert" className="mb-4 rounded-lg border border-crit/30 bg-crit-soft px-3.5 py-2.5 text-[12.5px] font-semibold text-crit">
+              {topError}
             </div>
           )}
 
-          {/* Mensaje de error de validación */}
-          {stepError && (
-            <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-[12px] font-semibold text-red-600 theme-dark:border-red-900/50 theme-dark:bg-red-900/20 theme-dark:text-red-400">
-              {stepError}
+          {/* Paso 1 siempre montado (oculto fuera del paso) para no perder el mapa ni las sugerencias. */}
+          <form noValidate onSubmit={prevent} hidden={step !== 1 || showDeck}>
+            <AddressStep
+              {...stepProps}
+              addressInput={addressInput}
+              mapSlot={lookupTrigger > 0 ? <div className="mt-4"><PropertyMap address={submittedAddress} trigger={lookupTrigger} onGeocode={handleGeocode} /></div> : null}
+            />
+          </form>
+
+          {!showDeck && step === 2 && (
+            <form noValidate onSubmit={prevent}>
+              <PropertyStep {...stepProps} lookupNote={lookupFilled} photos={<PhotoPicker photos={photos} onChange={setPhotos} c={c} />} />
+            </form>
+          )}
+          {!showDeck && step === 3 && <CompsStep {...stepProps} lang={lang} />}
+          {!showDeck && step === 4 && (
+            <form noValidate onSubmit={prevent}>
+              <ProfitStep {...stepProps} />
+            </form>
+          )}
+          {!showDeck && step === 5 && (
+            <form noValidate onSubmit={prevent}>
+              <ProfileStep {...stepProps} />
+            </form>
+          )}
+
+          {view === "lender" && !isReview && (
+            <div>
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-accent/30 bg-accent-soft px-3.5 py-2.5">
+                <p className="min-w-0 text-[12.5px] text-ink">{fill(c.view.previewNote, { step: stepName })}</p>
+                <button type="button" onClick={() => setView("borrower")} className="shrink-0 rounded-lg border border-rule-strong bg-surface px-3 py-1.5 text-[12px] font-bold text-ink hover:border-accent">
+                  {c.view.editStep}
+                </button>
+              </div>
+              <LenderPreview d={d} photos={photos} c={c} lang={lang} />
             </div>
           )}
 
-          {/* PASO 1: Tipo de Préstamo */}
-          {step === 1 && (
-            <div className="animate-in fade-in duration-300">
-              <BandCard title={sd.loanType.title}>
-                <p className="mb-4 text-[13px] text-ink-2">{sd.loanType.sub}</p>
+          {isReview && (
+            <div className="space-y-5">
+              <p className="text-[13px] text-ink-2">{c.review.sub}</p>
+              <LenderPreview d={d} photos={photos} c={c} lang={lang} />
 
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  {[
-                    { key: "FIX_AND_FLIP" as const, title: sd.loanType.bridge, sub: sd.loanType.bridgeSub, icon: "⚡" },
-                    { key: "SLOW_FLIP" as const, title: sd.loanType.slowFlip, sub: sd.loanType.slowFlipSub, icon: "🤝" },
-                    { key: "RENTAL" as const, title: sd.loanType.rental, sub: sd.loanType.rentalSub, icon: "🏠" }
-                  ].map((type) => {
-                    const isActive = formData.loanType === type.key;
-                    return (
-                      <div 
-                        key={type.key} 
-                        onClick={() => updateField("loanType", type.key)}
-                        className={`cursor-pointer rounded-xl border-2 p-4 text-center transition-all ${
-                          isActive ? "border-accent bg-accent-soft shadow-[0_0_0_3px_rgba(99,91,255,.12)]" : "border-rule-strong bg-surface hover:border-accent"
-                        }`}
-                      >
-                        <div className="mb-1.5 text-[20px]" aria-hidden="true">{type.icon}</div>
-                        <div className="mb-1 text-[14px] font-bold text-ink">
-                          {isActive && <span aria-hidden="true">👊 </span>}
-                          {type.title}
-                        </div>
-                        <div className="text-[12px] leading-[1.5] text-ink-2">{type.sub}</div>
-                      </div>
-                    );
-                  })}
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="rounded-xl border border-success/40 bg-success-soft p-4">
+                  <h3 className="text-[14px] font-bold text-ink">✓ {c.review.savedTitle}</h3>
+                  <p className="mt-1 text-[12.5px] leading-[1.5] text-ink">{c.review.savedItems}</p>
                 </div>
-              </BandCard>
-            </div>
-          )}
-
-          {/* PASO 2: Property Details (se mantiene montado con hidden para preservar PropertyMap y el pin ajustado) */}
-          <div className={step === 2 ? "animate-in fade-in duration-300" : "hidden"}>
-            <PlainCard title={sd.property.title} sub={sd.property.sub}>
-              <PropertyMap address={submittedAddress} trigger={lookupTrigger} onGeocode={handleGeocode} />
-
-              <div className="mb-4">
-                <label className={LABEL}>{sd.property.address}</label>
-                <div className={EXAMPLE}>{sd.property.addressPh}</div>
-                <div className="flex gap-2">
-                  <div className="relative flex-1">
-                    <input 
-                      type="text" 
-                      autoComplete="off"
-                      value={formData.address}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        setStepError("");
-                        PROPERTY_RESET_FIELDS.forEach((f) => touched.current.delete(f));
-                        setFormData(prev => ({
-                          ...prev,
-                          address: val,
-                          city: "",
-                          zip: "",
-                        }));
-                        suggest(val);
-                      }}
-                      onFocus={() => {
-                        if (formData.address.trim().length >= 4 && suggestions.length === 0) {
-                          suggest(formData.address);
-                        }
-                      }}
-                      onBlur={() => {
-                        if (sugTimer.current) clearTimeout(sugTimer.current);
-                        setSuggestions([]);
-                      }}
-                      className={INPUT}
-                    />
-                    {suggestions.length > 0 && (
-                      <ul className="absolute left-0 right-0 top-full z-20 mt-1 overflow-hidden rounded-md border border-rule bg-surface shadow-lg">
-                        {suggestions.map((x) => (
-                          <li key={x.id} onMouseDown={(e) => { e.preventDefault(); pickSuggestion(x.id); }} className="cursor-pointer px-3 py-2 text-[13px] text-ink hover:bg-accent-soft">
-                            {x.text.replace(/, USA$/, "")}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                  <button
-                    type="button"
-                    onClick={handleViewProperty}
-                    disabled={isLookingUp || fullAddress().trim().length < 10}
-                    className="shrink-0 rounded-lg bg-accent px-4 py-2.5 text-[13px] font-bold text-white transition-colors hover:bg-[#4f46e5] disabled:opacity-50 cursor-pointer"
-                  >
-                    {isLookingUp ? "..." : sd.property.viewMapBtn}
-                  </button>
-                </div>
-                <div className="mt-1 text-[11px] text-ink-2">{sd.property.addressHint}</div>
-              </div>
-
-              <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <div>
-                  <label className={LABEL}>{sd.property.city}</label>
-                  <input type="text" value={formData.city} onChange={(e) => updateField("city", e.target.value)} className={inputClass("city")} />
-                </div>
-                <div>
-                  <label className={LABEL}>{sd.property.state}</label>
-                  <input type="text" value={formData.state} onChange={(e) => updateField("state", e.target.value)} className={inputClass("state")} />
-                </div>
-                <div>
-                  <label className={LABEL}>{sd.property.zip}</label>
-                  <input type="text" value={formData.zip} onChange={(e) => updateField("zip", e.target.value)} className={inputClass("zip")} />
+                <div className="rounded-xl border border-amber/40 bg-amber-soft p-4">
+                  <h3 className="text-[14px] font-bold text-ink">{c.review.previewTitle}</h3>
+                  <p className="mt-1 text-[12.5px] leading-[1.5] text-ink">{c.review.previewItems}</p>
                 </div>
               </div>
 
-              <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label className={LABEL}>{sd.property.propType}</label>
-                  <select value={formData.propertyType} onChange={(e) => updateField("propertyType", Number(e.target.value))} className={SELECT}>
-                    {sd.property.propTypes.map((opt, i) => <option key={i} value={i}>{opt}</option>)}
-                  </select>
-                </div>
-                <div>
-                  <label className={LABEL}>{sd.property.occupancy}</label>
-                  <select value={formData.occupancy} onChange={(e) => updateField("occupancy", Number(e.target.value))} className={SELECT}>
-                    {sd.property.occupancies.map((opt, i) => <option key={i} value={i}>{opt}</option>)}
-                  </select>
-                </div>
-              </div>
-
-              <div className="mb-4 grid grid-cols-3 gap-4">
-                <div>
-                  <label className={LABEL}>{sd.property.beds}</label>
-                  <div className={EXAMPLE}>{lang === "es" ? "Ej. 3" : "e.g. 3"}</div>
-                  <input type="number" value={formData.beds} onChange={(e) => updateField("beds", e.target.value)} className={inputClass("beds")} />
-                </div>
-                <div>
-                  <label className={LABEL}>{sd.property.baths}</label>
-                  <div className={EXAMPLE}>{lang === "es" ? "Ej. 2" : "e.g. 2"}</div>
-                  <input type="number" value={formData.baths} onChange={(e) => updateField("baths", e.target.value)} className={inputClass("baths")} />
-                </div>
-                <div>
-                  <label className={LABEL}>{sd.property.sqft}</label>
-                  <div className={EXAMPLE}>{lang === "es" ? "Ej. 1500" : "e.g. 1500"}</div>
-                  <input type="number" value={formData.sqft} onChange={(e) => updateField("sqft", e.target.value)} className={inputClass("sqft")} />
-                </div>
-              </div>
-
-              <div className="mb-4">
-                <label className={LABEL}>{sd.property.condition}</label>
-                <div className="flex gap-2">
-                  {sd.property.conditions.map((cond, i) => (
-                    <button 
-                      key={i} 
-                      type="button"
-                      onClick={() => updateField("condition", i)}
-                      className={`flex-1 rounded-lg border-2 p-2.5 text-center text-[12px] font-bold transition-colors ${
-                        formData.condition === i ? "border-accent bg-accent-soft text-ink" : "border-rule-strong bg-surface text-ink-2 hover:border-accent"
-                      }`}
-                    >
-                      {cond}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <label className={LABEL}>{sd.property.desc}</label>
-                <div className={EXAMPLE}>{sd.property.descPh}</div>
-                <textarea 
-                  value={formData.description}
-                  onChange={(e) => updateField("description", e.target.value)}
-                  className={`${INPUT} min-h-[80px] resize-y`}
-                ></textarea>
-              </div>
-
-            </PlainCard>
-          </div>
-
-          {/* PASO 3: Financials */}
-          {step === 3 && (
-            <div className="animate-in fade-in duration-300">
-              <PlainCard title={sd.financials.title} sub={sd.financials.sub}>
-
-                <div className="mb-4 grid grid-cols-2 gap-4">
-                  <div>
-                    <label className={LABEL}>{sd.financials.purchasePrice}</label>
-                    <div className={EXAMPLE}>{lang === "es" ? "Ej. 85,000" : "e.g. 85,000"}</div>
-                    <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[14px] text-ink-2">$</span>
-                      <input type="text" value={formData.purchasePrice} onChange={(e) => updateField("purchasePrice", e.target.value)} className={`${INPUT} pl-7`} />
-                    </div>
-                  </div>
-                  <div>
-                    <label className={LABEL}>{sd.financials.loanAmount}</label>
-                    <div className={EXAMPLE}>{lang === "es" ? "Ej. 110,000" : "e.g. 110,000"}</div>
-                    <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[14px] text-ink-2">$</span>
-                      <input type="text" value={formData.loanAmount} onChange={(e) => updateField("loanAmount", e.target.value)} className={`${INPUT} pl-7`} />
-                    </div>
-                    <div className="mt-1 text-[11px] text-ink-2">{sd.financials.loanHint}</div>
-                  </div>
-                </div>
-
-                <div className="mb-4 grid grid-cols-2 gap-4">
-                  <div>
-                    <label className={LABEL}>{sd.financials.arv}</label>
-                    <div className={EXAMPLE}>{lang === "es" ? "Ej. 165,000" : "e.g. 165,000"}</div>
-                    <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[14px] text-ink-2">$</span>
-                      <input type="text" value={formData.arv} onChange={(e) => updateField("arv", e.target.value)} className={`${INPUT} pl-7`} />
-                    </div>
-                    <div className="mt-1 text-[11px] text-ink-2">{sd.financials.arvHint}</div>
-                  </div>
-                  <div>
-                    <label className={LABEL}>{sd.financials.rehab}</label>
-                    <div className={EXAMPLE}>{lang === "es" ? "Ej. 30,000" : "e.g. 30,000"}</div>
-                    <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[14px] text-ink-2">$</span>
-                      <input type="text" value={formData.rehab} onChange={(e) => updateField("rehab", e.target.value)} className={`${INPUT} pl-7`} />
-                    </div>
-                  </div>
-                </div>
-
-                <div className="mb-4 grid grid-cols-2 gap-4">
-                  <div>
-                    <label className={LABEL}>{sd.financials.desiredTerm}</label>
-                    <select value={formData.term} onChange={(e) => updateField("term", Number(e.target.value))} className={SELECT}>
-                      {sd.financials.terms.map((opt, i) => <option key={i} value={i}>{opt}</option>)}
-                    </select>
-                  </div>
-                  <div>
-                    <label className={LABEL}>{sd.financials.maxRate}</label>
-                    <select value={formData.rate} onChange={(e) => updateField("rate", Number(e.target.value))} className={SELECT}>
-                      {sd.financials.maxRates.map((opt, i) => <option key={i} value={i}>{opt}</option>)}
-                    </select>
-                  </div>
-                </div>
-
-                {/* LTV Indicator Visual */}
-                <div className="mt-4 rounded-xl border border-rule-strong bg-surface p-3.5 sm:p-4">
-                  <div className="mb-2 flex justify-between text-[12px] text-ink-2">
-                    <span>{sd.financials.ltvLabel}</span>
-                    <span className={`font-bold ${ltv > 75 ? "text-crit" : "text-accent"}`}>{ltv}%</span>
-                  </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-rule">
-                    <div className={`h-full rounded-full transition-all duration-300 ${ltvColor}`} style={{ width: `${Math.min(ltv, 100)}%` }} />
-                  </div>
-                  <div className="mt-2 text-[11px] text-ink-2">{ltvText}</div>
-                </div>
-
-                <div className="my-5 h-px bg-rule"></div>
-
-                <div className="mb-5">
-                  <label className={LABEL}>{sd.financials.exitLabel}</label>
-                  <div className="mt-1.5 grid grid-cols-2 gap-2.5">
-                    {sd.financials.exits.map((exit, i) => (
-                      <div 
-                        key={i} 
-                        onClick={() => updateField("exitStrategy", i)}
-                        className={`cursor-pointer rounded-xl border-2 p-3 text-center text-[13px] font-bold transition-colors ${
-                          formData.exitStrategy === i ? "border-accent bg-accent-soft text-ink shadow-[0_0_0_3px_rgba(99,91,255,.12)]" : "border-rule-strong bg-surface text-ink hover:border-accent"
-                        }`}
-                      >
-                        {formData.exitStrategy === i && <span aria-hidden="true">👊 </span>}
-                        {exit}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* LIVE CALC BOX */}
-                <div className="overflow-hidden rounded-xl border-2 border-brand-dark bg-surface theme-dark:border-rule-strong">
-                  <div className="bg-brand-dark px-5 py-3 text-[14px] font-bold text-white">{sd.liveCalc.title}</div>
-                  <div className="p-5">
-                  <div className="flex items-center justify-between py-1.5 text-[13px]">
-                    <span className="text-ink-2">{sd.liveCalc.purchase}</span>
-                    <span className="font-semibold text-ink">{formatCurrency(numPurchase)}</span>
-                  </div>
-                  <div className="flex items-center justify-between py-1.5 text-[13px]">
-                    <span className="text-ink-2">{sd.liveCalc.loan}</span>
-                    <span className="font-semibold text-ink">{formatCurrency(numLoan)}</span>
-                  </div>
-                  <div className="flex items-center justify-between py-1.5 text-[13px]">
-                    <span className="text-ink-2">{sd.liveCalc.rehab}</span>
-                    <span className="font-semibold text-ink">{formatCurrency(numRehab)}</span>
-                  </div>
-                  <div className="flex items-center justify-between py-1.5 text-[13px]">
-                    <span className="text-ink-2">{sd.liveCalc.arv}</span>
-                    <span className="font-semibold text-green-600 theme-dark:text-green-400">{formatCurrency(numArv)}</span>
-                  </div>
-                  <div className="flex items-center justify-between py-1.5 text-[13px]">
-                    <span className="text-ink-2">{sd.liveCalc.ltv}</span>
-                    <span className="font-semibold text-ink">{ltv > 0 ? `${ltv}%` : "—"}</span>
-                  </div>
-                  <div className="mt-2 flex items-center justify-between border-t border-rule pt-3 text-[13px]">
-                    <span className="font-bold text-ink">{sd.liveCalc.monthly.replace("{rate}", `${selectedRate}%`)}</span>
-                    <span className="text-[15px] font-bold text-accent">{formatCurrency(estimatedMonthly)}</span>
-                  </div>
-                  {ltv > 75 && (
-                    <div className="mt-3 rounded-md border border-red-200 bg-red-50 p-2.5 text-[12px] font-semibold text-red-600 theme-dark:border-red-900/50 theme-dark:bg-red-900/20 theme-dark:text-red-400">
-                      {sd.liveCalc.warning}
-                    </div>
-                  )}
-                  </div>
-                </div>
-
-              </PlainCard>
-            </div>
-          )}
-
-          {/* PASO 4: Review & Post */}
-          {step === 4 && (
-            <div className="animate-in fade-in duration-300">
-              
-              <div className="mb-4 flex items-start gap-3 rounded-lg border border-accent/30 bg-accent-soft p-3.5 sm:p-4">
+              <div className="flex items-start gap-3 rounded-lg border border-accent/30 bg-accent-soft p-3.5 sm:p-4">
                 <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-accent text-white">
-                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 3C4.5 3 1.5 8 1.5 8s3 5 6.5 5 6.5-5 6.5-5-3-5-6.5-5z" stroke="#fff" strokeWidth="1.3"/><circle cx="8" cy="8" r="2" fill="#fff"/></svg>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3C4.5 3 1.5 8 1.5 8s3 5 6.5 5 6.5-5 6.5-5-3-5-6.5-5z" stroke="#fff" strokeWidth="1.3" /><circle cx="8" cy="8" r="2" fill="#fff" /></svg>
                 </div>
                 <div className="text-[13px] leading-[1.6] text-ink">
-                  <strong className="font-bold">{sd.review.visTitle}</strong><br/>
-                  <span className="text-[11px] text-ink-2">{sd.review.visSub}</span>
+                  <strong className="font-bold">{c.review.visTitle}</strong>
+                  <br />
+                  <span className="text-[11.5px] text-ink-2">{c.review.visSub}</span>
                 </div>
               </div>
 
-              <PlainCard title={sd.review.title} sub={sd.review.sub}>
-
+              <PlainCard title={sd.review.title}>
                 <div className="mb-5">
-                  <div className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.7px] text-ink-2">{sd.review.secType}</div>
-                  <div className="flex items-center justify-between border-b border-surface-2 py-2">
-                    <span className="text-[13px] text-ink-2">{sd.review.type}</span>
-                    <span className="text-[13px] font-semibold text-ink">{loanTypeLabels[formData.loanType]} <span className="ml-2 cursor-pointer text-[11px] font-semibold text-accent hover:underline" onClick={() => setStep(1)}>{sd.review.edit}</span></span>
-                  </div>
-                  <div className="flex items-center justify-between py-2">
-                    <span className="text-[13px] text-ink-2">{sd.review.term}</span>
-                    <span className="text-[13px] font-semibold text-ink">{sd.financials.terms[formData.term]}</span>
-                  </div>
-                </div>
-
-                <div className="mb-5">
-                  <div className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.7px] text-ink-2">{sd.review.secProp}</div>
-                  <div className="flex items-center justify-between border-b border-surface-2 py-2">
-                    <span className="text-[13px] text-ink-2">{sd.review.address}</span>
-                    <span className="text-[13px] font-semibold text-ink">{formData.address || "N/A"}, {formData.city} {formData.state} <span className="ml-2 cursor-pointer text-[11px] font-semibold text-accent hover:underline" onClick={() => setStep(2)}>{sd.review.edit}</span></span>
-                  </div>
-                  <div className="flex items-center justify-between border-b border-surface-2 py-2">
-                    <span className="text-[13px] text-ink-2">{sd.review.type}</span>
-                    <span className="text-[13px] font-semibold text-ink">{sd.property.propTypes[formData.propertyType]}</span>
-                  </div>
-                  <div className="flex items-center justify-between py-2">
-                    <span className="text-[13px] text-ink-2">{sd.review.condition}</span>
-                    <span className="text-[13px] font-semibold text-ink">{sd.property.conditions[formData.condition]}</span>
-                  </div>
-                </div>
-
-                <div className="mb-5">
-                  <div className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.7px] text-ink-2">{sd.review.secFin}</div>
-                  <div className="flex items-center justify-between border-b border-surface-2 py-2">
-                    <span className="text-[13px] text-ink-2">{sd.financials.purchasePrice}</span>
-                    <span className="text-[13px] font-semibold text-ink">{formatCurrency(numPurchase)} <span className="ml-2 cursor-pointer text-[11px] font-semibold text-accent hover:underline" onClick={() => setStep(3)}>{sd.review.edit}</span></span>
-                  </div>
-                  <div className="flex items-center justify-between border-b border-surface-2 py-2">
-                    <span className="text-[13px] text-ink-2">{sd.financials.loanAmount}</span>
-                    <span className="text-[13px] font-semibold text-ink">{formatCurrency(numLoan)}</span>
-                  </div>
-                  <div className="flex items-center justify-between border-b border-surface-2 py-2">
-                    <span className="text-[13px] text-ink-2">{sd.financials.arv}</span>
-                    <span className="text-[13px] font-semibold text-ink">{formatCurrency(numArv)}</span>
-                  </div>
-                  <div className="flex items-center justify-between border-b border-surface-2 py-2">
-                    <span className="text-[13px] text-ink-2">{sd.financials.rehab}</span>
-                    <span className="text-[13px] font-semibold text-ink">{formatCurrency(numRehab)}</span>
-                  </div>
-                  <div className="flex items-center justify-between border-b border-surface-2 py-2">
-                    <span className="text-[13px] text-ink-2">{sd.review.ltv}</span>
-                    <span className="text-[13px] font-semibold text-ink">{ltv}%</span>
-                  </div>
-                  <div className="flex items-center justify-between border-b border-surface-2 py-2">
-                    <span className="text-[13px] text-ink-2">{sd.review.maxRate}</span>
-                    <span className="text-[13px] font-semibold text-ink">{sd.financials.maxRates[formData.rate]}</span>
-                  </div>
-                  <div className="flex items-center justify-between py-2">
-                    <span className="text-[13px] text-ink-2">{sd.review.exitStrategy}</span>
-                    <span className="text-[13px] font-semibold text-ink">{sd.financials.exits[formData.exitStrategy]}</span>
-                  </div>
-                </div>
-
-                <div className="mb-5">
-                  <div className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.7px] text-ink-2">{sd.review.secBiz}</div>
-                  <div className="flex items-center justify-between border-b border-surface-2 py-2">
-                    <span className="text-[13px] text-ink-2">{sd.review.entity}</span>
-                    <span className="text-[13px] font-semibold text-ink">Memphis Realty LLC</span>
-                  </div>
-                  <div className="flex items-center justify-between border-b border-surface-2 py-2">
-                    <span className="text-[13px] text-ink-2">{sd.review.states}</span>
-                    <span className="text-[13px] font-semibold text-ink">TN, MS, AR</span>
-                  </div>
-                  <div className="flex items-center justify-between py-2">
-                    <span className="text-[13px] text-ink-2">{sd.review.verification}</span>
-                    <span className="text-[13px] font-semibold text-amber">{sd.review.unverified}</span>
-                  </div>
-                </div>
-                <div className="mb-5">
-                  <div className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.7px] text-ink-2">
-                    {sd.review.photosTitle}
-                  </div>
+                  <div className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.7px] text-ink-2">{sd.review.photosTitle}</div>
                   <FileDropzone files={files} onChange={setFiles} isEs={lang === "es"} disabled={isSubmitting} />
                 </div>
                 {postError && <FormMessage type="error" className="mb-3">{postError}</FormMessage>}
-                <button 
+                <button
+                  type="button"
                   onClick={() => handlePostDeal(false)}
                   disabled={isSubmitting}
-                  className="w-full rounded-lg bg-accent p-3.5 text-[15px] font-extrabold tracking-tight text-white transition-colors hover:bg-[#4f46e5] disabled:opacity-50 cursor-pointer"
+                  className="w-full cursor-pointer rounded-lg bg-accent p-3.5 text-[15px] font-extrabold tracking-tight text-white transition-colors hover:bg-[#4f46e5] disabled:opacity-50"
                 >
                   {isSubmitting ? sd.review.processing : sd.review.btnPost}
                 </button>
-                <button 
+                <button
+                  type="button"
                   onClick={() => handlePostDeal(true)}
                   disabled={isSubmitting}
-                  className="mt-3 w-full rounded-lg bg-surface-2 border border-rule-strong p-3.5 text-[15px] font-extrabold tracking-tight text-ink-2 transition-colors hover:bg-rule disabled:opacity-50 cursor-pointer"
+                  className="mt-3 w-full cursor-pointer rounded-lg border border-rule-strong bg-surface-2 p-3.5 text-[15px] font-extrabold tracking-tight text-ink-2 transition-colors hover:bg-rule disabled:opacity-50"
                 >
                   {isSubmitting ? sd.review.processing : sd.review.btnDraft}
                 </button>
-                <div className="mt-2.5 text-center text-[11px] leading-[1.6] text-ink-2 whitespace-pre-line">
-                  {sd.review.postNote}
-                </div>
+                <div className="mt-2.5 whitespace-pre-line text-center text-[11px] leading-[1.6] text-ink-2">{sd.review.postNote}</div>
               </PlainCard>
             </div>
           )}
 
           <ActionCard
             step={step}
-            title={ui.guide[step - 1].title}
-            line={ui.guide[step - 1].line}
+            pose={POSE_BY_STEP[step - 1]}
+            title={guide.title}
+            line={guide.line}
             backLabel={sd.actions.back}
-            nextLabel={ui.next.replace("{step}", sd.steps[Math.min(step, sd.steps.length - 1)])}
+            nextLabel={step < 5 ? fill(c.next, { step: c.steps[step] }) : c.reviewDraft}
             onBack={handlePrev}
             onNext={handleNext}
             showBack={step > 1}
-            showNext={step < 4}
-            lendyAlt={step === 4 ? ui.lendyScoutAlt : ui.lendyAlt}
+            showNext={!isReview}
+            lendyAlt={isReview ? c.lendyScoutAlt : c.lendyAlt}
           />
         </div>
-      </main>
+      </div>
     </div>
   );
 }
