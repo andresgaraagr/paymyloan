@@ -38,7 +38,11 @@ function RegisterContent() {
   // ?ref=CODIGO de un afiliado: se valida para avisar; un codigo invalido se ignora (igual que en el back).
   const [refCode, setRefCode] = useState<string | null>(null);
   useEffect(() => {
-    const code = new URLSearchParams(window.location.search).get("ref")?.trim();
+    const params = new URLSearchParams(window.location.search);
+    // /signup?role=lender abre en modo prestamista (handoff v1.2, NB-36); ?role=borrower, en modo prestatario.
+    const role = params.get("role");
+    if (role === "lender" || role === "borrower") setIntent(role);
+    const code = params.get("ref")?.trim();
     if (!code) return;
     fetch(API_ROUTES.affiliates.validate(code))
       .then((r) => r.json())
@@ -217,6 +221,11 @@ function RegisterContent() {
                 })}
               </div>
               <div className="-mt-3 mb-4"><FieldError id="register-intent-error" message={errores.intent} /></div>
+              {intent && (
+                <p className="-mt-2 mb-4 rounded-[7px] bg-surface-2 px-3 py-2 text-[12px] leading-[1.6] text-ink-2" data-testid="register-price-note">
+                  {intent === "borrower" ? f.priceBorrower : f.priceLender}
+                </p>
+              )}
 
               <div className="mb-3.5 grid grid-cols-2 gap-3">
                 <div>
@@ -255,7 +264,7 @@ function RegisterContent() {
               )}
 
               <button type="submit" disabled={estado === "enviando"} className="mt-1 w-full rounded-[6px] bg-accent px-3 py-[11px] text-[14px] font-bold text-white transition-colors hover:bg-blue-700 disabled:opacity-50">
-                {estado === "enviando" ? f.submitting : f.submit}
+                {estado === "enviando" ? f.submitting : intent === "borrower" ? f.submitBorrower : intent === "lender" ? f.submitLender : f.submit}
               </button>
 
               <div className="my-[18px] flex items-center gap-3">

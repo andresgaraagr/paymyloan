@@ -3,7 +3,12 @@ import type { auth as Es } from "../es/auth";
 export const auth: typeof Es = {
   form: {
     title: "Create your account",
-    subtitle: "Free to join. No credit card required.",
+    subtitle: "Create your account to start your 1st deal or join as a lender.",
+    // v1.2 handoff (6-nov demo) + v1.14 catalog. The $99 is {subPrice} (sent by the back).
+    priceBorrower: "$1/mo until your first loan pitch, then {subPrice}/mo. Card required on the next step. Cancel anytime before your charge date.",
+    priceLender: "Lenders have No Current Monthly Cost. No card required.",
+    submitBorrower: "Start your 1st Deal 👊",
+    submitLender: "Create my lender account",
     intents: [
       { value: "borrower", label: "I have a deal", hint: "Borrower" },
       { value: "lender", label: "I have capital", hint: "Lender" }
