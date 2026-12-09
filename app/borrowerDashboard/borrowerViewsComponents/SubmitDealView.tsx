@@ -125,7 +125,7 @@ export default function SubmitDealView() {
       rcType.current = null;
       lastQuery.current = "";
       setLookupFilled(false);
-      setD((prev) => ({ ...prev, beds: "", baths: "", sqft: "", yearBuilt: "", lotSize: "", sale: "", propertyType: 0 }));
+      setD((prev) => ({ ...prev, beds: "", baths: "", sqft: "", yearBuilt: "", lotSize: "", sale: "", propertyType: null }));
     }
     setSubmittedAddress(q);
     setLookupTrigger((prev) => prev + 1);

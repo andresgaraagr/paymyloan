@@ -72,7 +72,7 @@ export default function LenderPreview({ d, photos, c, lang, note }: { d: DealDra
           {stat(c.property.sqft, d.sqft ? fmtNum(num(d.sqft)) : "")}
           {stat(c.property.yearBuilt, d.yearBuilt)}
           {stat(c.property.lotSize, known(lot) ? d.lotSize.trim() : "")}
-          {stat(c.property.propType, c.property.propTypes[d.propertyType] ?? "")}
+          {stat(c.property.propType, d.propertyType === null ? "" : c.property.propTypes[d.propertyType] ?? "")}
         </div>
         <figure className="min-w-0">
           {primary ? (

@@ -44,7 +44,7 @@ export type DealDraft = {
   sqft: string;
   yearBuilt: string;
   lotSize: string;
-  propertyType: number;
+  propertyType: number | null; // índice de PROP_TYPE_ENUM; null = sin definir
   comps: Comp[];
   purchase: string;
   rehab: string;
@@ -72,14 +72,14 @@ export const emptyDraft = (): DealDraft => ({
   city: "",
   state: "",
   zip: "",
-  status: "contract",
-  plan: "flip",
+  status: "",
+  plan: "",
   beds: "",
   baths: "",
   sqft: "",
   yearBuilt: "",
   lotSize: "",
-  propertyType: 0,
+  propertyType: null,
   comps: [],
   purchase: "",
   rehab: "",
@@ -201,7 +201,7 @@ export function funding(d: DealDraft): Funding {
   const release = ex(d.initialRelease);
   const rehabAtClosing = rf === null ? null : d.mode === "closing" ? rf : d.mode === "draws" ? release : null;
   const totalAtClosing = applied !== null && rehabAtClosing !== null ? applied + rehabAtClosing : applied;
-  const holdback = rf === null ? null : d.mode === "draws" ? Math.max(0, rf - (release ?? 0)) : d.mode === "closing" ? 0 : null;
+  const holdback = rf === null ? null : d.mode === "draws" ? (release === null ? null : Math.max(0, rf - release)) : d.mode === "closing" ? 0 : null;
   const missing: ("closingCosts" | "points")[] = [];
   if (!known(C)) missing.push("closingCosts");
   if (!known(pts)) missing.push("points");
@@ -245,7 +245,7 @@ export function projection(d: DealDraft): Projection {
 
 export type StepErrors = Partial<Record<string, string>>;
 type ErrCopy = {
-  address: string; city: string; state: string; zip: string; plan: string; number: string; yearBuilt: string; lotSize: string;
+  address: string; city: string; state: string; zip: string; plan: string; propType: string; number: string; yearBuilt: string; lotSize: string;
   purchase: string; rehab: string; loan: string; points: string; months: string; bio: string;
 };
 
@@ -268,6 +268,7 @@ export function validateStep(step: number, d: DealDraft, e: ErrCopy): StepErrors
     if (y !== null && (!known(y) || !Number.isInteger(y) || y < 1800 || y > new Date().getFullYear() + 2)) out.yearBuilt = e.yearBuilt;
     const lot = lotSizeToSqft(d.lotSize);
     if (lot !== null && !known(lot)) out.lotSize = e.lotSize;
+    if (d.propertyType === null) out.propertyType = e.propType; // la API exige propertyType
   }
   if (step === 4) {
     const p = num(d.purchase), r = num(d.rehab), l = num(d.loan), pts = num(d.points), m = num(d.months);
@@ -287,7 +288,7 @@ export function validateStep(step: number, d: DealDraft, e: ErrCopy): StepErrors
 /** 👊 en cada pestaña: el paso tiene lo mínimo para el deck. */
 export function stepsDone(d: DealDraft, photos: number): boolean[] {
   const v1 = Object.keys(validateStep(1, d, {} as ErrCopy)).length === 0;
-  const v2 = photos > 0 || [d.beds, d.baths, d.sqft, d.yearBuilt, d.lotSize].some((x) => x.trim());
+  const v2 = Object.keys(validateStep(2, d, {} as ErrCopy)).length === 0 && (photos > 0 || [d.beds, d.baths, d.sqft, d.yearBuilt, d.lotSize].some((x) => x.trim()));
   const v3 = d.comps.some((c) => c.use);
   const v4 = Object.keys(validateStep(4, d, {} as ErrCopy)).length === 0;
   const v5 = Boolean(d.market.trim() || d.bio.trim() || Object.values(d.strategies).some(Boolean));
@@ -310,7 +311,8 @@ export function toLoanRequestPayload(d: DealDraft, opts: { lookupPropertyType: s
     city: d.city.trim(),
     state: d.state.trim().toUpperCase(),
     postalCode: d.zip.trim(),
-    propertyType: (!opts.propertyTypeTouched && opts.lookupPropertyType) || PROP_TYPE_ENUM[d.propertyType] || "SINGLE_FAMILY",
+    // Sin valor por defecto: el tipo viene del lookup o de lo que elige el usuario (validado en el paso 2).
+    propertyType: (!opts.propertyTypeTouched && opts.lookupPropertyType) || (d.propertyType === null ? undefined : PROP_TYPE_ENUM[d.propertyType]),
     bedrooms: int(d.beds),
     bathrooms: dec(d.baths),
     squareFootage: int(d.sqft),
@@ -320,7 +322,7 @@ export function toLoanRequestPayload(d: DealDraft, opts: { lookupPropertyType: s
   };
   return {
     property: Object.fromEntries(Object.entries(property).filter(([, v]) => v !== undefined && v !== "")),
-    projectType: PLAN_TO_PROJECT[(d.plan || "flip") as ExitPlan],
+    projectType: d.plan ? PLAN_TO_PROJECT[d.plan] : undefined, // el paso 1 exige el plan
     purchasePrice: dec(d.purchase),
     rehabAmount: dec(d.rehab),
     totalLoanAmountRequested: dec(d.loan),

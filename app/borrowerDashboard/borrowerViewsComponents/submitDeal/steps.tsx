@@ -44,7 +44,7 @@ export function AddressStep({ d, set, errors, c, addressInput, mapSlot }: StepPr
             {(a) => <input id={a.id} type="text" value={d.city} onChange={(e) => set("city", e.target.value)} autoComplete="address-level2" aria-describedby={a.describedBy} aria-invalid={a.invalid || undefined} className={INPUT} />}
           </Field>
           <Field label={c.address.state} error={errors.state}>
-            {(a) => <input id={a.id} type="text" value={d.state} maxLength={2} placeholder={c.address.statePh} onChange={(e) => set("state", e.target.value.toUpperCase())} autoComplete="address-level1" aria-describedby={a.describedBy} aria-invalid={a.invalid || undefined} className={`${INPUT} uppercase`} />}
+            {(a) => <input id={a.id} type="text" value={d.state} maxLength={2} onChange={(e) => set("state", e.target.value.toUpperCase())} autoComplete="address-level1" aria-describedby={a.describedBy} aria-invalid={a.invalid || undefined} className={`${INPUT} uppercase`} />}
           </Field>
           <Field label={c.address.zip} error={errors.zip}>
             {(a) => <input id={a.id} type="text" value={d.zip} inputMode="numeric" onChange={(e) => set("zip", e.target.value)} autoComplete="postal-code" aria-describedby={a.describedBy} aria-invalid={a.invalid || undefined} className={INPUT} />}
@@ -104,9 +104,10 @@ export function PropertyStep({ d, set, errors, c, lookupNote, photos }: StepProp
         <Field label={p.lotSize} help={p.lotSizeHint} error={errors.lotSize}>
           {(a) => <input id={a.id} type="text" value={d.lotSize} onChange={(e) => set("lotSize", e.target.value)} aria-describedby={a.describedBy} aria-invalid={a.invalid || undefined} className={INPUT} />}
         </Field>
-        <Field label={p.propType}>
+        <Field label={p.propType} error={errors.propertyType}>
           {(a) => (
-            <select id={a.id} value={d.propertyType} onChange={(e) => set("propertyType", Number(e.target.value))} className={SELECT}>
+            <select id={a.id} value={d.propertyType ?? ""} onChange={(e) => set("propertyType", e.target.value === "" ? null : Number(e.target.value))} aria-describedby={a.describedBy} aria-invalid={a.invalid || undefined} className={SELECT}>
+              <option value="">{p.propTypeNone}</option>
               {p.propTypes.map((o, i) => <option key={o} value={i}>{o}</option>)}
             </select>
           )}
@@ -254,7 +255,8 @@ function SliderField({ k, d, set, error, c }: { k: SliderKey; d: DealDraft; set:
   const raw = d[k];
   const v = num(raw);
   const a = appeal(k, raw, d.plan);
-  const status = a === "green-min" ? p.appeal.min : a === "green-range" ? p.appeal.range : a === "yellow" ? p.appeal.yellow : a === "error" ? p.appeal.error : "";
+  const unset = v === null;
+  const status = unset ? p.notSupplied : a === "green-min" ? p.appeal.min : a === "green-range" ? p.appeal.range : a === "yellow" ? p.appeal.yellow : a === "error" ? p.appeal.error : "";
   const label = k === "rate" ? p.rate : k === "points" ? p.points : p.months;
   const rangeVal = known(v) ? Math.min(cfg.max, Math.max(cfg.min, v)) : cfg.min;
   return (
@@ -271,7 +273,9 @@ function SliderField({ k, d, set, error, c }: { k: SliderKey; d: DealDraft; set:
             onChange={(e) => set(k, e.target.value)}
             aria-label={p.sliderAria[k]}
             aria-valuetext={known(v) ? raw : p.notSupplied}
-            className="mt-2 w-full cursor-pointer accent-[#635bff]"
+            data-unset={unset || undefined}
+            // En blanco = "no informado": el control se ve neutro (gris), sin un valor de ejemplo.
+            className={`mt-2 w-full cursor-pointer ${unset ? "accent-[#9aa4b2] opacity-60" : "accent-[#635bff]"}`}
           />
           <div className="flex justify-between text-[11px] text-ink-2" aria-hidden="true"><span>{p.bounds[k][0]}</span><span>{p.bounds[k][1]}</span></div>
           <p aria-live="polite" className={`min-h-[16px] text-[12px] font-bold ${TONE[a]}`}>{status}</p>
@@ -428,7 +432,7 @@ export function ProfileStep({ d, set, errors, c }: StepProps) {
     <PlainCard title={p.title} sub={p.privacy}>
       <div className="grid gap-4 sm:grid-cols-3">
         <Field label={p.market}>
-          {(a) => <input id={a.id} type="text" value={d.market} placeholder={p.marketPh} onChange={(e) => set("market", e.target.value)} className={INPUT} />}
+          {(a) => <input id={a.id} type="text" value={d.market} onChange={(e) => set("market", e.target.value)} className={INPUT} />}
         </Field>
         <Field label={p.bio} error={errors.bio} help={fill(p.bioCount, { n: d.bio.length, max: BIO_MAX })}>
           {(a) => <textarea id={a.id} rows={4} value={d.bio} onChange={(e) => set("bio", e.target.value)} aria-describedby={a.describedBy} aria-invalid={a.invalid || undefined} className={`${INPUT} resize-y`} />}
