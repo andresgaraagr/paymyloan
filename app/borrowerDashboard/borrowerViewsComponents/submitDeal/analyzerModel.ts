@@ -17,8 +17,12 @@ export const PLAN_TO_PROJECT: Record<ExitPlan, ProjectType> = { flip: "FIX_AND_F
 export const PROP_TYPE_ENUM = ["SINGLE_FAMILY", "MULTI_FAMILY", "CONDO", "TOWNHOUSE", "COMMERCIAL", "LAND", "OTHER"] as const;
 export type PropTypeEnum = (typeof PROP_TYPE_ENUM)[number];
 
+/** `suggested` = de Scout (PB-016, aún sin back); `manual` = agregado por el usuario. */
+export type CompSource = "suggested" | "manual";
+
 export type Comp = {
   id: string;
+  source: CompSource;
   address: string;
   beds: string;
   baths: string;

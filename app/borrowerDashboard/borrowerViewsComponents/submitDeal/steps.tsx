@@ -3,6 +3,7 @@
 // Pasos 1–5 del Deal Analyzer (handoff UI-02 v1.4, screens 01–05). Solo presentación:
 // el estado (DealDraft), la validación y el envío viven en SubmitDealView.
 import { useId, useState, type FormEvent, type ReactNode } from "react";
+import type { SuggestedCompsResult } from "./suggestedComps";
 import type { dealAnalyzer } from "@/content/es/dealAnalyzer";
 import { BandCard, PlainCard } from "./AnalyzerChrome";
 import { Field, FieldError, MoneyInput, ChoiceButton, INPUT, SELECT, HELP, LABEL, SMALL_BTN, fmtMoney, fmtNum, fill } from "./fields";
@@ -135,7 +136,7 @@ export const fmtDate = (iso: string, lang: string) => {
 
 const blankComp = { address: "", beds: "", baths: "", sqft: "", miles: "", dom: "", soldDate: "", price: "" };
 
-export function CompsStep({ d, set, c, lang }: StepProps & { lang: string }) {
+export function CompsStep({ d, set, c, lang, suggested }: StepProps & { lang: string; suggested: SuggestedCompsResult | "loading" | null }) {
   const k = c.comps;
   const [form, setForm] = useState(blankComp);
   const [err, setErr] = useState<{ address?: string; price?: string; number?: string }>({});
@@ -152,7 +153,7 @@ export function CompsStep({ d, set, c, lang }: StepProps & { lang: string }) {
     if (bad) next.number = c.errors.number;
     setErr(next);
     if (Object.keys(next).length) return;
-    set("comps", [...d.comps, { ...form, address: form.address.trim(), id: `c${Date.now().toString(36)}${d.comps.length}`, use: true }]);
+    set("comps", [...d.comps, { ...form, address: form.address.trim(), id: `c${Date.now().toString(36)}${d.comps.length}`, source: "manual", use: true }]);
     setForm(blankComp);
   };
   const th = "whitespace-nowrap px-3 py-2.5 text-left text-[11px] font-bold uppercase tracking-[0.5px] text-ink-2";
@@ -169,12 +170,25 @@ export function CompsStep({ d, set, c, lang }: StepProps & { lang: string }) {
   return (
     <BandCard title={k.title} aside={<span className="shrink-0 rounded-full bg-white/15 px-3 py-1 text-[12px] font-bold text-white">{fill(k.selectedCount, { n: selected })}</span>}>
       <p className="mb-4 text-[13px] text-ink-2">{k.sub}</p>
-      <div className="max-w-full overflow-x-auto rounded-lg border border-rule" tabIndex={0} role="region" aria-label={k.title}>
-        <table className="w-full min-w-[820px] border-collapse">
+      {/* Comps sugeridos por Scout (PB-016). Mientras no exista el endpoint, solo este aviso. */}
+      {suggested !== null && (suggested === "loading" || suggested.status === "unavailable" || suggested.comps.length === 0) && (
+        <div role="status" className="mb-4 flex items-center gap-3 rounded-lg border border-dashed border-rule-strong bg-surface-2 px-4 py-3">
+          <span aria-hidden="true" className="text-[20px]">🐾</span>
+          <p className="text-[13px] font-semibold text-ink">
+            {suggested === "loading" ? k.suggested.loading : suggested.status === "unavailable" ? k.suggested.unavailable : k.suggested.none}
+          </p>
+        </div>
+      )}
+      {d.comps.length === 0 && suggested === null && <p className="mb-4 text-[13px] text-ink-2">{k.empty}</p>}
+      {/* Sin comps no se muestra la tabla vacía: el aviso de arriba ya lo explica (y en móvil no queda fuera de vista). */}
+      {d.comps.length > 0 && (
+      <div className="relative max-w-full overflow-x-auto rounded-lg border border-rule" tabIndex={0} role="region" aria-label={k.title}>
+        <table className="w-full min-w-[900px] border-collapse">
           <thead className="bg-surface-2">
             <tr>
               <th scope="col" className={th}>{k.cols.use}</th>
               <th scope="col" className={th}>{k.cols.address}</th>
+              <th scope="col" className={th}>{k.cols.source}</th>
               <th scope="col" className={th}>{k.cols.bedBath}</th>
               <th scope="col" className={th}>{k.cols.sqft}</th>
               <th scope="col" className={th}>{k.cols.miles}</th>
@@ -186,15 +200,15 @@ export function CompsStep({ d, set, c, lang }: StepProps & { lang: string }) {
             </tr>
           </thead>
           <tbody>
-            {d.comps.length === 0 && (
-              <tr><td colSpan={10} className="px-3 py-6 text-center text-[13px] text-ink-2">{k.empty}</td></tr>
-            )}
             {d.comps.map((x) => (
               <tr key={x.id} className={`border-t border-rule ${x.use ? "" : "opacity-70"}`}>
                 <td className={td}>
                   <input type="checkbox" checked={x.use} onChange={(e) => update(x.id, { use: e.target.checked })} aria-label={fill(k.selectAria, { address: x.address })} className="h-4 w-4 cursor-pointer accent-[#635bff]" />
                 </td>
                 <td className={td}><span className="flex items-center gap-2.5"><HouseThumb /><span className="font-semibold">{x.address}</span></span></td>
+                <td className={td}>
+                  <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${x.source === "suggested" ? "bg-accent-soft text-ink" : "border border-rule-strong text-ink-2"}`}>{k.source[x.source]}</span>
+                </td>
                 <td className={td}>{x.beds || "—"}/{x.baths || "—"}</td>
                 <td className={td}>{fmtNum(num(x.sqft))}</td>
                 <td className={td}>{x.miles ? fmtNum(num(x.miles), 2) : "—"}</td>
@@ -208,17 +222,16 @@ export function CompsStep({ d, set, c, lang }: StepProps & { lang: string }) {
               </tr>
             ))}
           </tbody>
-          {d.comps.length > 0 && (
             <tfoot>
               <tr className="border-t-2 border-rule-strong bg-surface-2">
-                <td colSpan={8} className={`${td} font-bold`}>{k.median}</td>
+                <td colSpan={9} className={`${td} font-bold`}>{k.median}</td>
                 <td className={`${td} text-right text-[14px] font-extrabold`}>{fmtMoney(med)}</td>
                 <td />
               </tr>
             </tfoot>
-          )}
         </table>
       </div>
+      )}
 
       <details className="group mt-4 rounded-lg border border-rule-strong bg-surface-2">
         <summary className="cursor-pointer list-none px-4 py-3 text-[14px] font-bold text-ink [&::-webkit-details-marker]:hidden">

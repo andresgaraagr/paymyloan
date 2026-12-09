@@ -18,6 +18,7 @@ import { StepTabs, PlainCard, ActionCard, PreviewToggle } from "./submitDeal/Ana
 import { AddressStep, PropertyStep, CompsStep, ProfitStep, ProfileStep, type SetField } from "./submitDeal/steps";
 import PhotoPicker from "./submitDeal/PhotoPicker";
 import LenderPreview from "./submitDeal/LenderPreview";
+import { fetchSuggestedComps, type SuggestedCompsResult } from "./submitDeal/suggestedComps";
 import { INPUT, fill } from "./submitDeal/fields";
 import {
   emptyDraft, validateStep, stepsDone, toLoanRequestPayload, PROP_TYPE_ENUM,
@@ -229,6 +230,23 @@ export default function SubmitDealView() {
   };
   /* eslint-enable @typescript-eslint/no-explicit-any */
 
+  // ---- Comps sugeridos por Scout (PB-016). Hoy el adaptador responde "no disponible todavía". ----
+  const [suggested, setSuggested] = useState<SuggestedCompsResult | "loading" | null>(null);
+  const suggestKey = useRef("");
+  const loadSuggested = async () => {
+    const cur = dRef.current;
+    const key = [cur.address, cur.city, cur.state, cur.zip].join("|").toLowerCase();
+    if (key === suggestKey.current) return;
+    suggestKey.current = key;
+    setSuggested("loading");
+    // propertyId: la Property del back se crea junto con el LoanRequest, al publicar o guardar borrador.
+    const res = await fetchSuggestedComps({ propertyId: null, address: cur.address, city: cur.city, state: cur.state, zip: cur.zip });
+    if (suggestKey.current !== key) return;
+    setSuggested(res);
+    // Sugeridos nuevos reemplazan a los anteriores; los manuales se quedan.
+    if (res.status === "ok") setD((prev) => ({ ...prev, comps: [...res.comps, ...prev.comps.filter((x) => x.source === "manual")] }));
+  };
+
   // ---- Navegación con validación por paso (errores en línea) ----
   const focusFirstError = () => {
     requestAnimationFrame(() => {
@@ -245,6 +263,7 @@ export default function SubmitDealView() {
     setTopError("");
     setStep(n);
     scrollTop();
+    if (n === 3) loadSuggested();
   };
   const handleNext = () => {
     if (step >= REVIEW) return;
@@ -398,7 +417,7 @@ export default function SubmitDealView() {
               <PropertyStep {...stepProps} lookupNote={lookupFilled} photos={<PhotoPicker photos={photos} onChange={setPhotos} c={c} />} />
             </form>
           )}
-          {!showDeck && step === 3 && <CompsStep {...stepProps} lang={lang} />}
+          {!showDeck && step === 3 && <CompsStep {...stepProps} lang={lang} suggested={suggested} />}
           {!showDeck && step === 4 && (
             <form noValidate onSubmit={prevent}>
               <ProfitStep {...stepProps} />

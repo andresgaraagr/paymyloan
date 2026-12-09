@@ -108,7 +108,7 @@ export default function LenderPreview({ d, photos, c, lang, note }: { d: DealDra
             <span>{c.comps.median}</span><span className="font-extrabold">{fmtMoney(med)}</span>
           </li>
         </ol>
-        <div className="hidden max-w-full overflow-x-auto sm:block" tabIndex={0} role="region" aria-label={k.comps}>
+        <div className="relative hidden max-w-full overflow-x-auto sm:block" tabIndex={0} role="region" aria-label={k.comps}>
           <table className="w-full min-w-[470px] border-collapse text-[12.5px]">
             <thead>
               <tr className="text-left text-[10.5px] font-bold uppercase tracking-[0.5px] text-ink-2">
