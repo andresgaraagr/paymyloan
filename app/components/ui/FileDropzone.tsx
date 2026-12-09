@@ -49,7 +49,7 @@ export default function FileDropzone({ files, onChange, isEs = true, disabled }:
         <div className="text-[14px] font-semibold text-ink">
           {isEs ? "Arrastra archivos aquí o haz clic para seleccionarlos" : "Drag files here or click to select"}
         </div>
-        <div className="mt-1 text-[12px] text-ink-3">
+        <div className="mt-1 text-[12px] text-ink-2">
           {isEs ? "PDF, JPG, PNG, WEBP, HEIC · máx. 10 MB · hasta 10 archivos" : "PDF, JPG, PNG, WEBP, HEIC · max 10 MB · up to 10 files"}
         </div>
         <input
@@ -66,7 +66,7 @@ export default function FileDropzone({ files, onChange, isEs = true, disabled }:
         <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {files.map((f, i) => (
             <li key={`${f.name}-${i}`} className="relative rounded-lg border border-rule bg-bg p-2">
-              <div className="flex h-20 items-center justify-center overflow-hidden rounded bg-surface-2 text-[11px] font-bold text-ink-3">
+              <div className="flex h-20 items-center justify-center overflow-hidden rounded bg-surface-2 text-[11px] font-bold text-ink-2">
                 {previews[i] ? <img src={previews[i]!} alt={f.name} className="h-full w-full object-cover" /> : f.type === "application/pdf" ? "PDF" : "IMG"}
               </div>
               <div className="mt-1 truncate text-[11px] text-ink-2" title={f.name}>{f.name}</div>
