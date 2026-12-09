@@ -128,7 +128,7 @@ export const borrower = {
       table: { fee: "Tarifa", amount: "Monto", when: "Cuando se debe" },
       items: [
         { name: "Suscripcion mensual", amt: "{subPrice}/mes", when: "Mensual, iniciando al publicar el trato. Exenta si el prestatario tiene un codigo promocional valido o enlace de referido." },
-        { name: "Tarifa de verificacion", amt: "{verifyFee} (unica vez)", when: "Cuando un prestamista solicita verificacion de identidad completa." },
+        { name: "Tarifa del reporte de perfil del prestatario", amt: "{verifyFee} (única vez)", when: "Cuando un prestamista solicita tu reporte de perfil del prestatario y tú lo apruebas." },
         { name: "Tarifa de conexion al prestamista", amt: "1% del prestamo", when: "Al cierre — solo si PML conecto al prestatario con el prestamista. Pagada en el estado de liquidacion." }
       ],
       totalDue: "Total a pagar hoy",

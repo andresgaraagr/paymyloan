@@ -130,7 +130,7 @@ export const borrower: typeof Es = {
       table: { fee: "Fee", amount: "Amount", when: "When due" },
       items: [
         { name: "Monthly subscription", amt: "{subPrice}/mo", when: "Monthly, beginning when deal is posted. Waived if borrower has a valid promo code or affiliate referral link." },
-        { name: "Borrower underwriting fee", amt: "{verifyFee} (one-time)", when: "When a lender requests full identity verification" },
+        { name: "Borrower profile report fee", amt: "{verifyFee} (one-time)", when: "When a lender requests your Borrower profile report and you approve it" },
         { name: "Lender connection fee", amt: "1% of loan amount", when: "At closing — only if PML connected borrower to lender. Paid via settlement statement." }
       ],
       totalDue: "Total due today",
