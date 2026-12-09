@@ -9,7 +9,7 @@ export const admin: typeof Es = {
       activeDeals: "Active deals",
       totalFunded: "Total funded",
       mrr: "MRR",
-      pendingVerif: "Pending verif.",
+      pendingVerif: "Pending reports",
       latePayments: "Late payments",
       thisWeek: "+{n} this week",
       allTime: "All time",

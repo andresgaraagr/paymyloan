@@ -7,7 +7,7 @@ export const admin = {
       activeDeals: "Tratos activos",
       totalFunded: "Total fondeado",
       mrr: "MRR",
-      pendingVerif: "Verif. pendientes",
+      pendingVerif: "Reportes pendientes",
       latePayments: "Pagos atrasados",
       thisWeek: "+{n} esta semana",
       allTime: "Histórico",
