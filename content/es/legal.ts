@@ -173,7 +173,7 @@ export const legal = {
         list: [
           "Suscripción mensual: {subPrice}/mes, que comienza cuando se publica tu trato. Exenta con un código promocional válido o enlace de referido de afiliado.",
           "Tarifa del reporte de perfil del prestatario: {verifyFee} por única vez, cobrada solo cuando un prestamista solicita tu reporte de perfil del prestatario y tú lo apruebas.",
-          "Tarifa de conexión del prestamista: 1% del monto del préstamo, cobrada al cierre en la hoja de liquidación — solo en tratos donde PayMyLoan, LLC conectó al prestatario y al prestamista.",
+          // TODO(v1.14): se quitó la tarifa de conexión del 1%. El texto de reemplazo (tarifa de plataforma) necesita visto bueno de Brenda / abogado.
           "Tarifa de plataforma mensual (solo tratos conectados por PML): 10% del pago de interés mensual realizado al prestamista, cobrada cada mes durante la vida del préstamo — solo en tratos donde PayMyLoan, LLC hizo la introducción. Ejemplo: si tu pago de interés al prestamista es de $1,150, PayMyLoan, LLC cobra $115 de ese monto cada mes. Esta tarifa se divulga en el Acuerdo de Tarifas al publicar el trato.",
           "Tarifa de procesamiento de retiros (Draws): $175 por solicitud, deducidos de los fondos antes de desembolsarlos al prestatario.",
           "Tarifa de extensión: 1% del saldo pendiente del préstamo, cobrada en la hoja de liquidación al cierre de la extensión."

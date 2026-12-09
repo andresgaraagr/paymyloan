@@ -352,9 +352,11 @@ function CommitmentLetterDocContent() {
                   </tr>
                 </tbody>
               </table>
-              <div className="mt-[14px] rounded-[7px] border border-rule-strong bg-accent-soft p-[12px_14px] text-[12px] leading-[1.6] text-accent print:bg-accent-soft">
-                {doc.pmlFeeNote}
-              </div>
+              {doc.pmlFeeNote && (
+                <div className="mt-[14px] rounded-[7px] border border-rule-strong bg-accent-soft p-[12px_14px] text-[12px] leading-[1.6] text-accent print:bg-accent-soft">
+                  {doc.pmlFeeNote}
+                </div>
+              )}
             </div>
 
             {/* Section: Conditions */}

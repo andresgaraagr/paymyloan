@@ -124,7 +124,8 @@ dashboardBorrower: { title: "Borrower Dashboard", subtitle: "Your loans, propert
       footerLegal: "This document is legally binding upon electronic execution by both parties.",
       footerTag: "Built for Main Street, Not Wall Street"
     },
-    pmlFeeNote: "The PML platform fee ($1,150) is payable to PayMyLoan LLC at closing. Wire instructions have been provided directly to the title company. This fee applies because PayMyLoan.ai facilitated the connection between borrower and lender.",
+    // TODO(v1.14): the 1% PML platform fee notice ($1,150 at closing) was removed. The $999 platform fee notice is pending Bossman / Brenda.
+    pmlFeeNote: "",
     conditionsList: [
       "Satisfactory appraisal confirming ARV of no less than $165,000",
       "Evidence of property insurance with lender named as additional insured",
