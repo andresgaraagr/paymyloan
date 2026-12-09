@@ -6,6 +6,7 @@ import { useBorrowerTour } from "@/app/publicDemo/context/borrowerDemo/BorrowerT
 import { useSite } from "@/app/components/layout/SiteShell";
 import { API_ROUTES } from "@/app/lib/endpoints";
 import PropertyMapDemo, { loadMaps, type PinLocationResult } from "./PropertyMapDemo";
+import { ActionCard } from "@/app/borrowerDashboard/borrowerViewsComponents/submitDeal/AnalyzerChrome";
 
 const PROP_TYPE_IDX: Record<string, number> = {
   SINGLE_FAMILY: 0,
@@ -23,6 +24,7 @@ export default function DemoDealAnalyzerForm() {
   const { t, lang } = useSite();
   const isEs = lang === "es";
   const sd = t.submitDeal;
+  const ui = sd.ui;
 
  // Estado local independiente para permitir exploración libre al terminar el tour
   const [step, setStep] = useState(1);
@@ -325,13 +327,17 @@ export default function DemoDealAnalyzerForm() {
   const SELECT = `${INPUT} appearance-none cursor-pointer bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%238898aa%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E')] bg-[length:16px] bg-[right_12px_center] bg-no-repeat pr-8`;
 
   return (
-    <div className="flex flex-1 flex-col pb-[80px]">
+    <div className="flex flex-1 flex-col">
       <main className="flex flex-1 items-start justify-center p-6 sm:p-9">
-        <div className="w-full max-w-[620px]">
+        <div className="w-full min-w-0 max-w-[620px]">
           
           {/* Header */}
           <div className="mb-8">
             <h1 className="mb-1 text-[22px] font-bold tracking-tight text-ink">{isEs ? "Analizador de Tratos" : "Deal Analyzer"}</h1>
+            {/* El indicador "Paso N de 4" vivía en la barra fija inferior; ahora va bajo el título, como en el dashboard */}
+            <p className="mb-1 text-[13px] font-medium text-ink-2">
+              {sd.stepHint.replace("{current}", step.toString()).replace("{total}", "4").replace("{stepName}", sd.steps[step - 1])}
+            </p>
             <p className="text-[14px] text-ink-3">{isEs ? "Ingresa los detalles de tu trato y deja que los prestamistas compitan." : "Enter your deal details and let lenders compete for it."}</p>
           </div>
 
@@ -817,27 +823,24 @@ export default function DemoDealAnalyzerForm() {
             </div>
           )}
 
+
+          {/* Tarjeta de acción con Lendy (mismo patrón que el analyzer del dashboard).
+              Mismos handlers y mismas reglas: Atrás invisible en el paso 1, Siguiente oculto en el 4. */}
+          <ActionCard
+            step={step}
+            title={step === 4 ? ui.demoFinal.title : ui.guide[step - 1].title}
+            line={step === 4 ? ui.demoFinal.line : ui.guide[step - 1].line}
+            backLabel={sd.actions.back}
+            nextLabel={ui.next.replace("{step}", sd.steps[Math.min(step, sd.steps.length - 1)])}
+            onBack={handlePrev}
+            onNext={handleNext}
+            showBack={step > 1}
+            showNext={step < 4}
+            lendyAlt={step === 4 ? ui.lendyScoutAlt : ui.lendyAlt}
+          />
         </div>
     </main>
 
-    {/* Bottom Fixed Bar */}
-    <div className="fixed bottom-0 left-0 md:left-[200px] right-0 z-40 flex items-center justify-between border-t border-rule bg-surface px-8 py-3.5 shadow-sm">
-      <button
-        onClick={handlePrev}
-          className={`rounded-md border border-rule bg-surface px-4 py-2 text-[13px] font-semibold text-ink-2 transition-colors hover:border-ink-3 hover:text-ink ${step === 1 ? "invisible" : ""}`}
-        >
-          {sd.actions.back}
-        </button>
-        <span className="text-[12px] font-medium text-ink-3">
-          {sd.stepHint.replace("{current}", step.toString()).replace("{total}", "4").replace("{stepName}", sd.steps[step - 1])}
-        </span>
-        <button 
-          onClick={handleNext} 
-          className={`rounded-md bg-accent px-6 py-2 text-[13px] font-bold text-white shadow-sm transition-colors hover:bg-blue-700 ${step === 4 ? "hidden" : ""}`}
-        >
-          {step === 3 ? sd.actions.review : sd.actions.continue}
-        </button>
-      </div>
     </div>
   );
 }

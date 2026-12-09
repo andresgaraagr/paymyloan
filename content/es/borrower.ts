@@ -357,6 +357,7 @@ export const borrower = {
         { title: "Tu Pitch Deck está listo.", line: "Revisa todo, agrega fotos y publícalo o guárdalo como borrador." }
       ],
       lendyAlt: "Lendy, tu guía de PML, señala el botón para seguir",
+      demoFinal: { title: "Tu Pitch Deck está listo.", line: "Así verían los prestamistas tu trato. Regístrate para publicarlo de verdad o termina la demo." },
       lendyScoutAlt: "Lendy sentada en una banca con Scout, su perro, mientras revisas tu trato"
     },
     actions: { back: "← Atrás", continue: "Continuar →", review: "Revisar y publicar" }

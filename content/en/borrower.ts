@@ -359,6 +359,7 @@ export const borrower: typeof Es = {
         { title: "Your Pitch Deck is ready.", line: "Review everything, add photos, then post it or save a draft." }
       ],
       lendyAlt: "Lendy, your PML guide, pointing at the next button",
+      demoFinal: { title: "Your Pitch Deck is ready.", line: "This is how lenders would see your deal. Register to post it for real, or end the demo." },
       lendyScoutAlt: "Lendy sitting on a bench with Scout, her dog, while you review your deal"
     },
     actions: { back: "← Back", continue: "Continue →", review: "Review & post" }
