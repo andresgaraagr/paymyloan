@@ -10,5 +10,6 @@ import { dealAnalyzer } from "./dealAnalyzer";
 import { uiV12 } from "./uiV12";
 import { uiV14 } from "./uiV14";
 import { uiV13 } from "./uiV13";
+import { uiV114 } from "./uiV114";
 
-export default { ...landing, ...auth, ...legal, ...admin, ...lender, ...borrower, ...shared, ...commitmentPreview, ...dealAnalyzer, uiV12, uiV14, uiV13 };
+export default { ...landing, ...auth, ...legal, ...admin, ...lender, ...borrower, ...shared, ...commitmentPreview, ...dealAnalyzer, uiV12, uiV14, uiV13, uiV114 };
