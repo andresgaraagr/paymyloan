@@ -51,6 +51,7 @@ export const uiV114: typeof Es = {
     kpis: ["Revenue this month", "MRR", "Active Full subscribers", "Starter borrowers", "Churn", "Pending commissions"],
     emptyValue: "—",
     chart: "6-month chart",
+    chartCaption: "Closing fees for the last 6 months. MRR, subscribers, Starter, and churn stay —: overview does not return those fields.",
     chartEmpty: "Coming soon. There are no Stripe charges to chart.",
     net: "Net = gross − refunds − Stripe fees − affiliate payouts already paid. Sales tax is its own line. There is no closing fee. Interest share stays hidden until it is defined.",
     tx: "Transactions",

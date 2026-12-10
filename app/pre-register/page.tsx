@@ -60,7 +60,7 @@ function PreRegisterContent() {
     const fullName = `${firstName.trim()} ${lastName.trim()}`;
 
     try {
-      await enviarCRM({
+      const ok = await enviarCRM({
         intent: intent as Intent,
         nombre: fullName,
         correo: correo.trim(),
@@ -68,11 +68,11 @@ function PreRegisterContent() {
         aceptaTerminos: true,
         idioma: lang as "es" | "en",
       });
-
-      await new Promise((resolve) => setTimeout(resolve, 800));
-      setEstado("listo");
-    } catch (err) {
-      setEstado("listo");
+      setEstado(ok ? "listo" : "idle");
+      if (!ok) setErrores({ correo: f.errors.submit });
+    } catch {
+      setEstado("idle");
+      setErrores({ correo: f.errors.submit });
     }
   }
 

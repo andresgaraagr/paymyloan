@@ -105,7 +105,7 @@ export default function BorrowerSettingsView() {
         </div>
         <div className="flex items-center justify-between border-rule p-[14px_22px]">
           <div className="text-[13px] font-[500] text-ink">{s.profile.name}</div>
-          {pe.editing ? <div className="flex flex-col items-end"><input value={pe.form.name} onChange={(e) => pe.setForm({ ...pe.form, name: e.target.value })} className={`w-[220px] rounded-[6px] border ${pe.fieldError("name") ? "border-crit" : "border-rule"} px-[8px] py-[4px] text-[13px]`} aria-invalid={pe.fieldError("name") ? true : undefined} /><FieldError message={pe.fieldError("name")} /></div> : <div className="text-[13px] text-ink-3">{user?.name || "John Smith"}</div>}
+          {pe.editing ? <div className="flex flex-col items-end"><input value={pe.form.name} onChange={(e) => pe.setForm({ ...pe.form, name: e.target.value })} className={`w-[220px] rounded-[6px] border ${pe.fieldError("name") ? "border-crit" : "border-rule"} px-[8px] py-[4px] text-[13px]`} aria-invalid={pe.fieldError("name") ? true : undefined} /><FieldError message={pe.fieldError("name")} /></div> : <div className="text-[13px] text-ink-3">{user?.name || t.messages.notProvided}</div>}
         </div>
         <div className="flex items-center justify-between border-t border-rule p-[14px_22px]">
           <div className="text-[13px] font-[500] text-ink">{s.profile.phone}</div>
@@ -113,7 +113,7 @@ export default function BorrowerSettingsView() {
         </div>
         <div className="flex items-center justify-between border-t border-rule p-[14px_22px]">
           <div className="text-[13px] font-[500] text-ink">{s.profile.email}</div>
-          {pe.editing ? <div className="flex flex-col items-end"><input type="text" placeholder="" value={pe.form.email} onChange={(e) => pe.setForm({ ...pe.form, email: e.target.value })} className={`w-[220px] rounded-[6px] border ${pe.fieldError("email") ? "border-crit" : "border-rule"} px-[8px] py-[4px] text-[13px]`} aria-invalid={pe.fieldError("email") ? true : undefined} /><FieldError message={pe.fieldError("email")} /></div> : <div className="text-[13px] text-ink-3">{user?.email || "john@example.com"}</div>}
+          {pe.editing ? <div className="flex flex-col items-end"><input type="text" placeholder="" value={pe.form.email} onChange={(e) => pe.setForm({ ...pe.form, email: e.target.value })} className={`w-[220px] rounded-[6px] border ${pe.fieldError("email") ? "border-crit" : "border-rule"} px-[8px] py-[4px] text-[13px]`} aria-invalid={pe.fieldError("email") ? true : undefined} /><FieldError message={pe.fieldError("email")} /></div> : <div className="text-[13px] text-ink-3">{user?.email || t.messages.notProvided}</div>}
         </div>
         <div className="flex items-center justify-between border-t border-rule p-[14px_22px]">
           <div className="text-[13px] font-[500] text-ink">{s.profile.pass}</div>

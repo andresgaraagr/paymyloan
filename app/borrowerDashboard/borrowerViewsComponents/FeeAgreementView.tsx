@@ -1,13 +1,46 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useSite } from "@/app/components/layout/SiteShell";
 import LangToggle from "@/app/components/ambos/LangToggle";
 import ThemeToggle from "@/app/components/ambos/ThemeToggle";
 import { notify } from "@/app/components/ambos/Toast";
+import { api, toList } from "@/app/lib/apiFetch";
+import { API_ROUTES } from "@/app/lib/endpoints";
+import type { LoanRequest, Me, VerificationRequest } from "@/app/types/api";
 
 export default function FeeAgreementView() {
   const { t } = useSite();
   const fa = t.feeAgreement;
+  const dash = "—";
+  const [signer, setSigner] = useState(dash);
+  const [entity, setEntity] = useState(dash);
+  const [address, setAddress] = useState(dash);
+  const [dealId, setDealId] = useState(dash);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const me = await api<Me>(API_ROUTES.auth.me);
+        if (!cancelled && me.user?.name) setSigner(me.user.name);
+      } catch { /* sin sesión: se queda el guion */ }
+      try {
+        const v = await api<VerificationRequest | null>(API_ROUTES.borrowers.meVerification);
+        if (!cancelled && v?.entityName) setEntity(v.entityName);
+      } catch { /* sin verificación */ }
+      try {
+        const raw = await api<unknown>(API_ROUTES.borrowers.meLoanRequests);
+        const first = toList<LoanRequest>(raw)[0];
+        if (!cancelled && first) {
+          const p = first.property;
+          if (p?.addressLine1) setAddress([p.addressLine1, p.city, p.state, p.postalCode].filter(Boolean).join(", "));
+          setDealId(first.id);
+        }
+      } catch { /* sin tratos */ }
+    })();
+    return () => { cancelled = true; };
+  }, []);
 
   return (
     <div className="min-h-screen bg-bg p-8 font-sans">
@@ -48,23 +81,23 @@ export default function FeeAgreementView() {
               <div className="grid grid-cols-2 gap-2.5">
                 <div className="rounded-[7px] bg-bg px-3.5 py-2.5">
                   <div className="mb-[3px] text-[10px] font-bold uppercase tracking-[0.4px] text-ink-3">{fa.borrower.entity}</div>
-                  <div className="text-[13px] font-bold text-ink">Memphis Realty LLC</div>
+                  <div className="text-[13px] font-bold text-ink">{entity}</div>
                 </div>
                 <div className="rounded-[7px] bg-bg px-3.5 py-2.5">
                   <div className="mb-[3px] text-[10px] font-bold uppercase tracking-[0.4px] text-ink-3">{fa.borrower.sig}</div>
-                  <div className="text-[13px] font-bold text-ink">Marcus Johnson</div>
+                  <div className="text-[13px] font-bold text-ink">{signer}</div>
                 </div>
                 <div className="col-span-2 rounded-[7px] bg-bg px-3.5 py-2.5">
                   <div className="mb-[3px] text-[10px] font-bold uppercase tracking-[0.4px] text-ink-3">{fa.borrower.address}</div>
-                  <div className="text-[13px] font-bold text-ink">3802 University Cove, Memphis, TN 38127</div>
+                  <div className="text-[13px] font-bold text-ink">{address}</div>
                 </div>
                 <div className="rounded-[7px] bg-bg px-3.5 py-2.5">
                   <div className="mb-[3px] text-[10px] font-bold uppercase tracking-[0.4px] text-ink-3">{fa.borrower.date}</div>
-                  <div className="text-[13px] font-bold text-ink">September 21, 2026</div>
+                  <div className="text-[13px] font-bold text-ink">{dash}</div>
                 </div>
                 <div className="rounded-[7px] bg-bg px-3.5 py-2.5">
                   <div className="mb-[3px] text-[10px] font-bold uppercase tracking-[0.4px] text-ink-3">{fa.borrower.dealId}</div>
-                  <div className="text-[13px] font-bold text-ink">PML-2026-09-21-3802UCOVE</div>
+                  <div className="text-[13px] font-bold text-ink">{dealId}</div>
                 </div>
               </div>
             </div>
@@ -148,13 +181,13 @@ export default function FeeAgreementView() {
               </div>
               <div className="relative mb-1.5 h-11 border-b-[1.5px] border-brand-dark">
                 <span className="absolute bottom-1.5 left-0 text-[12px] font-bold italic text-accent">
-                  {fa.sig.esignedBy} Marcus Johnson
+                  {fa.sig.esignedBy} {signer}
                 </span>
               </div>
-              <div className="text-[13px] font-bold text-ink">Marcus Johnson</div>
-              <div className="text-[11px] text-ink-3">Managing Member, Memphis Realty LLC</div>
-              <div className="mt-[3px] text-[11px] text-ink-3">{fa.sig.signedAt} September 21, 2026 at 1:47 PM CDT</div>
-              <div className="mt-[2px] text-[10px] text-ink-3">{fa.sig.ipAndDoc} PML-FA-2026-09-21-3802UCOVE</div>
+              <div className="text-[13px] font-bold text-ink">{signer}</div>
+              <div className="text-[11px] text-ink-3">{entity}</div>
+              <div className="mt-[3px] text-[11px] text-ink-3">{fa.sig.signedAt} {dash}</div>
+              <div className="mt-[2px] text-[10px] text-ink-3">{fa.sig.ipAndDoc} {dash}</div>
             </div>
 
           </div>
@@ -174,7 +207,7 @@ export default function FeeAgreementView() {
 
           {/* Footer del Doc */}
           <div className="border-t border-rule bg-bg px-10 py-3.5 text-center text-[10px] leading-[1.8] text-ink-3">
-            {fa.footer.gen} PML-FA-2026-09-21-3802UCOVE<br />
+            {fa.footer.gen} {dash}<br />
             {fa.footer.legal}
           </div>
 

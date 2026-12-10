@@ -176,7 +176,7 @@ function ContractsContent() {
                       </td>
                       <td className="px-5 py-4">
                         {statusInfo.isErrorType ? (
-                          <Link href={`/borrowerDashboard/missed-payment?contractId=${contract.id}`} className="no-underline">
+                          <Link href={`/lenderDashboard/contracts/${contract.id}/missed-payment`} className="no-underline">
                             <span className={`inline-flex items-center gap-1 rounded-[4px] border px-2.5 py-1 text-[10px] uppercase font-bold tracking-wider cursor-pointer ${statusInfo.colorClass}`}>
                               {statusInfo.label} &rarr;
                             </span>

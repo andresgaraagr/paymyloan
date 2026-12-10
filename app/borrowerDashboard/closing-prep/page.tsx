@@ -2,31 +2,25 @@
 
 import { apiFetch } from "@/app/lib/apiFetch";
 import { useState, useEffect, Suspense } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import SiteShell, { useSite } from "@/app/components/layout/SiteShell";
 import { API_ROUTES } from "@/app/lib/endpoints";
 import { notify } from "@/app/components/ambos/Toast";
 import { FieldError } from "@/app/components/ambos/FormFeedback";
 import { rules, validate, validationMessage, hasErrors, type ValidationError } from "@/app/lib/validation";
 
-// Mocks fijos basados en el HTML
 const titleData = {
-  bas: { name: 'BAS Law & Title', agent: 'Ruweida Abdullahi', phone: '(901) 348-1616', email: 'Rabdullahi@baslawandtitle.com' },
-  other: { name: 'Memphis Title Group', agent: 'James Carter', phone: '(901) 555-0200', email: 'jcarter@memphistitle.com' },
-  new: { name: '', agent: '', phone: '', email: '' }
+  new: { name: "", agent: "", phone: "", email: "" },
 };
 
 const insData = {
-  insight: { name: 'Insight Risk Management', agent: 'Amy Colombey', phone: '(901) 555-0300', email: 'acolombey@irmllc.com' },
-  state: { name: 'State Farm', agent: 'John Agent', phone: '(901) 555-0100', email: 'john@statefarm.com' },
-  new: { name: '', agent: '', phone: '', email: '' }
+  new: { name: "", agent: "", phone: "", email: "" },
 };
 
 function ClosingPrepContent() {
   const { t } = useSite();
   const cp = t.closingPrep;
   const searchParams = useSearchParams();
-  const router = useRouter();
   const contractId = searchParams?.get("contractId");
 
   const [contract, setContract] = useState<any>(null);
@@ -34,19 +28,19 @@ function ClosingPrepContent() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Estados del Formulario (Title)
-  const [selectedTitleKey, setSelectedTitleKey] = useState<keyof typeof titleData>("bas");
-  const [titleName, setTitleName] = useState(titleData.bas.name);
-  const [titleAgent, setTitleAgent] = useState(titleData.bas.agent);
-  const [titlePhone, setTitlePhone] = useState(titleData.bas.phone);
-  const [titleEmail, setTitleEmail] = useState(titleData.bas.email);
+  const [selectedTitleKey] = useState<keyof typeof titleData>("new");
+  const [titleName, setTitleName] = useState("");
+  const [titleAgent, setTitleAgent] = useState("");
+  const [titlePhone, setTitlePhone] = useState("");
+  const [titleEmail, setTitleEmail] = useState("");
   const [titleFile, setTitleFile] = useState("");
 
   // Estados del Formulario (Insurance)
-  const [selectedInsKey, setSelectedInsKey] = useState<keyof typeof insData>("insight");
-  const [insCompany, setInsCompany] = useState(insData.insight.name);
-  const [insAgent, setInsAgent] = useState(insData.insight.agent);
-  const [insPhone, setInsPhone] = useState(insData.insight.phone);
-  const [insEmail, setInsEmail] = useState(insData.insight.email);
+  const [selectedInsKey] = useState<keyof typeof insData>("new");
+  const [insCompany, setInsCompany] = useState("");
+  const [insAgent, setInsAgent] = useState("");
+  const [insPhone, setInsPhone] = useState("");
+  const [insEmail, setInsEmail] = useState("");
   const [insPolicy, setInsPolicy] = useState("");
   const [insCoverage, setInsCoverage] = useState("");
   const [insStatus, setInsStatus] = useState("Quote obtained — not yet bound");
@@ -80,53 +74,14 @@ function ClosingPrepContent() {
     }
   }, [contractId]);
 
-  const handleTitleSelect = (key: keyof typeof titleData) => {
-    setSelectedTitleKey(key);
-    setTitleName(titleData[key].name);
-    setTitleAgent(titleData[key].agent);
-    setTitlePhone(titleData[key].phone);
-    setTitleEmail(titleData[key].email);
-  };
-
-  const handleInsSelect = (key: keyof typeof insData) => {
-    setSelectedInsKey(key);
-    setInsCompany(insData[key].name);
-    setInsAgent(insData[key].agent);
-    setInsPhone(insData[key].phone);
-    setInsEmail(insData[key].email);
-  };
-
   const handleSubmit = async () => {
     setIsSubmitting(true);
     try {
       const token = localStorage.getItem("accessToken") || "";
       
-      if (contractId) {
-        // NOTA: La API espera un insuranceCompanyId (UUID).
-        // En una implementacion completa, habria un catalogo o un endpoint de creacion para la aseguradora.
-        // Aqui usamos un UUID de ejemplo si se selecciono una opcion predefinida.
-        const insuranceId = selectedInsKey === "insight" 
-          ? "00000000-0000-0000-0000-000000000000" 
-          : null;
-
-        const res = await fetch(API_ROUTES.contracts.byId(contractId), {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${token}`
-          },
-          body: JSON.stringify({
-            insuranceCompanyId: insuranceId
-          })
-        });
-
-        if (!res.ok) {
-          console.error("Error al actualizar la aseguradora del contrato");
-        }
-      }
-
-      notify("success", cp.reviewCard.alert);
-      router.push("/borrowerDashboard");
+      void contractId;
+      void token;
+      notify("warning", t.messages.comingSoon);
     } catch (error) {
       console.error("Error en la preparacion de cierre:", error);
     } finally {
@@ -134,9 +89,9 @@ function ClosingPrepContent() {
     }
   };
 
-  const address = contract?.property?.addressLine1 || "3802 University Cove, Memphis TN";
-  const lenderName = contract?.lenderCompany?.companyName || "Moore Capital LLC";
-  const balance = contract?.currentTerms?.principalAmount ? `$${contract.currentTerms.principalAmount.toLocaleString()}` : "$115,000";
+  const address = contract?.property?.addressLine1 || "—";
+  const lenderName = contract?.lenderCompany?.companyName || "—";
+  const balance = contract?.currentTerms?.principalAmount != null ? `$${Number(contract.currentTerms.principalAmount).toLocaleString()}` : "—";
   const rateTerm = contract?.currentTerms?.interestRate ? `${contract.currentTerms.interestRate}% / ${contract.currentTerms.amortizationTermMonths} ${t.contractDetail.months}` : `12% / 12 ${t.contractDetail.months}`;
 
   return (
@@ -208,22 +163,10 @@ function ClosingPrepContent() {
             <div className="p-[20px_22px]">
               <div className="mb-[18px]">
                 <div className="text-[11px] font-[700] uppercase tracking-[0.5px] text-ink-3 mb-[8px]">{cp.titleCard.savedLabel}</div>
-                <div className="flex flex-col gap-[6px]">
-                  <div onClick={() => handleTitleSelect("bas")} className={`p-[10px_14px] border-[1.5px] rounded-[7px] cursor-pointer transition-colors ${selectedTitleKey === "bas" ? "border-accent bg-accent-soft" : "border-rule hover:border-accent"}`}>
-                    <div className={`text-[13px] font-[600] ${selectedTitleKey === "bas" ? "text-accent" : "text-ink"}`}>{titleData.bas.name}</div>
-                    <div className="text-[11px] text-ink-3 mt-[2px]">{titleData.bas.agent} · {titleData.bas.phone}</div>
-                  </div>
-                  <div onClick={() => handleTitleSelect("other")} className={`p-[10px_14px] border-[1.5px] rounded-[7px] cursor-pointer transition-colors ${selectedTitleKey === "other" ? "border-accent bg-accent-soft" : "border-rule hover:border-accent"}`}>
-                    <div className={`text-[13px] font-[600] ${selectedTitleKey === "other" ? "text-accent" : "text-ink"}`}>{titleData.other.name}</div>
-                    <div className="text-[11px] text-ink-3 mt-[2px]">{titleData.other.agent} · {titleData.other.phone}</div>
-                  </div>
-                  <div onClick={() => handleTitleSelect("new")} className={`p-[10px_14px] border-[1.5px] border-dashed rounded-[7px] cursor-pointer bg-surface transition-colors hover:border-accent ${selectedTitleKey === "new" ? "border-accent" : "border-rule-strong"}`}>
-                    <div className="text-[13px] font-[600] text-accent">{cp.titleCard.useDiff}</div>
-                  </div>
-                </div>
+                <p className="text-[13px] text-ink-3">{t.messages.comingSoon}</p>
               </div>
 
-              {(selectedTitleKey === "bas" || selectedTitleKey === "other") && (
+              {selectedTitleKey === "new" && false && (
                 <div className="flex items-center gap-[6px] text-[11px] font-[600] text-success bg-success-soft rounded-[6px] p-[7px_10px] mb-[14px]">
                   <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 8l4 4 6-6" stroke="#2e7d32" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
                   {cp.titleCard.prefilled}
@@ -279,22 +222,10 @@ function ClosingPrepContent() {
             <div className="p-[20px_22px]">
               <div className="mb-[18px]">
                 <div className="text-[11px] font-[700] uppercase tracking-[0.5px] text-ink-3 mb-[8px]">{cp.insCard.savedLabel}</div>
-                <div className="flex flex-col gap-[6px]">
-                  <div onClick={() => handleInsSelect("insight")} className={`p-[10px_14px] border-[1.5px] rounded-[7px] cursor-pointer transition-colors ${selectedInsKey === "insight" ? "border-accent bg-accent-soft" : "border-rule hover:border-accent"}`}>
-                    <div className={`text-[13px] font-[600] ${selectedInsKey === "insight" ? "text-accent" : "text-ink"}`}>{insData.insight.name}</div>
-                    <div className="text-[11px] text-ink-3 mt-[2px]">{insData.insight.agent} · {insData.insight.phone}</div>
-                  </div>
-                  <div onClick={() => handleInsSelect("state")} className={`p-[10px_14px] border-[1.5px] rounded-[7px] cursor-pointer transition-colors ${selectedInsKey === "state" ? "border-accent bg-accent-soft" : "border-rule hover:border-accent"}`}>
-                    <div className={`text-[13px] font-[600] ${selectedInsKey === "state" ? "text-accent" : "text-ink"}`}>{insData.state.name}</div>
-                    <div className="text-[11px] text-ink-3 mt-[2px]">{insData.state.agent} · {insData.state.phone}</div>
-                  </div>
-                  <div onClick={() => handleInsSelect("new")} className={`p-[10px_14px] border-[1.5px] border-dashed rounded-[7px] cursor-pointer bg-surface transition-colors hover:border-accent ${selectedInsKey === "new" ? "border-accent" : "border-rule-strong"}`}>
-                    <div className="text-[13px] font-[600] text-accent">{cp.insCard.useDiff}</div>
-                  </div>
-                </div>
+                <p className="text-[13px] text-ink-3">{t.messages.comingSoon}</p>
               </div>
 
-              {(selectedInsKey === "insight" || selectedInsKey === "state") && (
+              {selectedInsKey === "new" && false && (
                 <div className="flex items-center gap-[6px] text-[11px] font-[600] text-success bg-success-soft rounded-[6px] p-[7px_10px] mb-[14px]">
                   <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 8l4 4 6-6" stroke="#2e7d32" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
                   {cp.titleCard.prefilled}

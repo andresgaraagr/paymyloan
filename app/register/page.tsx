@@ -142,9 +142,8 @@ function RegisterContent() {
   }
 
   function handleResend() {
-    setIsResent(true);
-    // TODO: Falta API para reenviar correo de confirmacion
-    setTimeout(() => setIsResent(false), 3000);
+    setIsResent(false);
+    setErrorEnvio(t.messages.comingSoon);
   }
 
   return (

@@ -164,16 +164,11 @@ function MarketplaceDetailContent() {
   const borrowerName = deal.borrowerProfile?.user?.name || (isEs ? "Prestatario" : "Borrower");
 
   // Configuración del Mapa
-  const mapCenter: [number, number] = [deal.lat || 35.127, deal.lng || -89.977];
-  const subjectMarker = { lat: mapCenter[0], lng: mapCenter[1], address: displayAddress };
-  const salesMarkers = [
-    { lat: mapCenter[0] - 0.003, lng: mapCenter[1] - 0.001, address: 'Comp 1', price: formatCurrency(arvNum * 0.95) },
-    { lat: mapCenter[0] + 0.003, lng: mapCenter[1] + 0.002, address: 'Comp 2', price: formatCurrency(arvNum * 1.05) },
-    { lat: mapCenter[0] - 0.001, lng: mapCenter[1] + 0.005, address: 'Comp 3', price: formatCurrency(arvNum * 0.98) }
-  ];
-  const rentalMarkers = [
-    { lat: mapCenter[0] + 0.001, lng: mapCenter[1] - 0.001, address: 'Rent Comp 1', rent: '$1,195/mo' }
-  ];
+  const hasCoords = deal.lat != null && deal.lng != null;
+  const mapCenter: [number, number] = hasCoords ? [deal.lat, deal.lng] : [0, 0];
+  const subjectMarker = hasCoords ? { lat: deal.lat, lng: deal.lng, address: displayAddress } : null;
+  const salesMarkers: { lat: number; lng: number; address: string; price: string }[] = [];
+  const rentalMarkers: { lat: number; lng: number; address: string; rent: string }[] = [];
 
   return (
     <div className="min-h-screen bg-bg p-4 sm:p-6 lg:p-10">

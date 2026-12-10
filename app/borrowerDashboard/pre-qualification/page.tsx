@@ -3,10 +3,6 @@
 import { useState, Suspense } from "react";
 import { useRouter } from "next/navigation";
 import { useSite } from "@/app/components/layout/SiteShell";
-import { apiFetch } from "@/app/lib/apiFetch";
-import { API_ROUTES } from "@/app/lib/endpoints";
-import { FormMessage } from "@/app/components/ambos/FormFeedback";
-import { apiErrorMessage, apiErrorFromBody } from "@/app/lib/apiErrors";
 
 function PreQualificationContent() {
   const { t, lang } = useSite();
@@ -14,7 +10,7 @@ function PreQualificationContent() {
   const router = useRouter();
 
   const [step, setStep] = useState(1);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const isSubmitting = false;
 
   // Form State
   const [address, setAddress] = useState("");
@@ -33,53 +29,12 @@ function PreQualificationContent() {
   const [entity, setEntity] = useState("");
   const [bankruptcy, setBankruptcy] = useState("");
   const [showSuccessModal, setShowSuccessModal] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const nextStep = async () => {
     if (step < 4) {
       setStep(step + 1);
     } else {
-      setSubmitError(null);
-      setIsSubmitting(true);
-      try {
-        // Mapear la seleccion de la UI al enum esperado por la API
-        let mappedType = "INDIVIDUAL";
-        if (entity.includes("LLC")) mappedType = "LLC";
-        else if (entity.includes("Corpor")) mappedType = "CORPORATION";
-        else if (entity.includes("Trust") || entity.includes("Fideicomiso")) mappedType = "TRUST";
-
-        // Derivamos la URL absoluta del backend para evitar el error 404 (HTML) del enrutador frontend
-        const backendUrl = API_ROUTES.auth.me.replace('/auth/me', '/borrowers/me/verification');
-        const res = await apiFetch(backendUrl, {
-          method: "POST",
-          body: JSON.stringify({
-            entityName: "Pre-qualification Entity", 
-            entityType: mappedType,
-            ein: "00-0000000", 
-            stateOfFormation: "TX" 
-          })
-        });
-
-        // 409 es si la solicitud ya estaba PENDING o APPROVED
-        if (res.ok || res.status === 409) {
-          setShowSuccessModal(true);
-        } else {
-          // Prevenimos el error "Unexpected token '<'" verificando que sea JSON
-          const text = await res.text();
-          try {
-            const errJson = JSON.parse(text);
-            setSubmitError(apiErrorMessage(t.apiErrors, apiErrorFromBody(errJson, res.status, t.forms.preQualification.errorSubmit)));
-          } catch (parseError) {
-            console.error("Error del servidor (no JSON):", text, parseError);
-            setSubmitError(apiErrorMessage(t.apiErrors, apiErrorFromBody(null, res.status, t.forms.preQualification.errorSubmit)));
-          }
-        }
-      } catch (e) {
-        console.error("Error en pre-calificacion:", e);
-        setSubmitError(apiErrorMessage(t.apiErrors, e));
-      } finally {
-        setIsSubmitting(false);
-      }
+      setShowSuccessModal(true);
     }
   };
 
@@ -387,7 +342,6 @@ function PreQualificationContent() {
 
           </div>
 
-          {submitError && <div className="px-[32px] pb-[16px]"><FormMessage type="error">{submitError}</FormMessage></div>}
           {/* Footer Navigation */}
           <div className="p-[20px_32px] border-t border-rule bg-[#fafbfc] flex justify-between items-center">
             <button 
@@ -421,10 +375,10 @@ function PreQualificationContent() {
               </svg>
             </div>
             <h3 className="mb-2 text-[18px] font-[800] text-ink">
-              {lang === "es" ? " Pre-calificacion enviada!" : "Pre-qualification submitted!"}
+              {t.forms.preQualification.notSavedTitle}
             </h3>
             <p className="mb-6 text-[13px] leading-relaxed text-ink-2">
-              {lang === "es" ? "Tu trato ahora sera visible para los prestamistas con una insignia de verificado. Puedes continuar desde tu panel." : "Your deal will now be visible to lenders with a verified badge. You can continue from your dashboard."}
+              {t.forms.preQualification.notSaved}
             </p>
             <button
               onClick={() => router.push("/borrowerDashboard")}

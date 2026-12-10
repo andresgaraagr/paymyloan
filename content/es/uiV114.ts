@@ -50,6 +50,7 @@ export const uiV114 = {
     kpis: ["Ingresos del mes", "MRR", "Suscriptores Full activos", "Prestatarios Starter", "Baja", "Comisiones pendientes"],
     emptyValue: "—",
     chart: "Gráfica de 6 meses",
+    chartCaption: "Tarifas de cierre de los últimos 6 meses. MRR, suscriptores, Starter y baja siguen en —: el overview no trae esos campos.",
     chartEmpty: "Próximamente. No hay cargos de Stripe para graficar.",
     net: "Neto = bruto − reembolsos − comisiones de Stripe − pagos a afiliados ya pagados. El impuesto va en su propia línea. No hay closing fee. La parte de interés se oculta hasta que se defina.",
     tx: "Transacciones",

@@ -24,6 +24,7 @@ export default function DealView() {
   const isEs = lang === "es";
   
   const [deal, setDeal] = useState<any>(null);
+  const [entity, setEntity] = useState<{ entityName?: string; entityType?: string; status?: string } | null>(null);
   const [quotes, setQuotes] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSelecting, setIsSelecting] = useState(false);
@@ -58,10 +59,15 @@ export default function DealView() {
         const dealUrl = `${API_ROUTES.borrowers.meLoanRequests}/${id}`;
         const quotesUrl = `${API_ROUTES.borrowers.meLoanRequests}/${id}/quotes`;
 
-        const [dealRes, quotesRes] = await Promise.all([
+        const [dealRes, quotesRes, verRes] = await Promise.all([
           apiFetch(dealUrl),
-          apiFetch(quotesUrl)
+          apiFetch(quotesUrl),
+          apiFetch(API_ROUTES.borrowers.meVerification).catch(() => null),
         ]);
+        if (verRes && verRes.ok) {
+          const vJson = await verRes.json().catch(() => null);
+          if (vJson?.data) setEntity(vJson.data);
+        }
 
         if (dealRes.ok) {
           const dJson = await dealRes.json();
@@ -264,7 +270,7 @@ export default function DealView() {
                 <div className="flex flex-col gap-1 text-[13px] text-ink-2">
                   <div>
                     <span className="font-[700] text-ink uppercase tracking-[0.5px] text-[11px] mr-2">{isEs ? "Prestatario:" : "Borrower:"}</span> 
-                    <span className="font-semibold text-ink">{isEs ? "Tu Entidad (Verificada)" : "Your Entity (Verified)"}</span> • LLC • {prop.state || "TN"}
+                    <span className="font-semibold text-ink">{entity?.entityName || "—"}</span> • {entity?.entityType || "—"} • {entity?.status || "—"}
                   </div>
                 </div>
               </div>

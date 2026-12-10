@@ -526,7 +526,7 @@ export const shared = {
       cancel: "Cancelar",
       send: "Enviar condiciones",
     },
-    optin: { sent: "Te enviamos la checklist. Revisa tu correo." },
+    optin: { sent: "Te enviamos la checklist. Revisa tu correo.", failed: "No se pudo enviar. Intenta de nuevo." },
     draw: { logged: "Retiro registrado." },
     bookkeeper: { exporting: "Estamos generando el reporte de fin de año (CSV)." },
     review: {
@@ -553,7 +553,7 @@ export const shared = {
       deleteError: "No se pudo eliminar el documento. Intenta de nuevo.",
       openError: "No se pudo abrir el documento. Intenta de nuevo.",
     },
-    preQualification: { errorSubmit: "No pudimos enviar tu pre-calificación. Intenta de nuevo." },
+    preQualification: { errorSubmit: "No pudimos enviar tu pre-calificación. Intenta de nuevo.", notSavedTitle: "Esto no se guardó", notSaved: "El formulario no tiene nombre de entidad, EIN ni estado, y no hay endpoint de pre-calificación. No se creó una verificación." },
     toasts: {
       extensionRequested: "Solicitud de extensión enviada.",
       agreementSigned: "Acuerdo firmado. Tu operación ya está publicada.",
