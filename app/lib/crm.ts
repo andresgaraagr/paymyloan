@@ -16,16 +16,18 @@ export type CRMPayload = {
   telefono: string;
   aceptaTerminos: true;
   idioma: "es" | "en";
+  capital?: string;
 };
 
-export async function enviarCRM(payload: CRMPayload): Promise<void> {
+export async function enviarCRM(payload: CRMPayload): Promise<boolean> {
   try {
-    await fetch(CRM_WEBHOOK_URL, {
+    const res = await fetch(CRM_WEBHOOK_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
+    return res.ok;
   } catch {
-    // Silencioso a propósito: el CRM no debe bloquear el registro.
+    return false;
   }
 }

@@ -4,17 +4,19 @@ import { useState } from "react";
 import SiteShell, { useSite } from "@/app/components/layout/SiteShell";
 import { FieldError, FormMessage, INPUT_ERROR_CLASS } from "@/app/components/ambos/FormFeedback";
 import { rules, validate, validationMessage, hasErrors, type ValidationError } from "@/app/lib/validation";
+import { enviarCRM } from "@/app/lib/crm";
 
 type Field = "name" | "email" | "capital";
 
 function LenderOptinContent() {
-  const { t } = useSite();
+  const { t, lang } = useSite();
   const lo = t.lenderOptin;
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [values, setValues] = useState<Record<Field, string>>({ name: "", email: "", capital: "" });
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<Field, ValidationError>>>({});
   const [sent, setSent] = useState(false);
+  const [sendError, setSendError] = useState<string | null>(null);
   const set = (k: Field) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     setValues({ ...values, [k]: e.target.value });
     setFieldErrors((f) => ({ ...f, [k]: undefined }));
@@ -22,18 +24,26 @@ function LenderOptinContent() {
   const msg = (k: Field) => validationMessage(t.validation, fieldErrors[k]);
   const err = (k: Field) => (fieldErrors[k] ? INPUT_ERROR_CLASS : "");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const errs = validate(values, { name: [rules.required], email: [rules.required, rules.email], capital: [rules.select] });
     setFieldErrors(errs);
     if (hasErrors(errs)) return;
     setSent(false);
+    setSendError(null);
     setIsSubmitting(true);
-    // Simula envio de formulario a un webhook o plataforma de email marketing
-    setTimeout(() => {
-      setIsSubmitting(false);
-      setSent(true);
-    }, 1500);
+    const ok = await enviarCRM({
+      intent: "lender",
+      nombre: values.name.trim(),
+      correo: values.email.trim(),
+      telefono: "",
+      aceptaTerminos: true,
+      idioma: lang === "es" ? "es" : "en",
+      capital: values.capital,
+    });
+    setIsSubmitting(false);
+    setSent(ok);
+    if (!ok) setSendError(t.forms.optin.failed);
   };
 
   return (
@@ -97,6 +107,7 @@ function LenderOptinContent() {
             {/* Form */}
             <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
               {sent && <FormMessage type="success">{t.forms.optin.sent}</FormMessage>}
+              {sendError && <FormMessage type="error">{sendError}</FormMessage>}
               <div>
                 <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.4px] text-ink-3">
                   {lo.form.fName}

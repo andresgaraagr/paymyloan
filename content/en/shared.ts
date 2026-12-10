@@ -528,7 +528,7 @@ export const shared: typeof Es = {
       cancel: "Cancel",
       send: "Send terms",
     },
-    optin: { sent: "Your checklist is on its way. Check your inbox." },
+    optin: { sent: "Your checklist is on its way. Check your inbox.", failed: "Could not send. Try again." },
     draw: { logged: "Draw logged." },
     bookkeeper: { exporting: "We're generating the year-end report (CSV)." },
     review: {
@@ -555,7 +555,7 @@ export const shared: typeof Es = {
       deleteError: "We couldn't delete the document. Try again.",
       openError: "We couldn't open the document. Try again.",
     },
-    preQualification: { errorSubmit: "We couldn't submit your pre-qualification. Try again." },
+    preQualification: { errorSubmit: "We couldn't submit your pre-qualification. Try again.", notSavedTitle: "This was not saved", notSaved: "The form has no entity name, EIN, or state, and there is no pre-qualification endpoint. No verification was created." },
     toasts: {
       extensionRequested: "Extension request sent.",
       agreementSigned: "Agreement signed. Your deal is now live.",
