@@ -8,11 +8,11 @@ import { ChevronLeft, ChevronRight, User, Cpu, Calendar } from "lucide-react";
 import { useSite } from "@/app/components/layout/SiteShell";
 import { apiErrorText } from "@/app/lib/liveCopy";
 
-// Forma real de GET /api/audit-logs (el back devuelve el AuditLog de Prisma tal cual,
-// sin nombre ni rol del actor).
+// Forma real de GET /api/audit-logs: el AuditLog de Prisma, con `actorUser` para el Admin (sin rol).
 type AuditLog = {
   id: string;
   actorUserId: string | null;
+  actorUser?: { name: string; email: string } | null;
   isSystemActor: boolean;
   systemActorLabel: string | null;
   action: string;
@@ -30,7 +30,8 @@ const ACTIONS = [
   "CONTRACT_ACTIVATED", "CONTRACT_BORROWER_ADDED", "CONTRACT_BORROWER_REMOVED", "CONTRACT_CANCELLED",
   "CONTRACT_CREATED", "CONTRACT_DELETED", "CONTRACT_FEE_ITEM_ADDED", "CONTRACT_FEE_ITEM_REMOVED",
   "CONTRACT_TERMS_ACCEPTED", "CONTRACT_TERMS_PROPOSED", "CONTRACT_TERMS_REJECTED", "CONTRACT_TERMS_SUBMITTED",
-  "CONTRACT_UPDATED", "LENDER_COMPANY_CREATED", "LENDER_COMPANY_DELETED", "LENDER_COMPANY_SUSPENDED",
+  "CONTRACT_UPDATED", "DOCUMENT_DELETED", "DOCUMENT_DOWNLOADED", "DOCUMENT_REPLACED", "DOCUMENT_SIGNED_CONFIRMED",
+  "DOCUMENT_UPLOADED", "DOCUMENT_VIEWED", "LENDER_COMPANY_CREATED", "LENDER_COMPANY_DELETED", "LENDER_COMPANY_SUSPENDED",
   "LENDER_COMPANY_UPDATED", "LENDER_CREATED", "LENDER_DELETED", "LOAN_QUOTE_SELECTED", "LOAN_QUOTE_SUBMITTED",
   "LOAN_QUOTE_WITHDRAWN", "LOAN_REQUEST_CREATED", "LOAN_REQUEST_PUBLISHED", "LOAN_REQUEST_TARGET_ADDED",
   "LOAN_REQUEST_TARGET_REMOVED", "LOAN_REQUEST_UPDATED", "LOAN_REQUEST_WITHDRAWN", "TRANSACTION_CREATED",
@@ -38,7 +39,7 @@ const ACTIONS = [
   "USER_LOGIN_FAILED", "USER_LOGIN_SUCCESS", "USER_PASSWORD_CHANGED", "VERIFICATION_SUBMITTED",
 ];
 const ENTITY_TYPES = [
-  "BorrowerProfile", "Contract", "ContractBorrower", "ContractFeeItem", "ContractTerms", "LenderBorrower",
+  "BorrowerProfile", "Contract", "ContractBorrower", "ContractFeeItem", "ContractTerms", "Document", "LenderBorrower",
   "LenderCompany", "LoanQuote", "LoanRequest", "LoanRequestLenderTarget", "Transaction", "User", "VerificationRequest",
 ];
 
@@ -86,6 +87,8 @@ export function AuditLogsView() {
       .finally(() => vigente && setIsLoading(false));
     return () => { vigente = false; };
   }, [currentPage, action, entityType, t.dashboardAdmin.errorNetwork]);
+
+  const fileName = (m: unknown) => (m as { fileName?: string } | null)?.fileName;
 
   const metadataText = (m: unknown) => {
     if (m == null) return "";
@@ -180,9 +183,10 @@ export function AuditLogsView() {
                         </span>
                       ) : (
                         <span title={log.actorUserId ?? undefined} className="inline-flex items-center gap-1.5 rounded-[4px] bg-accent/10 px-2 py-1 font-mono text-[11px] font-bold text-accent border border-accent/20">
-                          <User className="h-3 w-3" /> {shortId(log.actorUserId)}
+                          <User className="h-3 w-3" /> {log.actorUser?.name || shortId(log.actorUserId)}
                         </span>
                       )}
+                      {log.actorUser?.email && <div className="mt-1 text-[11px] text-ink-3">{log.actorUser.email}</div>}
                     </td>
                     <td className="whitespace-nowrap px-5 py-4">
                       <span className="inline-flex rounded-[4px] border border-rule-strong bg-surface-2 px-2 py-1 font-mono text-[11px] font-bold text-ink">
@@ -192,6 +196,7 @@ export function AuditLogsView() {
                     <td className="whitespace-nowrap px-5 py-4 text-xs">
                       <div className="font-bold text-ink">{log.entityType}</div>
                       <div title={log.entityId ?? undefined} className="font-mono text-ink-3">{shortId(log.entityId)}</div>
+                      {fileName(log.metadata) && <div title={fileName(log.metadata)} className="max-w-[220px] truncate text-ink-2">{fileName(log.metadata)}</div>}
                     </td>
                     <td className="px-5 py-4 font-mono text-[11px] leading-relaxed text-ink-3 break-all">
                       {metadataText(log.metadata)}
