@@ -8,6 +8,7 @@ import { useSite } from "@/app/components/layout/SiteShell";
 import { API_ROUTES } from "@/app/lib/endpoints";
 import { ChevronLeft } from "lucide-react";
 import { FieldError, FormMessage } from "@/app/components/ambos/FormFeedback";
+import { notify } from "@/app/components/ambos/Toast";
 import { rules, validate, validationMessage, hasErrors, type ValidationError } from "@/app/lib/validation";
 
 type DrawField = "drawAmount" | "drawDate" | "workDesc";
@@ -64,19 +65,7 @@ function LenderDrawsContent() {
     if (hasErrors(errs)) return;
     setLogged(false);
     
-    setIsLogging(true);
-    try {
-      // Mock log action (Aquí iría la llamada POST real a la API en el futuro)
-      await new Promise(resolve => setTimeout(resolve, 800));
-      setLogged(true);
-      setDrawAmount("");
-      setDrawDate("");
-      setWorkDesc("");
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setIsLogging(false);
-    }
+    notify("warning", t.messages.comingSoon);
   };
 
   if (isLoading) {
@@ -100,9 +89,7 @@ function LenderDrawsContent() {
     title: isEs ? "Gestión de Retiros (Draws)" : "Draw Management",
     sub: isEs ? "Administra los desembolsos de remodelación para este contrato." : "Manage rehab disbursements for this contract.",
     noticeTitle: isEs ? "Cómo funcionan los retiros en la Versión 1.0" : "How draws work in Version 1.0",
-    noticeBody: isEs 
-      ? "Como prestamista, recibirás las solicitudes de retiro por fuera de la plataforma (teléfono/correo). Una vez que inspecciones, apruebes y transfieras los fondos al prestatario, <strong>registra el movimiento aquí</strong> para mantener el saldo del préstamo actualizado."
-      : "As a lender, you will receive draw requests off-platform (phone/email). Once you inspect, approve, and wire the funds to the borrower, <strong>log the disbursement here</strong> to keep the loan balance accurate.",
+    noticeBody: t.messages.comingSoon,
     summaryTitle: isEs ? "Préstamo puente activo — rastreo de retiros" : "Active bridge loan — draw tracking",
     drawsUsed: isEs ? "Retiros usados" : "Draws used",
     drawsRemaining: isEs ? "Retiros restantes" : "Draws remaining",
@@ -164,19 +151,19 @@ function LenderDrawsContent() {
 
         <div className="flex flex-wrap md:flex-nowrap gap-[6px] mb-[20px]">
           <div className="flex-1 min-w-[100px] bg-surface border border-rule rounded-[8px] p-[14px] text-center">
-            <div className="text-[22px] font-[800] text-ink">0</div>
+            <div className="text-[22px] font-[800] text-ink">—</div>
             <div className="text-[11px] text-ink-3 mt-[3px]">{text.drawsUsed}</div>
           </div>
           <div className="flex-1 min-w-[100px] bg-surface border border-rule rounded-[8px] p-[14px] text-center">
-            <div className="text-[22px] font-[800] text-accent">4</div>
+            <div className="text-[22px] font-[800] text-accent">—</div>
             <div className="text-[11px] text-ink-3 mt-[3px]">{text.drawsRemaining}</div>
           </div>
           <div className="flex-1 min-w-[100px] bg-surface border border-rule rounded-[8px] p-[14px] text-center">
-            <div className="text-[22px] font-[800] text-ink">$0</div>
+            <div className="text-[22px] font-[800] text-ink">—</div>
             <div className="text-[11px] text-ink-3 mt-[3px]">{text.holdbackReleased}</div>
           </div>
           <div className="flex-1 min-w-[100px] bg-surface border border-rule rounded-[8px] p-[14px] text-center">
-            <div className="text-[22px] font-[800] text-ink">$30,000</div>
+            <div className="text-[22px] font-[800] text-ink">—</div>
             <div className="text-[11px] text-ink-3 mt-[3px]">{text.holdbackRemaining}</div>
           </div>
         </div>
@@ -191,11 +178,11 @@ function LenderDrawsContent() {
         </div>
         <div className="flex justify-between items-center py-[9px] border-b border-rule text-[13px]">
           <span className="text-ink-3">{text.totalHoldback}</span>
-          <span className="font-[600] text-ink">$30,000</span>
+          <span className="font-[600] text-ink">—</span>
         </div>
         <div className="flex justify-between items-center py-[9px] text-[13px]">
           <span className="text-ink-3">{text.maxDraws}</span>
-          <span className="font-[600] text-ink">4</span>
+          <span className="font-[600] text-ink">—</span>
         </div>
       </div>
 
@@ -209,9 +196,8 @@ function LenderDrawsContent() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-[14px] mb-[16px]">
             <div>
               <label className="block text-[11px] font-[700] text-ink-3 mb-[6px] uppercase tracking-[0.4px]">Draw #</label>
-              <select className="w-full p-[10px_12px] border border-rule rounded-[6px] text-[13px] font-sans text-ink bg-surface outline-none focus:border-accent cursor-pointer">
-                <option>Draw 1 of 4</option>
-                <option>Draw 2 of 4</option>
+              <select disabled className="w-full p-[10px_12px] border border-rule rounded-[6px] text-[13px] font-sans text-ink bg-surface outline-none">
+                <option>—</option>
               </select>
             </div>
             <div>

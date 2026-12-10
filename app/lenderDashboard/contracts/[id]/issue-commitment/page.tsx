@@ -25,16 +25,17 @@ function IssueCommitmentContent() {
   const cd = t.contractDetail;
   const ic = t.issueCommitment;
 
-  const [originationPoints, setOriginationPoints] = useState("2");
-  const [processingFee, setProcessingFee] = useState("500");
-  const [underwritingFee, setUnderwritingFee] = useState("500");
-  const [docPrepFee, setDocPrepFee] = useState("250");
+  const [originationPoints, setOriginationPoints] = useState("");
+  const [processingFee, setProcessingFee] = useState("");
+  const [underwritingFee, setUnderwritingFee] = useState("");
+  const [docPrepFee, setDocPrepFee] = useState("");
   const [customFeeName, setCustomFeeName] = useState("");
   const [customFeeAmount, setCustomFeeAmount] = useState("");
   const [latePenalty, setLatePenalty] = useState("");
   const [prePayPenalty, setPrePayPenalty] = useState("");
 
   const [termsId, setTermsId] = useState<string | null>(null);
+  const [contractNumber, setContractNumber] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -52,6 +53,9 @@ function IssueCommitmentContent() {
         });
         const json = await res.json();
         
+        if (json.success && json.data) {
+          setContractNumber(json.data.contractNumber || null);
+        }
         if (json.success && json.data?.currentTerms?.id) {
           setTermsId(json.data.currentTerms.id);
         } else {
@@ -147,7 +151,7 @@ function IssueCommitmentContent() {
         <div className="rounded-2xl border border-rule bg-surface p-8 shadow-xl sm:p-10">
           <header className="mb-8 border-b border-rule pb-6">
             <h1 className="text-[28px] font-black tracking-tight text-ink">{ic.title}</h1>
-            <p className="text-ink-2 mt-2">{ic.subtitle} {contractId || 'CTR-001'}</p>
+            <p className="text-ink-2 mt-2">{ic.subtitle} {contractNumber || "—"}</p>
           </header>
 
           {error && (

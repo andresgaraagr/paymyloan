@@ -195,9 +195,14 @@ dashboardBorrower: { title: "Borrower Dashboard", subtitle: "Your loans, propert
       entityHint: "You can add entity and bank details later in settings."
     },
     review: {
-      alert: "Review your lender profile. Once submitted you can make offers on deals that match your criteria.",
+      alert: "Review your lender profile. Submit saves this entity's lending preferences. The verified badge comes from entity verification, not this form.",
       badgeTitle: "Verified Lender",
-      badgeDesc: "This badge will appear on your profile so borrowers know you are a serious lender."
+      badgeDesc: "This badge appears after an admin approves the entity verification.",
+      notStored: "Funds available, property types, funding source, and entity type are not saved: the preferences API has no fields for them.",
+      needEntity: "You need an entity before saving preferences.",
+      saved: "Preferences saved.",
+      required: "Enter a minimum, a maximum, and an LTV before saving.",
+      empty: "—"
     },
     actions: { back: "Back", continue: "Continue", submit: "Submit profile" }
   },

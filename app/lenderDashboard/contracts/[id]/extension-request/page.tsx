@@ -2,7 +2,7 @@
 
 import { apiFetch } from "@/app/lib/apiFetch";
 import { useState, useEffect } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import Link from "next/link";
 import { useSite } from "@/app/components/layout/SiteShell";
 import { API_ROUTES } from "@/app/lib/endpoints";
@@ -18,7 +18,6 @@ function LenderExtensionContent() {
   const isEs = lang === "es";
   const ex = t.extensionRequest;
   const params = useParams();
-  const router = useRouter();
   const contractId = params?.id as string;
   
   const [contract, setContract] = useState<any>(null);
@@ -41,22 +40,15 @@ function LenderExtensionContent() {
 
   const handleOfferExtension = async () => {
     setIsSubmitting(true);
-    try {
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      notify("success", t.forms.toasts.extensionOfferSent);
-      router.push(`/lenderDashboard/contracts/${contractId}`);
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setIsSubmitting(false);
-    }
+    notify("warning", t.messages.comingSoon);
+    setIsSubmitting(false);
   };
 
-  const address = contract?.property?.addressLine1 || "Dirección no disponible";
-  const maturityDate = contract?.currentTerms?.maturityDate ? new Date(contract.currentTerms.maturityDate).toLocaleDateString() : "TBD";
-  const balance = contract?.currentPrincipalBalance ? `$${contract.currentPrincipalBalance.toLocaleString()}` : "$0";
-  const rate = contract?.currentTerms?.interestRate ? `${contract.currentTerms.interestRate}%` : "0%";
-  const monthlyPayment = contract?.currentTerms?.calculatedMonthlyPayment ? `$${contract.currentTerms.calculatedMonthlyPayment.toLocaleString()}` : "$0";
+  const address = contract?.property?.addressLine1 || "—";
+  const maturityDate = contract?.currentTerms?.maturityDate ? new Date(contract.currentTerms.maturityDate).toLocaleDateString() : "—";
+  const balance = contract?.currentPrincipalBalance != null && contract.currentPrincipalBalance !== "" ? `$${Number(contract.currentPrincipalBalance).toLocaleString()}` : "—";
+  const rate = contract?.currentTerms?.interestRate != null ? `${contract.currentTerms.interestRate}%` : "—";
+  const monthlyPayment = contract?.currentTerms?.calculatedMonthlyPayment != null ? `$${Number(contract.currentTerms.calculatedMonthlyPayment).toLocaleString()}` : "—";
 
   return (
     <div className="max-w-[720px] animate-in fade-in duration-300 font-sans mx-auto py-6">

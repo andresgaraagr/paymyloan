@@ -193,9 +193,14 @@ dashboardBorrower: { title: "Panel de Prestatario", subtitle: "Tus préstamos, p
       entityHint: "Puedes agregar detalles de la entidad y banco más tarde en configuración."
     },
     review: {
-      alert: "Revisa tu perfil de prestamista. Una vez enviado, podrás hacer ofertas en tratos que cumplan tus criterios.",
+      alert: "Revisa tu perfil de prestamista. Al enviar se guardan las preferencias de la entidad. La insignia de verificado sale de la verificación de entidad, no de este formulario.",
       badgeTitle: "Prestamista Verificado",
-      badgeDesc: "Esta insignia aparecerá en tu perfil para que los prestatarios sepan que eres un prestamista serio."
+      badgeDesc: "Esta insignia aparece cuando un administrador aprueba la verificación de la entidad.",
+      notStored: "Fondos disponibles, tipos de propiedad, fuente de fondos y tipo de entidad no se guardan: el API de preferencias no tiene esos campos.",
+      needEntity: "Necesitas una entidad antes de guardar preferencias.",
+      saved: "Preferencias guardadas.",
+      required: "Indica monto mínimo, monto máximo y LTV antes de guardar.",
+      empty: "—"
     },
     actions: { back: "Atrás", continue: "Continuar", submit: "Enviar perfil" }
   },
