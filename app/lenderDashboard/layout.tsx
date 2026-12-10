@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import SiteShell, { useSite } from "@/app/components/layout/SiteShell";
 import LogoutButton from "@/app/components/ambos/LogoutButton";
+import TwoFactorGate from "@/app/components/ambos/TwoFactorGate";
 import DashboardSwitcher from "@/app/components/ambos/DashboardSwitcher";
 import LangToggle from "@/app/components/ambos/LangToggle";
 import ThemeToggle from "@/app/components/ambos/ThemeToggle";
@@ -15,7 +16,11 @@ export default function LenderDashboardLayout({ children }: { children: React.Re
 
   /* En /verify omitimos la barra lateral pero mantenemos SiteShell para proteger la ruta */
   if (pathname.includes("/verify")) {
-    return <SiteShell isMinimal={true}>{children}</SiteShell>;
+    return (
+      <SiteShell isMinimal={true}>
+        <TwoFactorGate>{children}</TwoFactorGate>
+      </SiteShell>
+    );
   }
 
   return (
@@ -206,7 +211,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
         </div>
         {/* MAIN CONTENT */}
         <div className="flex-1 px-4 py-6 sm:px-6 md:px-8 lg:px-[32px] lg:py-[28px]">
-          {children}
+          <TwoFactorGate>{children}</TwoFactorGate>
         </div>
       </div>
     </div>

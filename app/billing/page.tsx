@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import SiteShell, { useSite } from "@/app/components/layout/SiteShell";
 import { Lock } from "lucide-react";
-import TwoFactorGate from "@/app/components/borrower/TwoFactorGate";
+import TwoFactorGate from "@/app/components/ambos/TwoFactorGate";
 import { api } from "@/app/lib/apiFetch";
 import { API_ROUTES } from "@/app/lib/endpoints";
 import type { SubscriptionView } from "@/app/types/api";

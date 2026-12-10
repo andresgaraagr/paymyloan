@@ -7,7 +7,7 @@ import { api } from "@/app/lib/apiFetch";
 import { API_ROUTES } from "@/app/lib/endpoints";
 import type { Me } from "@/app/types/api";
 
-// El 2FA es obligatorio para el Borrower: sin el, el back rechaza sus escrituras
+// El 2FA es obligatorio para Borrower y Lender: sin el, el back rechaza sus escrituras
 // con TWO_FACTOR_REQUIRED, asi que no se muestra el contenido hasta activarlo.
 export default function TwoFactorGate({ children }: { children: React.ReactNode }) {
   const { lang } = useSite();
