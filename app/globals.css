@@ -50,6 +50,16 @@
     --brand-dark: #0a2540;
     --brand-purple: #a78bfa;
     --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+    --pml-color-border-strong: #333333;
+    --pml-color-success: #4ade80;
+    --pml-color-warning: #fbbf24;
+    --pml-color-danger: #ef4444;
+    --pml-color-lavender: #1e1b4b;
+    --pml-color-lavender-2: #312e81;
+    --pml-color-lavender-rule: #4338ca;
+    --pml-color-surface-muted: #1a1a1a;
+    --pml-color-success-bg: #064e3b;
+    --pml-color-warning-bg: #713f12;
   }
 }
 
@@ -76,14 +86,23 @@
   --brand-dark: #0a2540;
   --brand-purple: #a78bfa;
   --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+  --pml-color-border-strong: #333333;
+  --pml-color-success: #4ade80;
+  --pml-color-warning: #fbbf24;
+  --pml-color-danger: #ef4444;
+  --pml-color-lavender: #1e1b4b;
+  --pml-color-lavender-2: #312e81;
+  --pml-color-lavender-rule: #4338ca;
+  --pml-color-surface-muted: #1a1a1a;
+  --pml-color-success-bg: #064e3b;
+  --pml-color-warning-bg: #713f12;
 }
 
 /* Alias con los nombres de pml.css v0.10 (handoff UI, 2026-11-05).
    Permiten escribir codigo nuevo con los nombres del handoff (--pml-*) sin
-   cambiar nada de lo que ya se ve: cada alias apunta al token actual del repo
-   con var(), asi que hereda tambien los valores de modo oscuro (pml.css no
-   tiene modo oscuro). Donde pml.css trae otro valor, por ahora manda el del
-   repo; ver feat-pml-token-aliases-README.md (decisiones pendientes).
+   cambiar nada de lo que ya se ve en los tokens que coinciden. Los cinco que
+   no coincidian usan el valor de pml.css v0.10 en claro y el de modo oscuro
+   del repo cuando el tema es oscuro. --success, --amber y --crit no cambian.
    No renombrar los tokens originales: el resto del CSS y Tailwind los usan. */
 :root {
   /* Mismo valor en pml.css y en el repo */
@@ -99,17 +118,24 @@
   --pml-font-body: var(--font-inter), -apple-system, BlinkMacSystemFont,
     "Segoe UI", sans-serif;
 
-  /* Valor distinto en pml.css: se queda el del repo (decision pendiente) */
-  --pml-color-border-strong: var(--rule-strong); /* pml.css: #c9d2de */
-  --pml-color-success: var(--success); /* pml.css: #1a7f37 */
-  --pml-color-warning: var(--amber); /* pml.css: #b54708 */
-  --pml-color-danger: var(--crit); /* pml.css: #c62828 */
-  --pml-color-lavender: var(--accent-soft); /* pml.css: #f4f2ff */
-
-  /* Sin equivalente en el repo: valor de pml.css, sin version oscura.
-     Todavia no los usa ningun componente. */
+  /* Los 5 tokens que en pml.css v0.10 no coinciden con el repo.
+     En claro mandan los valores del handoff. --success/--amber/--crit
+     no se tocan: el resto de la app y el modo oscuro siguen con ellos.
+     En oscuro estos --pml-* se reasignan abajo para que el texto no quede claro sobre claro. */
+  --pml-color-border-strong: #c9d2de;
+  --pml-color-success: #1a7f37;
+  --pml-color-warning: #b54708;
+  --pml-color-danger: #c62828;
+  --pml-color-lavender: #f4f2ff;
+  --pml-color-lavender-2: #ece9ff;
+  --pml-color-lavender-rule: #d9d5ff;
+  --pml-color-on-dark: #ffffff;
+  --pml-color-gold: #ffca28;
+  --pml-color-surface-muted: #eef2f7;
   --pml-color-primary-ink: #3d35c9;
   --pml-color-graphic-muted: #6b7a90;
+  --pml-color-success-bg: #e8f5ec;
+  --pml-color-warning-bg: #fffcf2;
 }
 
 /* Los tokens semanticos se exponen como utilidades de Tailwind
@@ -137,6 +163,12 @@
   --color-info-soft: var(--info-soft);
   --color-brand-dark: var(--brand-dark);
   --color-brand-purple: var(--brand-purple);
+  --color-pml-lavender: var(--pml-color-lavender);
+  --color-pml-lavender-rule: var(--pml-color-lavender-rule);
+  --color-pml-primary-ink: var(--pml-color-primary-ink);
+  --color-pml-success: var(--pml-color-success);
+  --color-pml-warning: var(--pml-color-warning);
+  --color-pml-danger: var(--pml-color-danger);
   --font-serif: var(--font-inter), sans-serif;
   --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont,
     "Segoe UI", sans-serif;
@@ -158,7 +190,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font-family: var(--font-plex-sans), -apple-system, BlinkMacSystemFont,
+  font-family: var(--font-inter), var(--pml-font-body), -apple-system, BlinkMacSystemFont,
     "Segoe UI", sans-serif;
   font-size: 16px;
   line-height: 1.62;
@@ -174,7 +206,7 @@ body {
    alcance usa para todo lo que es metadato (eyebrows, encabezados de tabla,
    pies). Se centraliza aqui porque aparece en casi todas las secciones. */
 .eyebrow {
-  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-family: var(--font-inter), ui-monospace, monospace;
   font-size: 0.7rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;

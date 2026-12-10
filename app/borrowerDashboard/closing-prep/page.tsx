@@ -143,7 +143,7 @@ function ClosingPrepContent() {
     <div className="w-full max-w-[600px] mx-auto animate-in fade-in duration-300 font-sans pb-[100px]">
       
       {/* ACCEPTANCE BANNER */}
-      <div className="bg-success-soft border border-[#a5d6a7] rounded-[10px] p-[18px_22px] flex gap-[14px] items-start mb-[24px]">
+      <div className="bg-success-soft border border-success rounded-[10px] p-[18px_22px] flex gap-[14px] items-start mb-[24px]">
         <div className="w-[36px] h-[36px] bg-success rounded-[8px] flex items-center justify-center shrink-0">
           <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
             <path d="M3 9l4.5 4.5L15 5" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
@@ -166,24 +166,24 @@ function ClosingPrepContent() {
         <div className="flex-1 h-[2px] mb-[18px] min-w-[20px] bg-success mt-[13px]"></div>
         
         <div className="flex flex-col items-center gap-[5px] flex-1">
-          <div className={`w-[28px] h-[28px] rounded-full flex items-center justify-center text-[11px] font-[700] border-2 transition-all ${step === 1 ? "bg-[#635bff] border-[#635bff] text-white shadow-[0_0_0_4px_rgba(99,91,255,0.15)]" : "bg-[#2e7d32] border-[#2e7d32] text-white"}`}>
+          <div className={`w-[28px] h-[28px] rounded-full flex items-center justify-center text-[11px] font-[700] border-2 transition-all ${step === 1 ? "bg-accent border-[#635bff] text-white shadow-[0_0_0_4px_rgba(99,91,255,0.15)]" : "bg-[#2e7d32] border-[#2e7d32] text-white"}`}>
             {step === 1 ? "2" : "✓"}
           </div>
-          <div className={`text-[10px] text-center whitespace-nowrap ${step === 1 ? "text-[#635bff] font-[600]" : "text-[#2e7d32]"}`}>{cp.steps[1]}</div>
+          <div className={`text-[10px] text-center whitespace-nowrap ${step === 1 ? "text-accent font-[600]" : "text-success"}`}>{cp.steps[1]}</div>
         </div>
         <div className={`flex-1 h-[2px] mb-[18px] min-w-[20px] mt-[13px] ${step > 1 ? "bg-[#2e7d32]" : "bg-[#e6ebf1]"}`}></div>
         
         <div className="flex flex-col items-center gap-[5px] flex-1">
-          <div className={`w-[28px] h-[28px] rounded-full flex items-center justify-center text-[11px] font-[700] border-2 transition-all ${step === 2 ? "bg-accent border-accent text-white shadow-[0_0_0_4px_rgba(99,91,255,0.15)]" : "bg-surface border-rule text-[#aab7c4]"}`}>
+          <div className={`w-[28px] h-[28px] rounded-full flex items-center justify-center text-[11px] font-[700] border-2 transition-all ${step === 2 ? "bg-accent border-accent text-white shadow-[0_0_0_4px_rgba(99,91,255,0.15)]" : "bg-surface border-rule text-ink-3"}`}>
             3
           </div>
-          <div className={`text-[10px] text-center whitespace-nowrap ${step === 2 ? "text-[#635bff] font-[600]" : "text-[#aab7c4]"}`}>{cp.steps[2]}</div>
+          <div className={`text-[10px] text-center whitespace-nowrap ${step === 2 ? "text-accent font-[600]" : "text-ink-3"}`}>{cp.steps[2]}</div>
         </div>
         <div className="flex-1 h-[2px] mb-[18px] min-w-[20px] bg-rule mt-[13px]"></div>
 
         <div className="flex flex-col items-center gap-[5px] flex-1">
-          <div className="w-[28px] h-[28px] rounded-full flex items-center justify-center text-[11px] font-[700] bg-surface border-rule text-[#aab7c4] border-2">4</div>
-          <div className="text-[10px] text-center whitespace-nowrap text-[#aab7c4]">{cp.steps[3]}</div>
+          <div className="w-[28px] h-[28px] rounded-full flex items-center justify-center text-[11px] font-[700] bg-surface border-rule text-ink-3 border-2">4</div>
+          <div className="text-[10px] text-center whitespace-nowrap text-ink-3">{cp.steps[3]}</div>
         </div>
       </div>
 
@@ -197,7 +197,7 @@ function ClosingPrepContent() {
           <div className="bg-surface border border-rule rounded-[10px] mb-[16px] overflow-hidden">
             <div className="p-[18px_22px] border-b border-rule flex items-center gap-[12px]">
               <div className="w-[32px] h-[32px] bg-accent-soft rounded-[7px] flex items-center justify-center shrink-0">
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="1" width="12" height="14" rx="1.5" stroke="#635bff" strokeWidth="1.3"/><path d="M5 5h6M5 8h6M5 11h4" stroke="#635bff" strokeWidth="1.3" strokeLinecap="round"/></svg>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="1" width="12" height="14" rx="1.5" stroke="currentColor" strokeWidth="1.3"/><path d="M5 5h6M5 8h6M5 11h4" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round"/></svg>
               </div>
               <div>
                 <div className="text-[14px] font-[700] text-ink">{cp.titleCard.title}</div>
@@ -207,14 +207,14 @@ function ClosingPrepContent() {
             
             <div className="p-[20px_22px]">
               <div className="mb-[18px]">
-                <div className="text-[11px] font-[700] uppercase tracking-[0.5px] text-[#aab7c4] mb-[8px]">{cp.titleCard.savedLabel}</div>
+                <div className="text-[11px] font-[700] uppercase tracking-[0.5px] text-ink-3 mb-[8px]">{cp.titleCard.savedLabel}</div>
                 <div className="flex flex-col gap-[6px]">
                   <div onClick={() => handleTitleSelect("bas")} className={`p-[10px_14px] border-[1.5px] rounded-[7px] cursor-pointer transition-colors ${selectedTitleKey === "bas" ? "border-accent bg-accent-soft" : "border-rule hover:border-accent"}`}>
-                    <div className={`text-[13px] font-[600] ${selectedTitleKey === "bas" ? "text-[#635bff]" : "text-[#0a2540]"}`}>{titleData.bas.name}</div>
+                    <div className={`text-[13px] font-[600] ${selectedTitleKey === "bas" ? "text-accent" : "text-ink"}`}>{titleData.bas.name}</div>
                     <div className="text-[11px] text-ink-3 mt-[2px]">{titleData.bas.agent} · {titleData.bas.phone}</div>
                   </div>
                   <div onClick={() => handleTitleSelect("other")} className={`p-[10px_14px] border-[1.5px] rounded-[7px] cursor-pointer transition-colors ${selectedTitleKey === "other" ? "border-accent bg-accent-soft" : "border-rule hover:border-accent"}`}>
-                    <div className={`text-[13px] font-[600] ${selectedTitleKey === "other" ? "text-[#635bff]" : "text-[#0a2540]"}`}>{titleData.other.name}</div>
+                    <div className={`text-[13px] font-[600] ${selectedTitleKey === "other" ? "text-accent" : "text-ink"}`}>{titleData.other.name}</div>
                     <div className="text-[11px] text-ink-3 mt-[2px]">{titleData.other.agent} · {titleData.other.phone}</div>
                   </div>
                   <div onClick={() => handleTitleSelect("new")} className={`p-[10px_14px] border-[1.5px] border-dashed rounded-[7px] cursor-pointer bg-surface transition-colors hover:border-accent ${selectedTitleKey === "new" ? "border-accent" : "border-rule-strong"}`}>
@@ -248,17 +248,17 @@ function ClosingPrepContent() {
                 <label className="block text-[12px] font-[600] text-ink-2 mb-[5px]">{cp.titleCard.fields.email}</label>
                 <input aria-invalid={invalid("titleEmail")} type="email" value={titleEmail} onChange={(e) => setTitleEmail(e.target.value)} className={`w-full p-[9px_12px] border border-rule rounded-[6px] text-[14px] text-ink outline-none focus:border-accent ${errBorder("titleEmail")}`} />
                 <FieldError message={fieldMsg("titleEmail")} />
-                <div className="text-[11px] text-[#aab7c4] mt-[4px]">{cp.titleCard.fields.emailHint}</div>
+                <div className="text-[11px] text-ink-3 mt-[4px]">{cp.titleCard.fields.emailHint}</div>
               </div>
               <div className="mb-[14px]">
                 <label className="block text-[12px] font-[600] text-ink-2 mb-[5px]">
-                  {cp.titleCard.fields.fileNum} <span className="text-[10px] text-[#aab7c4] ml-[4px] font-normal">opcional</span>
+                  {cp.titleCard.fields.fileNum} <span className="text-[10px] text-ink-3 ml-[4px] font-normal">opcional</span>
                 </label>
                 <input type="text" value={titleFile} onChange={(e) => setTitleFile(e.target.value)} placeholder={cp.titleCard.fields.fileHint} className="w-full p-[9px_12px] border border-rule rounded-[6px] text-[14px] text-ink outline-none focus:border-accent" />
               </div>
 
               <div className="bg-accent-soft border border-rule-strong rounded-[8px] p-[14px_16px] flex gap-[10px] mt-[4px]">
-                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" className="shrink-0 mt-[2px]"><circle cx="8" cy="8" r="6.5" stroke="#635bff" strokeWidth="1.3"/><path d="M8 7v4M8 5v.5" stroke="#635bff" strokeWidth="1.3" strokeLinecap="round"/></svg>
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" className="shrink-0 mt-[2px]"><circle cx="8" cy="8" r="6.5" stroke="currentColor" strokeWidth="1.3"/><path d="M8 7v4M8 5v.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round"/></svg>
                 <div className="text-[12px] text-accent leading-[1.7]" dangerouslySetInnerHTML={{ __html: cp.titleCard.wireNote }}></div>
               </div>
             </div>
@@ -278,14 +278,14 @@ function ClosingPrepContent() {
             
             <div className="p-[20px_22px]">
               <div className="mb-[18px]">
-                <div className="text-[11px] font-[700] uppercase tracking-[0.5px] text-[#aab7c4] mb-[8px]">{cp.insCard.savedLabel}</div>
+                <div className="text-[11px] font-[700] uppercase tracking-[0.5px] text-ink-3 mb-[8px]">{cp.insCard.savedLabel}</div>
                 <div className="flex flex-col gap-[6px]">
                   <div onClick={() => handleInsSelect("insight")} className={`p-[10px_14px] border-[1.5px] rounded-[7px] cursor-pointer transition-colors ${selectedInsKey === "insight" ? "border-accent bg-accent-soft" : "border-rule hover:border-accent"}`}>
-                    <div className={`text-[13px] font-[600] ${selectedInsKey === "insight" ? "text-[#635bff]" : "text-[#0a2540]"}`}>{insData.insight.name}</div>
+                    <div className={`text-[13px] font-[600] ${selectedInsKey === "insight" ? "text-accent" : "text-ink"}`}>{insData.insight.name}</div>
                     <div className="text-[11px] text-ink-3 mt-[2px]">{insData.insight.agent} · {insData.insight.phone}</div>
                   </div>
                   <div onClick={() => handleInsSelect("state")} className={`p-[10px_14px] border-[1.5px] rounded-[7px] cursor-pointer transition-colors ${selectedInsKey === "state" ? "border-accent bg-accent-soft" : "border-rule hover:border-accent"}`}>
-                    <div className={`text-[13px] font-[600] ${selectedInsKey === "state" ? "text-[#635bff]" : "text-[#0a2540]"}`}>{insData.state.name}</div>
+                    <div className={`text-[13px] font-[600] ${selectedInsKey === "state" ? "text-accent" : "text-ink"}`}>{insData.state.name}</div>
                     <div className="text-[11px] text-ink-3 mt-[2px]">{insData.state.agent} · {insData.state.phone}</div>
                   </div>
                   <div onClick={() => handleInsSelect("new")} className={`p-[10px_14px] border-[1.5px] border-dashed rounded-[7px] cursor-pointer bg-surface transition-colors hover:border-accent ${selectedInsKey === "new" ? "border-accent" : "border-rule-strong"}`}>
@@ -323,7 +323,7 @@ function ClosingPrepContent() {
               <div className="grid grid-cols-2 gap-[14px] mb-[14px]">
                 <div>
                   <label className="block text-[12px] font-[600] text-ink-2 mb-[5px]">
-                    {cp.insCard.fields.policy} <span className="text-[10px] text-[#aab7c4] ml-[4px] font-normal">{cp.insCard.fields.policyHint}</span>
+                    {cp.insCard.fields.policy} <span className="text-[10px] text-ink-3 ml-[4px] font-normal">{cp.insCard.fields.policyHint}</span>
                   </label>
                   <input type="text" value={insPolicy} onChange={(e) => setInsPolicy(e.target.value)} placeholder="Assigned when bound" className="w-full p-[9px_12px] border border-rule rounded-[6px] text-[14px] text-ink outline-none focus:border-accent" />
                 </div>
@@ -352,7 +352,7 @@ function ClosingPrepContent() {
                 </div>
               </div>
               {rentCover === "yes" && (
-                <div className="text-[11px] text-amber bg-[#fffbeb] border border-[#fcd34d] rounded-[6px] p-[8px_12px] mt-[8px] leading-[1.6]">
+                <div className="text-[11px] text-amber bg-amber-soft border border-amber rounded-[6px] p-[8px_12px] mt-[8px] leading-[1.6]">
                   {cp.insCard.rentCover.note}
                 </div>
               )}
@@ -376,44 +376,44 @@ function ClosingPrepContent() {
             <div className="p-[0_22px_20px] mt-[20px]">
               
               <div className="bg-bg border border-rule rounded-[8px] p-[16px_18px] mb-[12px]">
-                <div className="text-[10px] font-[700] uppercase tracking-[0.6px] text-[#aab7c4] mb-[10px]">{cp.reviewCard.blocks.deal}</div>
-                <div className="flex justify-between py-[7px] border-b border-[#f0f4f8] text-[13px]"><span className="text-ink-3">{cp.reviewCard.blocks.dealFields.prop}</span><span className="font-[600] text-ink">{address}</span></div>
-                <div className="flex justify-between py-[7px] border-b border-[#f0f4f8] text-[13px]"><span className="text-ink-3">{cp.reviewCard.blocks.dealFields.lender}</span><span className="font-[600] text-ink">{lenderName}</span></div>
-                <div className="flex justify-between py-[7px] border-b border-[#f0f4f8] text-[13px]"><span className="text-ink-3">{cp.reviewCard.blocks.dealFields.amount}</span><span className="font-[600] text-ink">{balance}</span></div>
+                <div className="text-[10px] font-[700] uppercase tracking-[0.6px] text-ink-3 mb-[10px]">{cp.reviewCard.blocks.deal}</div>
+                <div className="flex justify-between py-[7px] border-b border-rule text-[13px]"><span className="text-ink-3">{cp.reviewCard.blocks.dealFields.prop}</span><span className="font-[600] text-ink">{address}</span></div>
+                <div className="flex justify-between py-[7px] border-b border-rule text-[13px]"><span className="text-ink-3">{cp.reviewCard.blocks.dealFields.lender}</span><span className="font-[600] text-ink">{lenderName}</span></div>
+                <div className="flex justify-between py-[7px] border-b border-rule text-[13px]"><span className="text-ink-3">{cp.reviewCard.blocks.dealFields.amount}</span><span className="font-[600] text-ink">{balance}</span></div>
                 <div className="flex justify-between py-[7px] text-[13px]"><span className="text-ink-3">{cp.reviewCard.blocks.dealFields.rate}</span><span className="font-[600] text-ink">{rateTerm}</span></div>
               </div>
 
               <div className="bg-bg border border-rule rounded-[8px] p-[16px_18px] mb-[12px]">
-                <div className="text-[10px] font-[700] uppercase tracking-[0.6px] text-[#aab7c4] mb-[10px]">{cp.reviewCard.blocks.title}</div>
-                <div className="flex justify-between py-[7px] border-b border-[#f0f4f8] text-[13px]"><span className="text-ink-3">{cp.reviewCard.blocks.titleFields.comp}</span><span className="font-[600] text-ink">{titleName || "N/D"}</span></div>
-                <div className="flex justify-between py-[7px] border-b border-[#f0f4f8] text-[13px]"><span className="text-ink-3">{cp.reviewCard.blocks.titleFields.agent}</span><span className="font-[600] text-ink">{titleAgent || "N/D"}</span></div>
-                <div className="flex justify-between py-[7px] border-b border-[#f0f4f8] text-[13px]"><span className="text-ink-3">{cp.reviewCard.blocks.titleFields.phone}</span><span className="font-[600] text-ink">{titlePhone || "N/D"}</span></div>
-                <div className="flex justify-between py-[7px] border-b border-[#f0f4f8] text-[13px]"><span className="text-ink-3">{cp.reviewCard.blocks.titleFields.email}</span><span className="font-[600] text-ink">{titleEmail || "N/D"}</span></div>
+                <div className="text-[10px] font-[700] uppercase tracking-[0.6px] text-ink-3 mb-[10px]">{cp.reviewCard.blocks.title}</div>
+                <div className="flex justify-between py-[7px] border-b border-rule text-[13px]"><span className="text-ink-3">{cp.reviewCard.blocks.titleFields.comp}</span><span className="font-[600] text-ink">{titleName || "N/D"}</span></div>
+                <div className="flex justify-between py-[7px] border-b border-rule text-[13px]"><span className="text-ink-3">{cp.reviewCard.blocks.titleFields.agent}</span><span className="font-[600] text-ink">{titleAgent || "N/D"}</span></div>
+                <div className="flex justify-between py-[7px] border-b border-rule text-[13px]"><span className="text-ink-3">{cp.reviewCard.blocks.titleFields.phone}</span><span className="font-[600] text-ink">{titlePhone || "N/D"}</span></div>
+                <div className="flex justify-between py-[7px] border-b border-rule text-[13px]"><span className="text-ink-3">{cp.reviewCard.blocks.titleFields.email}</span><span className="font-[600] text-ink">{titleEmail || "N/D"}</span></div>
                 <div className="flex justify-between py-[7px] text-[13px]"><span className="text-ink-3">{cp.reviewCard.blocks.titleFields.wire}</span><span className="font-[600] text-accent">{cp.reviewCard.blocks.titleFields.wireVal}</span></div>
               </div>
 
               <div className="bg-bg border border-rule rounded-[8px] p-[16px_18px] mb-[12px]">
-                <div className="text-[10px] font-[700] uppercase tracking-[0.6px] text-[#aab7c4] mb-[10px]">{cp.reviewCard.blocks.ins}</div>
-                <div className="flex justify-between py-[7px] border-b border-[#f0f4f8] text-[13px]"><span className="text-ink-3">{cp.reviewCard.blocks.titleFields.comp}</span><span className="font-[600] text-ink">{insCompany || "N/D"}</span></div>
-                <div className="flex justify-between py-[7px] border-b border-[#f0f4f8] text-[13px]"><span className="text-ink-3">{cp.reviewCard.blocks.titleFields.agent}</span><span className="font-[600] text-ink">{insAgent ? `${insAgent} — ${insPhone}` : "N/D"}</span></div>
-                <div className="flex justify-between py-[7px] border-b border-[#f0f4f8] text-[13px]"><span className="text-ink-3">Coverage</span><span className="font-[600] text-ink">{insCoverage || "N/D"}</span></div>
+                <div className="text-[10px] font-[700] uppercase tracking-[0.6px] text-ink-3 mb-[10px]">{cp.reviewCard.blocks.ins}</div>
+                <div className="flex justify-between py-[7px] border-b border-rule text-[13px]"><span className="text-ink-3">{cp.reviewCard.blocks.titleFields.comp}</span><span className="font-[600] text-ink">{insCompany || "N/D"}</span></div>
+                <div className="flex justify-between py-[7px] border-b border-rule text-[13px]"><span className="text-ink-3">{cp.reviewCard.blocks.titleFields.agent}</span><span className="font-[600] text-ink">{insAgent ? `${insAgent} — ${insPhone}` : "N/D"}</span></div>
+                <div className="flex justify-between py-[7px] border-b border-rule text-[13px]"><span className="text-ink-3">Coverage</span><span className="font-[600] text-ink">{insCoverage || "N/D"}</span></div>
                 <div className="flex justify-between py-[7px] text-[13px]"><span className="text-ink-3">Status</span><span className="font-[600] text-success">{insStatus || "N/D"}</span></div>
               </div>
 
               <div className="mb-[16px] mt-[16px]">
-                <div className="flex items-center justify-between py-[10px] border-b border-[#f0f4f8]">
+                <div className="flex items-center justify-between py-[10px] border-b border-rule">
                   <span className="text-[13px] text-ink font-[500]">{cp.reviewCard.statuses.letter}</span>
                   <span className="inline-flex items-center gap-[4px] p-[3px_10px] rounded-[10px] text-[11px] font-[700] bg-success-soft text-success">{cp.reviewCard.statuses.letterVal}</span>
                 </div>
-                <div className="flex items-center justify-between py-[10px] border-b border-[#f0f4f8]">
+                <div className="flex items-center justify-between py-[10px] border-b border-rule">
                   <span className="text-[13px] text-ink font-[500]">{cp.reviewCard.statuses.title}</span>
                   <span className="inline-flex items-center gap-[4px] p-[3px_10px] rounded-[10px] text-[11px] font-[700] bg-success-soft text-success">{cp.reviewCard.statuses.titleVal}</span>
                 </div>
-                <div className="flex items-center justify-between py-[10px] border-b border-[#f0f4f8]">
+                <div className="flex items-center justify-between py-[10px] border-b border-rule">
                   <span className="text-[13px] text-ink font-[500]">{cp.reviewCard.statuses.ins}</span>
                   <span className="inline-flex items-center gap-[4px] p-[3px_10px] rounded-[10px] text-[11px] font-[700] bg-success-soft text-success">✓ {insStatus.split("—")[0].trim()}</span>
                 </div>
-                <div className="flex items-center justify-between py-[10px] border-b border-[#f0f4f8]">
+                <div className="flex items-center justify-between py-[10px] border-b border-rule">
                   <span className="text-[13px] text-ink font-[500]">{cp.reviewCard.statuses.wire}</span>
                   <span className="inline-flex items-center gap-[4px] p-[3px_10px] rounded-[10px] text-[11px] font-[700] bg-accent-soft text-accent">{cp.reviewCard.statuses.wireVal}</span>
                 </div>
@@ -430,7 +430,7 @@ function ClosingPrepContent() {
               >
                 {isSubmitting ? "..." : cp.reviewCard.btn}
               </button>
-              <div className="text-[11px] text-[#aab7c4] text-center mt-[10px] leading-[1.6]">
+              <div className="text-[11px] text-ink-3 text-center mt-[10px] leading-[1.6]">
                 {cp.reviewCard.btnNote}
               </div>
 
@@ -447,7 +447,7 @@ function ClosingPrepContent() {
         >
           {cp.bottomBar.back}
         </button>
-        <span className="text-[12px] text-[#aab7c4]">
+        <span className="text-[12px] text-ink-3">
           {step === 1 ? cp.bottomBar.step1 : cp.bottomBar.step2}
         </span>
         {step === 1 ? (

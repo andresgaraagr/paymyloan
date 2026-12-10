@@ -192,11 +192,11 @@ export default function MessagesView() {
                 <div
                   key={threadKey(th)}
                   onClick={() => setSelectedKey(threadKey(th))}
-                  className={`cursor-pointer border-b border-[#f0f4f8] border-l-[3px] p-[14px_20px] transition-colors hover:bg-[#f8f9ff] ${active ? "bg-accent-soft border-l-accent" : "border-l-transparent"}`}
+                  className={`cursor-pointer border-b border-rule border-l-[3px] p-[14px_20px] transition-colors hover:bg-[#f8f9ff] ${active ? "bg-accent-soft border-l-accent" : "border-l-transparent"}`}
                 >
                   <div className="mb-[4px] flex items-center justify-between">
                     <div className="mb-[2px] text-[13px] font-[700] text-ink">{th.borrowerProfile?.user?.name ?? hiddenName}</div>
-                    <div className="text-[11px] text-[#aab7c4]">{new Date(th.lastMessage.createdAt).toLocaleDateString()}</div>
+                    <div className="text-[11px] text-ink-3">{new Date(th.lastMessage.createdAt).toLocaleDateString()}</div>
                   </div>
                   <div className="flex items-center justify-between gap-[8px]">
                     <div className="overflow-hidden text-ellipsis whitespace-nowrap text-[12px] text-ink-3">{th.lastMessage.body}</div>
@@ -225,14 +225,14 @@ export default function MessagesView() {
               const isMe = msg.senderRole === "LENDER";
               return (
                 <div key={msg.id} className={`flex items-end gap-[10px] ${isMe ? "flex-row-reverse" : ""}`}>
-                  <div className={`flex h-[32px] w-[32px] shrink-0 items-center justify-center rounded-full text-[12px] font-[700] text-white ${isMe ? "bg-[#635bff]" : "bg-[#0a2540]"}`}>
+                  <div className={`flex h-[32px] w-[32px] shrink-0 items-center justify-center rounded-full text-[12px] font-[700] text-white ${isMe ? "bg-accent" : "bg-brand-dark"}`}>
                     {isMe ? "ME" : initials(borrowerName)}
                   </div>
                   <div className={`flex flex-col ${isMe ? "items-end" : "items-start"}`}>
-                    <div className={`max-w-[420px] whitespace-pre-wrap rounded-[12px] p-[12px_16px] text-[13px] leading-[1.6] ${isMe ? "bg-[#635bff] text-white" : "bg-[#f0f4f8] text-ink"}`}>
+                    <div className={`max-w-[420px] whitespace-pre-wrap rounded-[12px] p-[12px_16px] text-[13px] leading-[1.6] ${isMe ? "bg-accent text-white" : "bg-[#f0f4f8] text-ink"}`}>
                       {msg.body}
                     </div>
-                    <div className={`mt-[4px] px-[4px] text-[11px] text-[#aab7c4] ${isMe ? "text-right" : ""}`}>
+                    <div className={`mt-[4px] px-[4px] text-[11px] text-ink-3 ${isMe ? "text-right" : ""}`}>
                       {new Date(msg.createdAt).toLocaleString()}
                     </div>
                   </div>
@@ -259,7 +259,7 @@ export default function MessagesView() {
               />
               <button 
                 onClick={handleSend}
-                className="h-[44px] shrink-0 cursor-pointer rounded-[8px] border-none bg-accent p-[10px_18px] text-[13px] font-[700] text-white hover:bg-[#524ddb] transition-colors"
+                className="h-[44px] shrink-0 cursor-pointer rounded-[8px] border-none bg-accent p-[10px_18px] text-[13px] font-[700] text-white hover:opacity-90 transition-colors"
               >
                 {m.send}
               </button>
@@ -267,7 +267,7 @@ export default function MessagesView() {
             </>
             )}
             {sendError && <div className="text-[12px] text-[#df1b41]">{sendError}</div>}
-            <div className="flex items-center gap-[6px] text-[11px] text-[#aab7c4]">
+            <div className="flex items-center gap-[6px] text-[11px] text-ink-3">
               <span className="font-[600] text-crit">⚠️</span>
               <span>{m.warningNote}</span>
             </div>

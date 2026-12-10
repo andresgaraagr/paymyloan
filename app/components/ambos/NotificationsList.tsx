@@ -106,10 +106,10 @@ export default function NotificationsList() {
   return (
     <div className="animate-in fade-in duration-300 max-w-[680px]">
       <div className="mb-[20px] flex items-center justify-between">
-        <div className="text-[20px] font-[800] tracking-[-0.3px] text-[#0a2540]">{n.title}</div>
+        <div className="text-[20px] font-[800] tracking-[-0.3px] text-ink">{n.title}</div>
         <button
           onClick={marcarTodas}
-          className="cursor-pointer border-none bg-transparent text-[12px] font-[600] text-[#635bff] hover:underline"
+          className="cursor-pointer border-none bg-transparent text-[12px] font-[600] text-accent hover:underline"
         >
           {n.markRead}
         </button>
@@ -122,8 +122,8 @@ export default function NotificationsList() {
             onClick={() => setSoloNoLeidas(tab.unread)}
             className={`cursor-pointer rounded-[20px] px-[14px] py-[6px] text-[12px] font-[600] transition-colors ${
               soloNoLeidas === tab.unread
-                ? "border-[1.5px] border-[#635bff] bg-[#635bff] text-white"
-                : "border-[1.5px] border-[#e6ebf1] bg-white text-[#425466] hover:bg-[#f6f9fc]"
+                ? "border-[1.5px] border-[#635bff] bg-accent text-white"
+                : "border-[1.5px] border-rule bg-white text-ink-2 hover:bg-bg"
             }`}
           >
             {tab.label}
@@ -131,10 +131,10 @@ export default function NotificationsList() {
         ))}
       </div>
 
-      {error && <div className="mb-[12px] text-[12px] text-[#dc2626]">{error}</div>}
+      {error && <div className="mb-[12px] text-[12px] text-crit">{error}</div>}
 
       {!cargando && !error && items.length === 0 && (
-        <div className="py-[40px] text-center text-[13px] text-[#8898aa]">{n.empty}</div>
+        <div className="py-[40px] text-center text-[13px] text-ink-3">{n.empty}</div>
       )}
 
       {items.map((item) => (
@@ -146,23 +146,23 @@ export default function NotificationsList() {
             if (url) router.push(url);
           }}
           className={`relative cursor-pointer mb-[8px] flex gap-[12px] rounded-[8px] border bg-white p-[14px_16px] transition-shadow hover:shadow-[0_2px_8px_rgba(0,0,0,0.06)] ${
-            item.isRead ? "border-[#e6ebf1]" : "border-[#e6ebf1] border-l-[3px] border-l-[#635bff]"
+            item.isRead ? "border-rule" : "border-rule border-l-[3px] border-l-[#635bff]"
           }`}
         >
           <div className="flex-1">
-            <div className={`mb-[3px] text-[13px] font-[700] ${item.isRead ? "text-[#0a2540]" : "text-[#635bff]"}`}>
+            <div className={`mb-[3px] text-[13px] font-[700] ${item.isRead ? "text-ink" : "text-accent"}`}>
               {item.title}
             </div>
-            <div className="text-[12px] leading-[1.5] text-[#8898aa]">{item.body}</div>
+            <div className="text-[12px] leading-[1.5] text-ink-3">{item.body}</div>
           </div>
-          <div className="mt-[2px] whitespace-nowrap text-[11px] text-[#aab7c4]">
+          <div className="mt-[2px] whitespace-nowrap text-[11px] text-ink-3">
             {new Date(item.createdAt).toLocaleDateString(isEs ? "es" : "en", {
               day: "numeric",
               month: "short",
             })}
           </div>
           {!item.isRead && (
-            <div className="absolute right-[14px] top-[16px] h-[7px] w-[7px] rounded-full bg-[#635bff]" />
+            <div className="absolute right-[14px] top-[16px] h-[7px] w-[7px] rounded-full bg-accent" />
           )}
         </div>
       ))}
@@ -171,7 +171,7 @@ export default function NotificationsList() {
         <button
           disabled={cargando}
           onClick={() => cargar(page + 1)}
-          className="mt-[8px] cursor-pointer rounded-[5px] border border-[#e6ebf1] bg-white px-[14px] py-[7px] text-[12px] font-[600] text-[#425466] hover:bg-[#f6f9fc] disabled:opacity-50"
+          className="mt-[8px] cursor-pointer rounded-[5px] border border-rule bg-white px-[14px] py-[7px] text-[12px] font-[600] text-ink-2 hover:bg-bg disabled:opacity-50"
         >
           {isEs ? "Cargar más" : "Load more"}
         </button>

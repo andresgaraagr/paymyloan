@@ -208,8 +208,8 @@ export default function BorrowerOnboardingView() {
 
                 <div className="mt-1 flex gap-2.5 rounded-lg border border-rule bg-surface-2 p-3.5">
                   <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="mt-px shrink-0">
-                    <rect x="3" y="7" width="10" height="7" rx="1.5" fill="#e6ebf1" stroke="#aab7c4" strokeWidth="1.2" />
-                    <path d="M5 7V5a3 3 0 016 0v2" stroke="#aab7c4" strokeWidth="1.2" strokeLinecap="round" />
+                    <rect x="3" y="7" width="10" height="7" rx="1.5" fill="#e6ebf1" stroke="currentColor" strokeWidth="1.2" />
+                    <path d="M5 7V5a3 3 0 016 0v2" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
                   </svg>
                   <div className="text-[12px] leading-relaxed text-ink-3">
                     <strong className="text-ink">{bo.step1.lockedNotice.bold}</strong>
@@ -267,8 +267,8 @@ export default function BorrowerOnboardingView() {
                 {[bo.step2.locked1, bo.step2.locked2, bo.step2.locked3].map((text, i) => (
                   <div key={i} className="mb-2 flex items-center gap-2 rounded-md border border-rule bg-bg p-2.5">
                     <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
-                      <rect x="3" y="7" width="10" height="7" rx="1.5" fill="#f0f4f8" stroke="#aab7c4" strokeWidth="1.2" />
-                      <path d="M5 7V5a3 3 0 016 0v2" stroke="#aab7c4" strokeWidth="1.2" strokeLinecap="round" />
+                      <rect x="3" y="7" width="10" height="7" rx="1.5" fill="#f0f4f8" stroke="currentColor" strokeWidth="1.2" />
+                      <path d="M5 7V5a3 3 0 016 0v2" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
                     </svg>
                     <span className="text-[13px] text-ink-3 flex-1">{text}</span>
                     <span className="rounded-full bg-surface-2 px-2 py-0.5 text-[10px] font-bold text-ink-3">

@@ -44,6 +44,7 @@ import PmlCta from "../landing/PmlCta";
 import WhyPml from "../landing/WhyPml";
 import { Toaster } from "../ambos/Toast";
 import { setLiveCopy } from "@/app/lib/liveCopy";
+import { feeTokens } from "@/app/config/fees";
 
 type Theme = "light" | "dark";
 type AppMode = "general" | "lender" | "borrower" | "why-pml";
@@ -124,7 +125,7 @@ export default function SiteShell({
         setSubPrice(fmt(data.priceCents));
         setVerifyFee(fmt(data.verificationFeeCents));
       })
-      .catch(() => {});
+      .catch(() => setVerifyFee(feeTokens.reportFeeFallback));
   }, []);
   const [isVerifying, setIsVerifying] = useState<boolean>(true);
   const [userRoles, setUserRoles] = useState<string[]>([]);
@@ -151,7 +152,20 @@ export default function SiteShell({
   }, [lang]);
 
   const base: Copy = lang === "es" && es ? es : en;
-  const t = useMemo<Copy>(() => JSON.parse(JSON.stringify(base).replaceAll("{subPrice}", subPrice).replaceAll("{verifyFee}", verifyFee)), [base, subPrice, verifyFee]);
+  const t = useMemo<Copy>(() => {
+    const replacements: Record<string, string> = {
+      "{subPrice}": subPrice,
+      "{verifyFee}": verifyFee,
+      "{extFeePercent}": feeTokens.extFeePercent,
+      "{platformFee}": feeTokens.platformFee,
+      "{starterMonthly}": feeTokens.starterMonthly,
+      "{perLoanMonthly}": feeTokens.perLoanMonthly,
+      "{drawFee}": feeTokens.drawFee,
+    };
+    let raw = JSON.stringify(base);
+    for (const [token, value] of Object.entries(replacements)) raw = raw.replaceAll(token, value);
+    return JSON.parse(raw) as Copy;
+  }, [base, subPrice, verifyFee]);
   // Diccionario vigente para mensajes que se arman en efectos/callbacks (ver app/lib/liveCopy.ts).
   setLiveCopy(t);
 

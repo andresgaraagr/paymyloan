@@ -76,7 +76,7 @@ export const dealAnalyzer = {
       title: "Fotos de la propiedad",
       sub: "JPEG, PNG o WebP · hasta 8 fotos, 8 MB cada una, 24 MB en total. Las imágenes grandes se reducen a 1600 px.",
       choose: "Elegir fotos de la propiedad",
-      note: "Las fotos aparecen en la vista previa de tu Pitch Deck, pero todavía no se suben con tu trato. Para adjuntar archivos, usa «Fotos y documentos» al publicar.",
+      note: "Se requiere al menos una foto que tú subas para continuar. Las fotos se quedan en este navegador hasta que exista el endpoint de carga (todavía no se guardan en el servidor).",
       count: "{n} de 8 fotos · la primera es la principal",
       primary: "Principal",
       remove: "Quitar",
@@ -96,6 +96,7 @@ export const dealAnalyzer = {
       empty: "Todavía no hay comparables. Agrega uno manualmente para empezar.",
       suggested: {
         unavailable: "Los comparables sugeridos por Scout llegarán pronto. Mientras tanto, agrega los tuyos abajo.",
+        rental: "Rentar también pide comps de renta, más comps de venta para el refinanciamiento. Los comps de renta en vivo todavía no están: agrégalos a mano y marca Usar.",
         loading: "Scout está buscando comparables…",
         none: "Scout no encontró comparables para esta dirección. Agrega los tuyos abajo.",
       },
@@ -294,6 +295,7 @@ export const dealAnalyzer = {
       months: "El plazo debe ser mayor que 0.",
       bio: "La biografía puede tener hasta 600 caracteres.",
       fixBelow: "Revisa los campos marcados para continuar.",
+      photo: "Agrega al menos una foto de la propiedad para continuar.",
     },
   },
 };

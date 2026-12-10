@@ -169,14 +169,14 @@ export const legal = {
       {
         id: "fees",
         heading: "6. Tarifas y pagos",
-        paragraphs: ["PayMyLoan, LLC cobra las siguientes tarifas a los prestatarios. Los prestamistas siempre usan la plataforma gratis."],
+        paragraphs: ["PayMyLoan, LLC cobra las siguientes tarifas a los prestatarios. Los prestamistas no tienen costo mensual actual."],
         list: [
           "Suscripción mensual: {subPrice}/mes, que comienza cuando se publica tu trato. Exenta con un código promocional válido o enlace de referido de afiliado.",
           "Tarifa del reporte de perfil del prestatario: {verifyFee} por única vez, cobrada solo cuando un prestamista solicita tu reporte de perfil del prestatario y tú lo apruebas.",
           // TODO(v1.14): se quitó la tarifa de conexión del 1%. El texto de reemplazo (tarifa de plataforma) necesita visto bueno de Brenda / abogado.
           "Tarifa de plataforma mensual (solo tratos conectados por PML): 10% del pago de interés mensual realizado al prestamista, cobrada cada mes durante la vida del préstamo — solo en tratos donde PayMyLoan, LLC hizo la introducción. Ejemplo: si tu pago de interés al prestamista es de $1,150, PayMyLoan, LLC cobra $115 de ese monto cada mes. Esta tarifa se divulga en el Acuerdo de Tarifas al publicar el trato.",
-          "Tarifa de procesamiento de retiros (Draws): $175 por solicitud, deducidos de los fondos antes de desembolsarlos al prestatario.",
-          "Tarifa de extensión: 1% del saldo pendiente del préstamo, cobrada en la hoja de liquidación al cierre de la extensión."
+          "Tarifa de procesamiento de retiros (Draws): {drawFee} por solicitud, deducidos de los fondos antes de desembolsarlos al prestatario.",
+          "Tarifa de extensión: {extFeePercent}% del saldo pendiente del préstamo, cobrada en la hoja de liquidación al cierre de la extensión."
         ],
         paragraphsAfter: ["Todas las tarifas se divulgan en el Acuerdo de Tarifas del Prestatario antes de publicar el trato. No se deben tarifas al momento de firmar el acuerdo. Las tarifas aplicables únicamente a los tratos conectados por PML están claramente marcadas arriba."]
       },

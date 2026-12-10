@@ -59,8 +59,8 @@ function LenderMissedPaymentContent() {
         {address} · REF: {contract?.contractNumber || contractId}
       </div>
 
-      <div className="bg-surface border border-[#fcd34d] rounded-[10px] p-[20px_24px] mb-[20px]">
-        <div className="text-[14px] font-[700] text-[#92400e] mb-[12px]">
+      <div className="bg-surface border border-amber rounded-[10px] p-[20px_24px] mb-[20px]">
+        <div className="text-[14px] font-[700] text-amber mb-[12px]">
           {mp.lenderAction.title}
         </div>
         <div className="flex flex-col gap-[8px]">
@@ -86,15 +86,15 @@ function LenderMissedPaymentContent() {
         {mp.timeline.events.map((ev: any, idx: number) => {
           const isLast = idx === mp.timeline.events.length - 1;
           let dotColor = "bg-bg border-rule";
-          let svgContent = <rect x="3" y="3" width="6" height="6" rx="1" stroke="#aab7c4" strokeWidth="1.3"/>;
+          let svgContent = <rect x="3" y="3" width="6" height="6" rx="1" stroke="currentColor" strokeWidth="1.3"/>;
           
           if (idx === 0) {
-            svgContent = <circle cx="6" cy="6" r="4" stroke="#aab7c4" strokeWidth="1.3"/>;
+            svgContent = <circle cx="6" cy="6" r="4" stroke="currentColor" strokeWidth="1.3"/>;
           } else if (idx === 1) {
-            dotColor = "bg-[#fffbeb] border-[#f59e0b]";
+            dotColor = "bg-amber-soft border-[#f59e0b]";
             svgContent = <path d="M6 3v3l2 2" stroke="#f59e0b" strokeWidth="1.4" strokeLinecap="round"/>;
           } else if (idx === 2) {
-            dotColor = "bg-[#fef2f2] border-[#dc2626]";
+            dotColor = "bg-crit-soft border-[#dc2626]";
             svgContent = <path d="M3 9L6 4l3 5H3z" stroke="#dc2626" strokeWidth="1.3" strokeLinejoin="round"/>;
           }
           
@@ -106,7 +106,7 @@ function LenderMissedPaymentContent() {
               </div>
               <div className="flex-1 pt-[5px]">
                 <div className="text-[13px] font-[700] text-ink">{ev.title}</div>
-                <div className="text-[11px] text-[#aab7c4] mt-[1px]">{ev.date}</div>
+                <div className="text-[11px] text-ink-3 mt-[1px]">{ev.date}</div>
                 <div className="text-[12px] text-ink-2 mt-[4px] leading-[1.6]">{ev.desc}</div>
               </div>
             </div>

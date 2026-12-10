@@ -171,14 +171,14 @@ export const legal: typeof Es = {
       {
         id: "fees",
         heading: "6. Fees and payments",
-        paragraphs: ["PayMyLoan, LLC charges the following fees to borrowers. Lenders are always free."],
+        paragraphs: ["PayMyLoan, LLC charges the following fees to borrowers. Lenders have No Current Monthly Cost."],
         list: [
           "Monthly subscription: {subPrice}/month, beginning when your deal is posted. Waived with a valid promo code or affiliate referral link.",
           "Borrower profile report fee: {verifyFee} one-time, charged only when a lender requests your Borrower profile report and you approve it.",
           // TODO(v1.14): the 1% lender connection fee was removed. Replacement (platform fee) wording needs Brenda / counsel sign-off.
           "Monthly platform fee (PML-connected deals only): 10% of the monthly interest payment made to the lender, collected each month for the life of the loan — only on deals where PayMyLoan, LLC introduced the borrower and lender. Example: if your monthly interest payment to the lender is $1,150, PayMyLoan, LLC collects $115 of that amount each month. This fee is disclosed in the Borrower Fee Agreement at deal posting.",
-          "Draw processing fee: $175 per draw request, deducted from draw proceeds before disbursement to the borrower.",
-          "Extension fee: 1% of the outstanding loan balance, collected via settlement statement at extension closing."
+          "Draw processing fee: {drawFee} per draw request, deducted from draw proceeds before disbursement to the borrower.",
+          "Extension fee: {extFeePercent}% of the outstanding loan balance, collected via settlement statement at extension closing."
         ],
         paragraphsAfter: ["All fees are disclosed in the Borrower Fee Agreement prior to deal posting. No fees are due at the time of signing the fee agreement. Fees applicable only to PML-connected deals are clearly marked above."]
       },

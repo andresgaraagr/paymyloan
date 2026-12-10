@@ -4,7 +4,7 @@ import { useParams } from "next/navigation";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useSite } from "@/app/components/layout/SiteShell";
-import { Lock, ChevronLeft } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 
 import QuoteHistory, { type QuoteRound } from "@/app/components/ambos/QuoteHistory";
 import PropertyGallery from "@/app/components/ambos/PropertyGallery";
@@ -35,6 +35,7 @@ function LenderDealDetailContent() {
   // Términos con los que se abre el modal al responder una oferta propia.
   const [reply, setReply] = useState<any>(undefined);
   const [reloadKey, setReloadKey] = useState(0);
+  const [deckNote, setDeckNote] = useState<string | null>(null);
 
   // Fetch del trato y la calificacion
   useEffect(() => {
@@ -101,9 +102,10 @@ function LenderDealDetailContent() {
   const ltv = arv > 0 ? Math.round((requested / arv) * 100) : 0;
   const allIn = purchase + rehab;
   const profit = arv - allIn;
-  const isAddressHidden = !deal.property?.addressLine1;
-  const displayAddress = deal.property?.addressLine1 || (isEs ? "Direccion oculta" : "Address shielded");
-  const displayCityState = `${deal.property?.city || "Ciudad"}, ${deal.property?.state || "Estado"}`;
+  const deck = t.uiV14.deck;
+  const anon = t.uiV14.anon;
+  const displayAddress = anon.addressHidden;
+  const displayCityState = [deal.property?.city, deal.property?.state].filter(Boolean).join(", ");
 
   // El back solo devuelve las cotizaciones de las empresas de este Lender.
   const myQuote = deal.quotes?.[0];
@@ -143,7 +145,9 @@ function LenderDealDetailContent() {
                     {deal.status === "PUBLISHED" ? (isEs ? "Necesita Fondeo" : "Needs Funding") : deal.status}
                   </div>
                   <h1 className="mb-1 text-[22px] font-black tracking-tight text-ink">{displayAddress}</h1>
-                  <p className="text-sm text-ink-3">{displayCityState} {deal.property?.postalCode}</p>
+                  <p className="text-sm text-ink-3">{anon.dealNo} {deal.id}</p>
+                  <p className="text-sm text-ink-3">{displayCityState}</p>
+                  <p className="mt-1 text-[12px] text-ink-3">{anon.untilSigned}</p>
                 </div>
                 <div className="mt-2 text-left sm:mt-0 sm:text-right">
                   <div className="mb-1 text-[11px] text-ink-3">
@@ -154,7 +158,7 @@ function LenderDealDetailContent() {
               </div>
 
               {/* key: al abrirse la dirección el mapa vuelve a la primera vista */}
-              <PropertyGallery key={displayAddress} loanRequestId={deal.id} property={deal.property || {}} isEs={isEs} />
+              <PropertyGallery key={deal.id} loanRequestId={deal.id} property={{ ...(deal.property || {}), addressLine1: undefined, postalCode: undefined }} isEs={isEs} />
             </div>
 
             {/* Borrower Profile */}
@@ -165,17 +169,12 @@ function LenderDealDetailContent() {
               </div>
 
               <div className="flex items-center gap-3.5 border-b border-rule bg-surface-2 px-[18px] py-4">
-                <div className="relative h-14 w-14 shrink-0">
-                  <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-rule blur-[8px] select-none">
-                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=120&q=80" alt="" className="h-full w-full object-cover" />
-                  </div>
-                  <div className="absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-surface bg-accent">
-                    <Lock size={10} className="text-white" />
-                  </div>
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-accent-soft text-[16px] font-black text-accent" aria-hidden>
+                  B
                 </div>
-                <div aria-hidden="true">
-                  <div className="mb-0.5 text-sm font-extrabold text-ink blur-[5px] select-none">Hidden Name</div>
-                  <div className="mb-1.5 text-[11px] text-ink-3 blur-[4px] select-none">Hidden Entity LLC</div>
+                <div>
+                  <div className="mb-0.5 text-sm font-extrabold text-ink">{anon.borrower}</div>
+                  <div className="text-[11px] text-ink-3">{anon.untilSigned}</div>
                 </div>
               </div>
 
@@ -194,14 +193,9 @@ function LenderDealDetailContent() {
                 </div>
               </div>
 
-              {isAddressHidden && (
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-[18px] py-3">
-                  <div className="text-[11px] leading-[1.5] text-ink-3">
-                    <strong className="text-ink">{m.unlockBar}</strong><br />
-                    {m.unlockSub}
-                  </div>
-                </div>
-              )}
+              <div className="px-[18px] py-3 text-[11px] leading-[1.5] text-ink-3">
+                {m.shieldNote}
+              </div>
             </div>
 
             {/* Deal Numbers */}
@@ -238,8 +232,8 @@ function LenderDealDetailContent() {
 
           {/* RIGHT COLUMN (OFFER FORM) */}
           <div className="w-full lg:sticky lg:top-[90px] lg:w-[380px] shrink-0 rounded-xl border border-rule bg-surface p-6 shadow-sm">
-            <h2 className="mb-1 text-[18px] font-extrabold text-ink">{myQuote ? (isEs ? "Negociación" : "Negotiation") : m.submitOffer}</h2>
-            <p className="mb-5 text-xs text-ink-3">{displayAddress}, {displayCityState}</p>
+            <h2 className="mb-1 text-[18px] font-extrabold text-ink">{myQuote ? (isEs ? "Negociación" : "Negotiation") : deck.makeOffer}</h2>
+            <p className="mb-5 text-xs text-ink-3">{displayAddress}{displayCityState ? ` · ${displayCityState}` : ""}</p>
 
             <div className="mb-4 rounded-lg border border-rule bg-surface-2 p-4 text-sm text-ink-2">
               <div className="mb-2 flex justify-between">
@@ -257,9 +251,9 @@ function LenderDealDetailContent() {
             </div>
 
             {!myQuote ? (
-              <button onClick={() => openOffer()} className="mb-2 w-full cursor-pointer rounded-md bg-accent py-3 text-[14px] font-bold text-white transition-colors hover:bg-blue-700 shadow-sm">
-                {m.btnSubmit}
-              </button>
+              <Link href={`/lenderDashboard/browse-deals/${deal.id}/offer`} className="mb-2 block w-full cursor-pointer rounded-md bg-accent py-3 text-center text-[14px] font-bold text-white no-underline shadow-sm hover:opacity-90">
+                {deck.makeOffer}
+              </Link>
             ) : (
               <div className="flex flex-col gap-2">
                 <div className="flex items-center justify-between text-[12px] font-bold text-ink">
@@ -286,6 +280,22 @@ function LenderDealDetailContent() {
               </div>
             )}
 
+            <div className="mt-3 rounded-lg border border-dashed border-rule p-3 text-[12px] text-ink-2">
+              <div className="font-bold text-ink">{deck.funding}</div>
+              <div className="mt-1 flex justify-between"><span>{deck.purchaseAtClose}</span><span>{purchase ? formatCurrency(purchase) : deck.notSupplied}</span></div>
+              <div className="flex justify-between"><span>{deck.rehabHoldback}</span><span>{rehab ? formatCurrency(rehab) : deck.notSupplied}</span></div>
+            </div>
+            <div className="mt-3 rounded-lg bg-surface-2 p-3 text-[12px] text-ink-2">
+              <div className="font-bold text-ink">{deck.notesTitle}</div>
+              <p className="mt-1">{deck.notesEmpty}</p>
+            </div>
+            <p className="mt-3 text-[12px] text-ink-3">{deck.verifiedLoans}. {deck.verifiedLoansNote}</p>
+            {deckNote && <p className="mt-2 text-[12px] font-semibold text-amber" role="status">{deckNote}</p>}
+            <div className="mt-3 flex flex-col gap-2">
+              <button type="button" onClick={() => setDeckNote(deck.passNote)} className="rounded-md border border-rule py-2 text-[13px] font-bold text-ink">{deck.pass}</button>
+              <button type="button" onClick={() => setDeckNote(deck.askNote)} className="rounded-md border border-rule py-2 text-[13px] font-bold text-ink">{deck.ask}</button>
+              <button type="button" onClick={() => setDeckNote(deck.reportNote)} className="rounded-md border border-rule py-2 text-[13px] font-bold text-ink">{deck.report}</button>
+            </div>
             <hr className="my-4 border-rule" />
             <p className="text-center text-[11px] leading-[1.6] text-ink-3">
               {m.offerNote}

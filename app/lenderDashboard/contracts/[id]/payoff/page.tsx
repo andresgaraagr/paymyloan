@@ -262,7 +262,7 @@ function PayoffRequestContent() {
         
         <div className="mt-[8px] flex items-center justify-between border-t-[2px] border-white/15 pt-[14px]">
           <div>
-            <div className="text-[13px] font-[700] text-[#aab7c4]">
+            <div className="text-[13px] font-[700] text-ink-3">
               {isEs ? "Monto total de liquidacion" : "Total payoff amount"}
             </div>
           </div>
@@ -283,7 +283,7 @@ function PayoffRequestContent() {
       <button 
         onClick={handleGenerate}
         disabled={isSubmitting}
-        className="mb-[10px] w-full cursor-pointer rounded-[6px] border-none bg-accent p-[14px] font-sans text-[14px] font-[700] text-white transition-colors hover:bg-[#524ddb] disabled:opacity-50"
+        className="mb-[10px] w-full cursor-pointer rounded-[6px] border-none bg-accent p-[14px] font-sans text-[14px] font-[700] text-white transition-colors hover:opacity-90 disabled:opacity-50"
       >
         {isSubmitting ? (po.processing || "Procesando...") : (isEs ? "Generar carta oficial (PDF)" : "Generate official payoff letter (PDF)")}
       </button>

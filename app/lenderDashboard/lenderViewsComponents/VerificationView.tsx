@@ -210,7 +210,7 @@ export default function VerificationView() {
           <div className={`text-center text-[11px] font-[700] ${verificationStatus ? 'text-accent' : 'text-accent'}`}>{isEs ? "Verificación" : "Verification"}</div>
         </div>
         <div className="relative flex flex-1 flex-col items-center">
-          <div className={`relative z-10 mb-[6px] flex h-[32px] w-[32px] items-center justify-center rounded-full border-2 ${verificationStatus === 'APPROVED' ? 'border-accent bg-accent text-white' : 'border-rule bg-surface text-[#aab7c4]'} text-[13px] font-[700]`}>
+          <div className={`relative z-10 mb-[6px] flex h-[32px] w-[32px] items-center justify-center rounded-full border-2 ${verificationStatus === 'APPROVED' ? 'border-accent bg-accent text-white' : 'border-rule bg-surface text-ink-3'} text-[13px] font-[700]`}>
             {verificationStatus === 'APPROVED' ? '✓' : '4'}
           </div>
           <div className={`text-center text-[11px] font-[600] ${verificationStatus === 'APPROVED' ? 'text-accent' : 'text-ink-3'}`}>{isEs ? "Completado" : "Complete"}</div>
@@ -268,14 +268,14 @@ export default function VerificationView() {
             {isEs ? "Negocio Verificado — Información de la entidad" : "Business Verified — Entity information"}
           </div>
           {verificationStatus && (
-            <span className={`rounded-md px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${verificationStatus === 'APPROVED' ? 'bg-[#e8f5e9] text-[#2e7d32]' : verificationStatus === 'PENDING' ? 'bg-[#fff8e1] text-[#b45309]' : 'bg-[#fef2f2] text-[#dc2626]'}`}>
+            <span className={`rounded-md px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${verificationStatus === 'APPROVED' ? 'bg-success-soft text-success' : verificationStatus === 'PENDING' ? 'bg-amber-soft text-amber' : 'bg-crit-soft text-crit'}`}>
               {verificationStatus}
             </span>
           )}
         </div>
         
         {!isSwitching && verificationStatus === "REJECTED" && rejectionReason && (
-          <div className="mb-[16px] rounded-[8px] border border-[#fecaca] bg-[#fef2f2] px-[14px] py-[10px] text-[13px] text-[#991b1b]">
+          <div className="mb-[16px] rounded-[8px] border border-[#fecaca] bg-crit-soft px-[14px] py-[10px] text-[13px] text-[#991b1b]">
             <span className="font-[700]">{isEs ? "Motivo del rechazo: " : "Reason for rejection: "}</span>
             {rejectionReason}
           </div>
@@ -339,7 +339,7 @@ export default function VerificationView() {
 
         {/* Nota de Seguridad */}
         <div className="mb-[16px] mt-6 flex gap-[8px] rounded-[7px] border border-rule bg-bg p-[10px_12px] text-[11px] leading-[1.7] text-ink-2">
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" className="mt-[2px] shrink-0"><rect x="2" y="6" width="10" height="7" rx="1" stroke="#635bff" strokeWidth="1.2"/><path d="M4 6V4a3 3 0 016 0v2" stroke="#635bff" strokeWidth="1.2"/></svg>
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" className="mt-[2px] shrink-0"><rect x="2" y="6" width="10" height="7" rx="1" stroke="currentColor" strokeWidth="1.2"/><path d="M4 6V4a3 3 0 016 0v2" stroke="currentColor" strokeWidth="1.2"/></svg>
           {isEs 
             ? "Tu EIN y documentos están encriptados en reposo y se usan solo para verificación. Nunca se comparten con prestatarios." 
             : "Your EIN and entity documents are encrypted at rest and used only for verification purposes. They are never shared with borrowers."}
@@ -351,7 +351,7 @@ export default function VerificationView() {
             <button className="flex-1 cursor-pointer rounded-[6px] border-2 border-rule-strong bg-surface p-[12px] font-sans text-[13px] font-[700] text-accent hover:bg-bg transition-colors">
               {isEs ? "Guardar borrador" : "Save draft"}
             </button>
-            <button onClick={handleSubmit} disabled={isSubmitting} className="flex-[2] cursor-pointer rounded-[6px] border-none bg-accent p-[12px] font-sans text-[14px] font-[700] text-white hover:bg-[#524ddb] transition-colors disabled:opacity-50">
+            <button onClick={handleSubmit} disabled={isSubmitting} className="flex-[2] cursor-pointer rounded-[6px] border-none bg-accent p-[12px] font-sans text-[14px] font-[700] text-white hover:opacity-90 transition-colors disabled:opacity-50">
               {isSubmitting ? "Enviando..." : (isEs ? "Enviar para verificación" : "Submit for verification")}
             </button>
           </div>

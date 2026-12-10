@@ -167,10 +167,10 @@ export default function BrowseDealsView() {
 
       {/* FILTER ROW */}
       <div className="mb-[20px] flex flex-wrap items-center gap-[8px]">
-        <button onClick={() => setActiveFilter("ALL")} className={`cursor-pointer rounded-[20px] border px-[12px] py-[6px] font-sans text-[12px] font-[500] transition-colors ${activeFilter === "ALL" ? "border-accent bg-accent-soft text-accent" : "border-rule bg-surface text-ink-2 hover:border-[#aab7c4] hover:text-ink"}`}>{isEs ? "Todos" : "All"}</button>
-        <button onClick={() => setActiveFilter("BRIDGE")} className={`cursor-pointer rounded-[20px] border px-[12px] py-[6px] font-sans text-[12px] font-[500] transition-colors ${activeFilter === "BRIDGE" ? "border-accent bg-accent-soft text-accent" : "border-rule bg-surface text-ink-2 hover:border-[#aab7c4] hover:text-ink"}`}>Bridge</button>
-        <button onClick={() => setActiveFilter("SLOW_FLIP")} className={`cursor-pointer rounded-[20px] border px-[12px] py-[6px] font-sans text-[12px] font-[500] transition-colors ${activeFilter === "SLOW_FLIP" ? "border-accent bg-accent-soft text-accent" : "border-rule bg-surface text-ink-2 hover:border-[#aab7c4] hover:text-ink"}`}>Slow flip</button>
-        <button onClick={() => setActiveFilter("NEW")} className={`cursor-pointer rounded-[20px] border px-[12px] py-[6px] font-sans text-[12px] font-[500] transition-colors ${activeFilter === "NEW" ? "border-accent bg-accent-soft text-accent" : "border-rule bg-surface text-ink-2 hover:border-[#aab7c4] hover:text-ink"}`}>{isEs ? "Nuevos" : "New this week"}</button>
+        <button onClick={() => setActiveFilter("ALL")} className={`cursor-pointer rounded-[20px] border px-[12px] py-[6px] font-sans text-[12px] font-[500] transition-colors ${activeFilter === "ALL" ? "border-accent bg-accent-soft text-accent" : "border-rule bg-surface text-ink-2 hover:border-ink-3 hover:text-ink"}`}>{isEs ? "Todos" : "All"}</button>
+        <button onClick={() => setActiveFilter("BRIDGE")} className={`cursor-pointer rounded-[20px] border px-[12px] py-[6px] font-sans text-[12px] font-[500] transition-colors ${activeFilter === "BRIDGE" ? "border-accent bg-accent-soft text-accent" : "border-rule bg-surface text-ink-2 hover:border-ink-3 hover:text-ink"}`}>Bridge</button>
+        <button onClick={() => setActiveFilter("SLOW_FLIP")} className={`cursor-pointer rounded-[20px] border px-[12px] py-[6px] font-sans text-[12px] font-[500] transition-colors ${activeFilter === "SLOW_FLIP" ? "border-accent bg-accent-soft text-accent" : "border-rule bg-surface text-ink-2 hover:border-ink-3 hover:text-ink"}`}>Slow flip</button>
+        <button onClick={() => setActiveFilter("NEW")} className={`cursor-pointer rounded-[20px] border px-[12px] py-[6px] font-sans text-[12px] font-[500] transition-colors ${activeFilter === "NEW" ? "border-accent bg-accent-soft text-accent" : "border-rule bg-surface text-ink-2 hover:border-ink-3 hover:text-ink"}`}>{isEs ? "Nuevos" : "New this week"}</button>
         
         <div className="mx-[4px] h-[20px] w-[1px] bg-rule"></div>
         
@@ -216,11 +216,11 @@ export default function BrowseDealsView() {
             const isSlowFlip = deal.projectType === 'SLOW_FLIP';
             
             return (
-              <Link href={`/lenderDashboard/browse-deals/${deal.id}`} key={deal.id} className="flex cursor-pointer flex-col overflow-hidden rounded-[10px] border border-rule bg-surface tracking-normal text-ink no-underline transition-all hover:border-[#aab7c4] hover:shadow-[0_4px_12px_rgba(10,37,64,0.06)]">
+              <Link href={`/lenderDashboard/browse-deals/${deal.id}`} key={deal.id} className="flex cursor-pointer flex-col overflow-hidden rounded-[10px] border border-rule bg-surface tracking-normal text-ink no-underline transition-all hover:border-ink-3 hover:shadow-card">
                 
                 <div className="border-b border-rule p-[18px_18px_14px]">
                   <div className="mb-[8px] flex items-center justify-between">
-                    <span className={`inline-flex items-center gap-[5px] rounded-[10px] px-[10px] py-[3px] text-[11px] font-[600] ${isSlowFlip ? 'bg-[#e8f5e9] text-[#2e7d32]' : 'bg-[#f0efff] text-[#635bff]'}`}>
+                    <span className={`inline-flex items-center gap-[5px] rounded-[10px] px-[10px] py-[3px] text-[11px] font-[600] ${isSlowFlip ? 'bg-success-soft text-success' : 'bg-accent-soft text-accent'}`}>
                       {isSlowFlip ? '🏡 Slow flip' : '⚡ Bridge'}
                     </span>
                   </div>
@@ -265,10 +265,10 @@ export default function BrowseDealsView() {
 
                 <div className="flex items-center justify-between border-t border-rule p-[10px_18px]">
                   <div className="flex items-center gap-[7px]">
-                    <div className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border border-rule bg-bg text-[10px] text-[#aab7c4]">🔒</div>
-                    <span className="text-[11px] italic text-[#aab7c4]">{isEs ? 'Identidad oculta' : 'Borrower identity hidden'}</span>
+                    <div className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border border-rule bg-bg text-[10px] text-ink-3">🔒</div>
+                    <span className="text-[11px] italic text-ink-3">{isEs ? 'Identidad oculta' : 'Borrower identity hidden'}</span>
                   </div>
-                  <span className="text-[11px] text-[#aab7c4]">
+                  <span className="text-[11px] text-ink-3">
                     {getTimeAgo(deal.createdAt)}
                   </span>
                 </div>

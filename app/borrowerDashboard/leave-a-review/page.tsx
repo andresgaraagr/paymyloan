@@ -163,7 +163,7 @@ function LeaveReviewContent() {
               placeholder={lr.reviewPh}
               className="w-full border-[1.5px] border-rule rounded-[8px] p-[12px_14px] text-[14px] font-sans outline-none resize-y min-h-[100px] transition-colors focus:border-accent text-ink"
             ></textarea>
-            <div className="text-[11px] text-[#aab7c4] text-right mt-[4px]">
+            <div className="text-[11px] text-ink-3 text-right mt-[4px]">
               {reviewText.length} / 500
             </div>
           </div>
@@ -198,7 +198,7 @@ function LeaveReviewContent() {
           <button 
             onClick={() => router.push("/borrowerDashboard")}
             disabled={isSubmitting}
-            className="w-full bg-surface border-[1.5px] border-rule text-ink-2 rounded-[6px] p-[13px] text-[14px] font-[600] cursor-pointer mt-[10px] transition-colors hover:border-[#aab7c4] disabled:opacity-50"
+            className="w-full bg-surface border-[1.5px] border-rule text-ink-2 rounded-[6px] p-[13px] text-[14px] font-[600] cursor-pointer mt-[10px] transition-colors hover:border-ink-3 disabled:opacity-50"
           >
             {lr.skipBtn}
           </button>

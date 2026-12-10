@@ -53,7 +53,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
   const navItemActive = "text-accent bg-accent-soft font-[600] before:content-[''] before:absolute before:left-0 before:top-0 before:bottom-0 before:w-[3px] before:bg-accent before:rounded-r-[2px]";
   // En el riel (tableta) la etiqueta queda solo para lectores de pantalla, ademas del title.
   const lbl = "md:max-lg:sr-only";
-  const headingBase = "px-[18px] pb-[6px] text-[10px] font-[700] uppercase tracking-[0.8px] text-[#aab7c4] md:max-lg:mx-3 md:max-lg:px-0 md:max-lg:pb-0";
+  const headingBase = "px-[18px] pb-[6px] text-[10px] font-[700] uppercase tracking-[0.8px] text-ink-3 md:max-lg:mx-3 md:max-lg:px-0 md:max-lg:pb-0";
 
   // Ayudante para marcar la seccion activa segun la URL
   const checkActive = (path: string) => {
@@ -85,15 +85,15 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
       {/* NAVBAR SUPERIOR */}
       <nav inert={open} className="sticky top-0 z-50 flex h-[52px] items-center justify-between border-b border-rule bg-surface px-4 sm:px-[28px]">
         <Link href="/" className="text-[16px] font-[800] tracking-[-0.3px] text-accent no-underline flex items-center">
-          PayMy<span className="text-[#0a2540]">Loan</span>.ai 
+          PayMy<span className="text-ink">Loan</span>.ai 
           <span className="ml-3 rounded-md bg-red-100 theme-dark:bg-red-900/30 px-2 py-0.5 text-[10px] font-bold text-red-700 theme-dark:text-red-400 uppercase tracking-widest border border-red-200 theme-dark:border-red-800">
             Admin
           </span>
         </Link>
         <div className="flex items-center gap-2 sm:gap-[14px]">
-          <LangToggle className="h-[30px] rounded-[4px] px-2 text-[11px] font-[700] text-[#aab7c4] hover:bg-bg hover:text-ink transition-colors" />
-          <ThemeToggle className="h-[30px] w-[30px] rounded-[4px] text-[#aab7c4] hover:bg-bg hover:text-ink transition-colors" iconSize={15} />
-          <LogoutButton className="h-[30px] rounded-[4px] px-2 text-[11px] font-[700] text-[#aab7c4] hover:bg-bg hover:text-crit transition-colors" iconSize={15} />
+          <LangToggle className="h-[30px] rounded-[4px] px-2 text-[11px] font-[700] text-ink-3 hover:bg-bg hover:text-ink transition-colors" />
+          <ThemeToggle className="h-[30px] w-[30px] rounded-[4px] text-ink-3 hover:bg-bg hover:text-ink transition-colors" iconSize={15} />
+          <LogoutButton className="h-[30px] rounded-[4px] px-2 text-[11px] font-[700] text-ink-3 hover:bg-bg hover:text-crit transition-colors" iconSize={15} />
           <div className="flex h-[30px] w-[30px] items-center justify-center rounded-full bg-brand-dark text-[12px] font-[700] text-white sm:ml-2">
             {initials}
           </div>

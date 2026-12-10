@@ -137,19 +137,19 @@ function DrawRequestContent() {
           </div>
         </div>
 
-        <div className="flex justify-between items-center py-[9px] border-b border-[#f0f4f8] text-[13px]">
+        <div className="flex justify-between items-center py-[9px] border-b border-rule text-[13px]">
           <span className="text-ink-3">{dr.summary.lender}</span>
           <span className="font-[600] text-ink">{lenderName}</span>
         </div>
-        <div className="flex justify-between items-center py-[9px] border-b border-[#f0f4f8] text-[13px]">
+        <div className="flex justify-between items-center py-[9px] border-b border-rule text-[13px]">
           <span className="text-ink-3">{dr.summary.lenderContact}</span>
           <span className="font-[600] text-ink">{lenderEmail} · {lenderPhone}</span>
         </div>
-        <div className="flex justify-between items-center py-[9px] border-b border-[#f0f4f8] text-[13px]">
+        <div className="flex justify-between items-center py-[9px] border-b border-rule text-[13px]">
           <span className="text-ink-3">{dr.summary.loanBalance}</span>
           <span className="font-[600] text-ink">{balance}</span>
         </div>
-        <div className="flex justify-between items-center py-[9px] border-b border-[#f0f4f8] text-[13px]">
+        <div className="flex justify-between items-center py-[9px] border-b border-rule text-[13px]">
           <span className="text-ink-3">{dr.summary.totalHoldback}</span>
           <span className="font-[600] text-ink">$30,000</span>
         </div>
@@ -182,7 +182,7 @@ function DrawRequestContent() {
                 onChange={(e) => { setDrawAmount(e.target.value); setFieldErrors((f) => ({ ...f, amount: undefined })); }}
                 placeholder={dr.form.phAmount} 
                 aria-invalid={fieldErrors.amount ? true : undefined}
-                className={`w-full p-[10px_12px] border ${fieldErrors.amount ? "border-crit" : "border-[#e6ebf1]"} rounded-[6px] text-[13px] font-sans text-ink bg-surface outline-none focus:border-accent`}
+                className={`w-full p-[10px_12px] border ${fieldErrors.amount ? "border-crit" : "border-rule"} rounded-[6px] text-[13px] font-sans text-ink bg-surface outline-none focus:border-accent`}
               />
               <FieldError message={fieldMsg("amount")} />
             </div>
@@ -196,7 +196,7 @@ function DrawRequestContent() {
                 value={drawDate}
                 onChange={(e) => { setDrawDate(e.target.value); setFieldErrors((f) => ({ ...f, date: undefined })); }}
                 aria-invalid={fieldErrors.date ? true : undefined}
-                className={`w-full p-[10px_12px] border ${fieldErrors.date ? "border-crit" : "border-[#e6ebf1]"} rounded-[6px] text-[13px] font-sans text-ink bg-surface outline-none focus:border-accent`}
+                className={`w-full p-[10px_12px] border ${fieldErrors.date ? "border-crit" : "border-rule"} rounded-[6px] text-[13px] font-sans text-ink bg-surface outline-none focus:border-accent`}
               />
               <FieldError message={fieldMsg("date")} />
             </div>
@@ -221,7 +221,7 @@ function DrawRequestContent() {
               onChange={(e) => { setWorkDesc(e.target.value); setFieldErrors((f) => ({ ...f, work: undefined })); }}
               placeholder={dr.form.phWork} 
               aria-invalid={fieldErrors.work ? true : undefined}
-              className={`w-full p-[10px_12px] border ${fieldErrors.work ? "border-crit" : "border-[#e6ebf1]"} rounded-[6px] text-[13px] font-sans text-ink bg-surface h-[90px] resize-none outline-none focus:border-accent`}
+              className={`w-full p-[10px_12px] border ${fieldErrors.work ? "border-crit" : "border-rule"} rounded-[6px] text-[13px] font-sans text-ink bg-surface h-[90px] resize-none outline-none focus:border-accent`}
             ></textarea>
             <FieldError message={fieldMsg("work")} />
           </div>
@@ -291,11 +291,11 @@ function DrawRequestContent() {
         <div className="text-[15px] font-[800] text-ink mb-[4px]">{dr.contactCard.title}</div>
         <div className="text-[13px] text-ink-3 mb-[20px]">{dr.contactCard.sub}</div>
         
-        <div className="flex justify-between items-center py-[9px] border-b border-[#f0f4f8] text-[13px]">
+        <div className="flex justify-between items-center py-[9px] border-b border-rule text-[13px]">
           <span className="text-ink-3">{dr.contactCard.lender}</span>
           <span className="font-[600] text-ink">{lenderName}</span>
         </div>
-        <div className="flex justify-between items-center py-[9px] border-b border-[#f0f4f8] text-[13px]">
+        <div className="flex justify-between items-center py-[9px] border-b border-rule text-[13px]">
           <span className="text-ink-3">{dr.contactCard.email}</span>
           <span className="font-[600] text-ink">{lenderEmail}</span>
         </div>

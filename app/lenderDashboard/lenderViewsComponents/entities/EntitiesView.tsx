@@ -94,9 +94,9 @@ export default function EntitiesView() {
                   <RejectionReason company={company} isEs={isEs} />
                 </div>
                 
-                <div className="grid grid-cols-2 gap-[10px] border-t border-[#f0f4f8] pt-[12px]">
+                <div className="grid grid-cols-2 gap-[10px] border-t border-rule pt-[12px]">
                   <div>
-                    <div className="text-[10px] font-[700] uppercase tracking-[0.4px] text-[#aab7c4]">
+                    <div className="text-[10px] font-[700] uppercase tracking-[0.4px] text-ink-3">
                       {isEs ? "Ubicación" : "Location"}
                     </div>
                     <div className="mt-[2px] text-[13px] font-[600] text-ink-2">
@@ -104,7 +104,7 @@ export default function EntitiesView() {
                     </div>
                   </div>
                   <div>
-                    <div className="text-[10px] font-[700] uppercase tracking-[0.4px] text-[#aab7c4]">
+                    <div className="text-[10px] font-[700] uppercase tracking-[0.4px] text-ink-3">
                       {isEs ? "Disponibilidad" : "Availability"}
                     </div>
                     <div className="mt-[2px] text-[13px] font-[600] text-ink-2">

@@ -6,6 +6,7 @@ import { useSearchParams, useRouter } from "next/navigation";
 import SiteShell, { useSite } from "@/app/components/layout/SiteShell";
 import { API_ROUTES } from "@/app/lib/endpoints";
 import { notify } from "@/app/components/ambos/Toast";
+import { extensionFeeAmount, formatUsd } from "@/app/config/fees";
 
 function ExtensionRequestContent() {
   const { t } = useSite();
@@ -66,7 +67,9 @@ function ExtensionRequestContent() {
   const address = contract?.property?.addressLine1 || "3802 University Cove, Memphis TN 38127";
   const maturityDate = contract?.currentTerms?.maturityDate ? new Date(contract.currentTerms.maturityDate).toLocaleDateString() : "September 22, 2027";
   const lenderName = contract?.lenderCompany?.companyName || "Moore Capital LLC";
-  const balance = contract?.currentPrincipalBalance ? `$${contract.currentPrincipalBalance.toLocaleString()}` : "$115,000";
+  const balanceNum = contract?.currentPrincipalBalance != null ? Number(contract.currentPrincipalBalance) : null;
+  const pmlExtensionFee = extensionFeeAmount(Number.isFinite(balanceNum) ? balanceNum : null);
+  const balance = balanceNum != null && Number.isFinite(balanceNum) ? formatUsd(balanceNum) : "—";
   const rate = contract?.currentTerms?.interestRate ? `${contract.currentTerms.interestRate}% IO (360-day year)` : "11.5% IO (360-day year)";
   const monthlyPayment = contract?.currentTerms?.calculatedMonthlyPayment ? `$${contract.currentTerms.calculatedMonthlyPayment.toLocaleString()}` : "$1,104.17";
 
@@ -80,7 +83,7 @@ function ExtensionRequestContent() {
         {ex.subtitle.replace("{address}", address).replace("{date}", maturityDate)}
       </div>
 
-      <div className="bg-[#fffbeb] border-2 border-[#f59e0b] rounded-[10px] p-[18px_22px] mb-[22px] flex items-center gap-[14px]">
+      <div className="bg-amber-soft border-2 border-[#f59e0b] rounded-[10px] p-[18px_22px] mb-[22px] flex items-center gap-[14px]">
         <div className="w-[38px] h-[38px] bg-[#f59e0b] rounded-[8px] flex items-center justify-center shrink-0">
           <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
             <circle cx="9" cy="9" r="7.5" stroke="#fff" strokeWidth="1.5"/>
@@ -88,10 +91,10 @@ function ExtensionRequestContent() {
           </svg>
         </div>
         <div>
-          <div className="text-[14px] font-[800] text-[#92400e]">
+          <div className="text-[14px] font-[800] text-amber">
             {ex.maturityBanner.title.replace("{date}", maturityDate)}
           </div>
-          <div className="text-[12px] text-[#92400e] mt-[2px] leading-[1.6]">
+          <div className="text-[12px] text-amber mt-[2px] leading-[1.6]">
             {ex.maturityBanner.sub}
           </div>
         </div>
@@ -189,7 +192,7 @@ function ExtensionRequestContent() {
           </div>
         </div>
 
-        <div className="text-[10px] font-[700] uppercase tracking-[0.6px] text-[#aab7c4] mb-[10px] mt-[22px]">
+        <div className="text-[10px] font-[700] uppercase tracking-[0.6px] text-ink-3 mb-[10px] mt-[22px]">
           {ex.requestCard.extFeeBox.sectionTitle}
         </div>
         
@@ -199,7 +202,7 @@ function ExtensionRequestContent() {
           </div>
           <div className="flex flex-col sm:flex-row sm:items-baseline gap-[4px] sm:gap-[10px] py-[8px] border-b border-white/5">
             <span className="text-[13px] text-ink-3 flex-1">{ex.requestCard.extFeeBox.pmlFee}</span>
-            <span className="text-[14px] font-[800] text-white min-w-[80px] sm:text-right">$1,150.00</span>
+            <span className="text-[14px] font-[800] text-white min-w-[80px] sm:text-right">{pmlExtensionFee == null ? "—" : formatUsd(pmlExtensionFee)}</span>
             <span className="text-[10px] text-accent sm:min-w-[180px] sm:text-right">{ex.requestCard.extFeeBox.pmlFeeNote}</span>
           </div>
           <div className="flex flex-col sm:flex-row sm:items-baseline gap-[4px] sm:gap-[10px] py-[8px] border-b border-white/5">
@@ -213,8 +216,8 @@ function ExtensionRequestContent() {
             <span className="text-[10px] text-accent sm:min-w-[180px] sm:text-right">{ex.requestCard.extFeeBox.achFeeNote}</span>
           </div>
           <div className="flex justify-between items-center border-t-2 border-white/15 mt-[10px] pt-[12px]">
-            <span className="text-[13px] font-[700] text-[#aab7c4]">{ex.requestCard.extFeeBox.totalLabel}</span>
-            <span className="text-[22px] font-[800] text-white">$2,325.00</span>
+            <span className="text-[13px] font-[700] text-ink-3">{ex.requestCard.extFeeBox.totalLabel}</span>
+            <span className="text-[22px] font-[800] text-white">{pmlExtensionFee == null ? "—" : formatUsd(pmlExtensionFee)}</span>
           </div>
         </div>
 

@@ -128,9 +128,9 @@ export const landing: typeof Es = {
       borrower: ["Info", "Find Lenders", "Demo", "Problems We Solve", "Who Is This For", "What Makes Us Different"]
     },
     sidebar: {
-      title: "Start for Free", subLender: "Free forever for lenders.", subBorrower: "Post your first deal free.",
-      emailPh: "Email address", passPh: "Password", btnCreate: "Create Free Account →", or: "or", btnSignIn: "Sign In",
-      noteLender: "Free forever for lenders. No credit card.", noteBorrower: "Free for 7 days. Credit card required to activate.",
+      title: "Get started", subLender: "No Current Monthly Cost.", subBorrower: "{starterMonthly}/mo until your first pitch, then {subPrice}/mo.",
+      emailPh: "Email address", passPh: "Password", btnCreate: "Create account →", or: "or", btnSignIn: "Sign In",
+      noteLender: "No Current Monthly Cost. No credit card.", noteBorrower: "{starterMonthly}/mo until your first pitch, then {subPrice}/mo. Card required to activate.",
       postLenderQ: "Looking to fund a deal?", postLenderA: "→ Browse All Deals", postBorrowerQ: "Already have an account?", postBorrowerA: "→ Post a Deal"
     },
   },
@@ -167,7 +167,7 @@ landingNav: { lenders: "For Lenders", borrowers: "For Borrowers", why: "Why PML"
 
   security: { eyebrow: "Security", title: "Third-party money moves here. Access is treated accordingly.", items: [ { title: "Two-factor authentication required", body: "For lenders it is not optional: they control where the money goes.", }, { title: "Permissions per loan, not per global role", body: "Every query is filtered by your participation in that loan. No role opens everything.", }, { title: "We never store bank account numbers", body: "Stripe holds the payment method. We hold its identifier and the last four digits.", }, { title: "An audit log of the events that matter", body: "Term changes, acceptances, payoff approvals, bank account changes and document downloads are all recorded.", }, { title: "Alerts on any banking change", body: "Both parties are notified. It is the classic fraud vector in servicing and it is treated as one.", }, { title: "Documents private per loan", body: "Promissory note, deed of trust and settlement statement are served with short-lived links, never a public URL.", }, ], },
 
-  footer: { tagline: "Servicing for private real-estate-secured loans.", entity: "A subsidiary of Dueño a Dueño LLC", links: [ { href: "#", label: "Terms of service" }, { href: "/aviso-de-privacidad", label: "Privacy notice" }, ], linksNote: "Terms of service: [COPY PENDING]", rights: "All rights reserved.", },
+  footer: { tagline: "Servicing for private real-estate-secured loans.", entity: "A subsidiary of Dueño a Dueño LLC", links: [ { href: "/terms", label: "Terms of service" }, { href: "/aviso-de-privacidad", label: "Privacy notice" }, ], linksNote: "", rights: "All rights reserved.", },
 
   whyPml: {
       hero: {
@@ -298,7 +298,7 @@ landingNav: { lenders: "For Lenders", borrowers: "For Borrowers", why: "Why PML"
           title: "About PayMyLoan",
           items: [
             { q: "What is PayMyLoan and who built it?", a: "PayMyLoan was built by a real estate investor who has borrowed approximately $100 million from private lenders across 15,000 closings. After watching every single one of those lenders manage their loans on spreadsheets — with no software, no automation, no standardized process — we built the infrastructure they should have had all along.<br><br>PayMyLoan is not a fund. We don't hold your money. We are the operating system between borrowers and lenders." },
-            { q: "Does PayMyLoan hold or touch my money?", a: "No. PayMyLoan is a platform — not a fund or a custodian. You wire your capital directly to the title company at closing. Monthly payments ACH directly from the borrower's bank account to yours. PML never holds your principal.<br><br><strong>The only money PML collects</strong> is its platform fees from borrowers (subscription + connection fee on settlement statement). Your capital goes direct." },
+            { q: "Does PayMyLoan hold or touch my money?", a: "No. PayMyLoan is a platform — not a fund or a custodian. You wire your capital directly to the title company at closing. Monthly payments ACH directly from the borrower's bank account to yours. PML never holds your principal.<br><br><strong>The only money PML collects</strong> is its platform fees from borrowers (subscription and the fees listed in the Borrower Fee Agreement and the Terms). Your capital goes direct." },
             { q: "Is PayMyLoan a licensed lender or broker?", a: "PayMyLoan is a technology platform that facilitates connections between private lenders and borrowers. We are not a mortgage broker, licensed lender, or securities dealer. All lending decisions are made directly between the lender and borrower. You should consult a licensed attorney in your state before making private loans if you have questions about licensing requirements." }
           ]
         },
@@ -596,7 +596,7 @@ landingNav: { lenders: "For Lenders", borrowers: "For Borrowers", why: "Why PML"
                 extFeeBox: {
                   sectionTitle: "Extension fees — due at extension closing",
                   title: "Fee breakdown",
-                  pmlFee: "PML platform fee (1% of loan balance)",
+                  pmlFee: "PML platform fee ({extFeePercent}% of loan balance)",
                   pmlFeeNote: "Collected via settlement statement at extension closing",
                   lenderFee: "Lender extension fee (set by lender)",
                   lenderFeeNote: "1 pt suggested · negotiated with lender · paid at extension closing",
@@ -604,12 +604,12 @@ landingNav: { lenders: "For Lenders", borrowers: "For Borrowers", why: "Why PML"
                   achFeeNote: "Paid by borrower",
                   totalLabel: "Total estimated fees at extension closing"
                 },
-                feeNoteBox: "All extension fees are paid by the borrower. PML's 1% fee is collected via the settlement statement at extension closing — same process as the original loan. Lender extension fees are set by the lender and may vary. Final amounts confirmed when lender approves the extension.",
+                feeNoteBox: "All extension fees are paid by the borrower. PML's {extFeePercent}% fee is collected via the settlement statement at extension closing — same process as the original loan. Lender extension fees are set by the lender and may vary. Final amounts confirmed when lender approves the extension.",
                 esign: {
                   title: "Authorization + e-signature required",
                   checks: [
                     "I request a 12-month extension of my loan at the same rate (11.5%), same monthly payment ($1,104.17), and same terms as the original agreement.",
-                    "I authorize PayMyLoan, LLC to collect the PML platform fee of $1,150.00 via ACH automatically upon lender approval — no further action required from me.",
+                    "I authorize PayMyLoan, LLC to collect the PML platform fee of {extFeePercent}% of the outstanding balance via ACH automatically upon lender approval — no further action required from me.",
                     "I understand the lender extension fee of $1,150.00 (1 pt) and ACH fee of $25.00 will also be collected at extension closing via settlement statement or ACH as applicable.",
                     "I understand that once the lender approves this request, a new 12-month payment schedule will be automatically generated starting from the new maturity date of September 22, 2028.",
                     "I agree that failure to pay under the extended term will be recorded on my PML borrower score."

@@ -78,7 +78,7 @@ function MissedPaymentContent() {
 
       {view === "borrower" ? (
         <div className="animate-in fade-in duration-300">
-          <div className="bg-[#fef2f2] border-2 border-[#dc2626] rounded-[10px] p-[20px_24px] mb-[24px] flex gap-[16px] items-start">
+          <div className="bg-crit-soft border-2 border-[#dc2626] rounded-[10px] p-[20px_24px] mb-[24px] flex gap-[16px] items-start">
             <div className="w-[40px] h-[40px] bg-[#dc2626] rounded-[8px] flex items-center justify-center shrink-0">
               <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
                 <path d="M10 2L2 17h16L10 2z" stroke="#fff" strokeWidth="1.8" strokeLinejoin="round" />
@@ -86,7 +86,7 @@ function MissedPaymentContent() {
               </svg>
             </div>
             <div>
-              <div className="text-[16px] font-[800] text-[#dc2626]">{mp.alert.title}</div>
+              <div className="text-[16px] font-[800] text-crit">{mp.alert.title}</div>
               <div className="text-[13px] text-[#7f1d1d] mt-[3px] leading-[1.6]">{mp.alert.sub}</div>
             </div>
           </div>
@@ -99,7 +99,7 @@ function MissedPaymentContent() {
             </div>
             <div className="flex justify-between text-[13px] py-[8px] border-b border-bg">
               <span className="text-ink-3">{mp.paymentCard.lateFee}</span>
-              <span className="font-[700] text-[#dc2626]">$57.50</span>
+              <span className="font-[700] text-crit">$57.50</span>
             </div>
             <div className="flex justify-between text-[13px] py-[8px] border-b border-bg">
               <span className="text-ink-3">{mp.paymentCard.perDiem}</span>
@@ -107,7 +107,7 @@ function MissedPaymentContent() {
             </div>
             <div className="flex justify-between text-[15px] py-[12px] border-t-2 border-rule mt-[4px]">
               <span className="font-[700] text-ink">{mp.paymentCard.total}</span>
-              <span className="text-[18px] font-[700] text-[#dc2626]">$1,207.50</span>
+              <span className="text-[18px] font-[700] text-crit">$1,207.50</span>
             </div>
           </div>
 
@@ -123,8 +123,8 @@ function MissedPaymentContent() {
           </div>
         </div>
       ) : (
-        <div className="bg-surface border border-[#fcd34d] rounded-[10px] p-[20px_24px] animate-in fade-in duration-300 mb-[20px]">
-          <div className="text-[14px] font-[700] text-[#92400e] mb-[12px]">{mp.lenderAction.title}</div>
+        <div className="bg-surface border border-amber rounded-[10px] p-[20px_24px] animate-in fade-in duration-300 mb-[20px]">
+          <div className="text-[14px] font-[700] text-amber mb-[12px]">{mp.lenderAction.title}</div>
           <div className="flex flex-col gap-[8px]">
             {mp.lenderAction.options.map((opt: any, idx: number) => (
               <div key={idx} className="p-[12px_16px] border border-rule rounded-[8px] text-[13px] text-ink-2 cursor-pointer hover:border-accent hover:bg-accent-soft hover:text-accent group transition-all">
@@ -141,15 +141,15 @@ function MissedPaymentContent() {
         {mp.timeline.events.map((ev: any, idx: number) => {
           const isLast = idx === mp.timeline.events.length - 1;
           let dotColor = "bg-bg border-rule";
-          let svgContent = <rect x="3" y="3" width="6" height="6" rx="1" stroke="#aab7c4" strokeWidth="1.3"/>;
+          let svgContent = <rect x="3" y="3" width="6" height="6" rx="1" stroke="currentColor" strokeWidth="1.3"/>;
           
           if (idx === 0) {
-            svgContent = <circle cx="6" cy="6" r="4" stroke="#aab7c4" strokeWidth="1.3"/>;
+            svgContent = <circle cx="6" cy="6" r="4" stroke="currentColor" strokeWidth="1.3"/>;
           } else if (idx === 1) {
-            dotColor = "bg-[#fffbeb] border-[#f59e0b]";
+            dotColor = "bg-amber-soft border-[#f59e0b]";
             svgContent = <path d="M6 3v3l2 2" stroke="#f59e0b" strokeWidth="1.4" strokeLinecap="round"/>;
           } else if (idx === 2) {
-            dotColor = "bg-[#fef2f2] border-[#dc2626]";
+            dotColor = "bg-crit-soft border-[#dc2626]";
             svgContent = <path d="M3 9L6 4l3 5H3z" stroke="#dc2626" strokeWidth="1.3" strokeLinejoin="round"/>;
           }
 
@@ -163,7 +163,7 @@ function MissedPaymentContent() {
               </div>
               <div className="flex-1 pt-[5px]">
                 <div className="text-[13px] font-[700] text-ink">{ev.title}</div>
-                <div className="text-[11px] text-[#aab7c4] mt-[1px]">{ev.date}</div>
+                <div className="text-[11px] text-ink-3 mt-[1px]">{ev.date}</div>
                 <div className="text-[12px] text-ink-2 mt-[4px] leading-[1.6]">{ev.desc}</div>
               </div>
             </div>

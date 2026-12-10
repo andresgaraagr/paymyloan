@@ -158,7 +158,7 @@ export default function ContactsView() {
         );
       case 'BOOKKEEPER':
         return (
-          <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-amber-soft text-amber border border-[#fcd34d]">
+          <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-amber-soft text-amber border border-amber">
             {ct.roles.BOOKKEEPER}
           </span>
         );
@@ -202,7 +202,7 @@ export default function ContactsView() {
       <div className="break-words font-semibold text-ink">{contact.name}</div>
       {contact.company && (
         <div className="mt-0.5 flex items-center gap-1.5 text-xs text-ink-2">
-          <Building className="h-3.5 w-3.5 shrink-0 text-[#aab7c4]" />
+          <Building className="h-3.5 w-3.5 shrink-0 text-ink-3" />
           <span className="break-words">{contact.company}</span>
         </div>
       )}
@@ -231,7 +231,7 @@ export default function ContactsView() {
       ) : (
         <span
           aria-disabled="true"
-          className="inline-flex cursor-not-allowed items-center gap-1.5 rounded-lg px-2 py-1.5 text-[12px] font-[600] text-[#aab7c4] opacity-60"
+          className="inline-flex cursor-not-allowed items-center gap-1.5 rounded-lg px-2 py-1.5 text-[12px] font-[600] text-ink-3 opacity-60"
           title={ct.msgNotAllowed}
         >
           <MessageSquare className="h-4 w-4" aria-hidden />
@@ -245,19 +245,19 @@ export default function ContactsView() {
         </summary>
         <div className="mt-2 min-w-[200px] max-w-full space-y-1.5 rounded-lg border border-rule bg-surface-2 p-3 text-left text-[12px] text-ink-2">
           <div className="flex items-center gap-1.5">
-            <Mail className="h-3.5 w-3.5 shrink-0 text-[#aab7c4]" aria-hidden />
+            <Mail className="h-3.5 w-3.5 shrink-0 text-ink-3" aria-hidden />
             {contact.email ? (
               <a href={`mailto:${contact.email}`} className="break-all text-ink-2 no-underline hover:text-accent">{contact.email}</a>
             ) : (
-              <span className="text-[#aab7c4]">{ct.noEmail}</span>
+              <span className="text-ink-3">{ct.noEmail}</span>
             )}
           </div>
           <div className="flex items-center gap-1.5">
-            <Phone className="h-3.5 w-3.5 shrink-0 text-[#aab7c4]" aria-hidden />
+            <Phone className="h-3.5 w-3.5 shrink-0 text-ink-3" aria-hidden />
             {contact.phone ? (
               <a href={`tel:${contact.phone}`} className="text-ink-2 no-underline hover:text-accent">{contact.phone}</a>
             ) : (
-              <span className="text-[#aab7c4]">{ct.noPhone}</span>
+              <span className="text-ink-3">{ct.noPhone}</span>
             )}
           </div>
         </div>
@@ -304,7 +304,7 @@ export default function ContactsView() {
 
         {/* Buscador */}
         <div className="relative min-w-[240px]">
-          <Search className="w-4 h-4 text-[#aab7c4] absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-ink-3 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder={ct.searchPlaceholder}
@@ -327,7 +327,7 @@ export default function ContactsView() {
             <col className="w-[28%]" />
           </colgroup>
           <thead>
-            <tr className="border-b border-rule bg-surface-2 text-[11px] font-bold uppercase tracking-wider text-[#aab7c4]">
+            <tr className="border-b border-rule bg-surface-2 text-[11px] font-bold uppercase tracking-wider text-ink-3">
               <th className="px-4 py-3.5">{ct.table.contact}</th>
               <th className="px-4 py-3.5">{ct.table.role}</th>
               <th className="px-4 py-3.5">{ct.table.note}</th>
@@ -337,7 +337,7 @@ export default function ContactsView() {
           <tbody className="divide-y divide-[#f0f3f7] text-sm">
             {isLoading || error || filteredContacts.length === 0 ? (
               <tr>
-                <td colSpan={4} className={`py-12 text-center ${error ? "text-red-500" : "text-[#aab7c4]"}`}>
+                <td colSpan={4} className={`py-12 text-center ${error ? "text-red-500" : "text-ink-3"}`}>
                   {stateMessage}
                 </td>
               </tr>
@@ -356,7 +356,7 @@ export default function ContactsView() {
       {/* Tarjetas (bajo md) */}
       <div className="space-y-3 md:hidden">
         {isLoading || error || filteredContacts.length === 0 ? (
-          <div className={`rounded-xl border border-rule bg-surface p-[40px_16px] text-center text-sm ${error ? "text-red-500" : "text-[#aab7c4]"}`}>
+          <div className={`rounded-xl border border-rule bg-surface p-[40px_16px] text-center text-sm ${error ? "text-red-500" : "text-ink-3"}`}>
             {stateMessage}
           </div>
         ) : filteredContacts.map((contact) => (
@@ -366,7 +366,7 @@ export default function ContactsView() {
               <div className="shrink-0">{getCategoryBadge(contact.category)}</div>
             </div>
             <div className="mt-3 text-[12px]">
-              <span className="text-[#aab7c4]">{ct.table.note}: </span>
+              <span className="text-ink-3">{ct.table.note}: </span>
               <span className="text-ink-2">{noteCell(contact)}</span>
             </div>
             <div className="mt-3 flex justify-end border-t border-[#f0f3f7] pt-3">{actionCell(contact)}</div>

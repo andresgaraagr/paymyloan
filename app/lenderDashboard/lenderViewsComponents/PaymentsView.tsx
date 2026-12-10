@@ -146,10 +146,10 @@ export default function PaymentsView() {
 
   const getStatusStyle = (status: string) => {
     const s = status?.toLowerCase() || '';
-    if (s === 'paid' || s === 'succeeded') return "bg-[#e8f5e9] text-[#2e7d32]";
-    if (s === 'late' || s === 'delinquent') return "bg-[#fef2f2] text-[#dc2626]";
-    if (s === 'pending') return "bg-[#f0efff] text-[#635bff]";
-    return "bg-[#f6f9fc] text-[#8898aa]";
+    if (s === 'paid' || s === 'succeeded') return "bg-success-soft text-success";
+    if (s === 'late' || s === 'delinquent') return "bg-crit-soft text-crit";
+    if (s === 'pending') return "bg-accent-soft text-accent";
+    return "bg-bg text-ink-3";
   };
 
   // Manejo del Modal de Pagos
@@ -236,21 +236,21 @@ export default function PaymentsView() {
           {/* Fila de Estadisticas Superiores (Agregadas o individuales) */}
           <div className="mb-[24px] grid grid-cols-2 gap-[12px] md:grid-cols-4">
             <div className="rounded-[10px] border border-rule bg-surface p-[14px_16px]">
-              <div className="mb-[4px] text-[10px] font-[700] uppercase tracking-[0.5px] text-[#aab7c4]">{isEs ? "Capital Restante" : "Principal Balance"}</div>
+              <div className="mb-[4px] text-[10px] font-[700] uppercase tracking-[0.5px] text-ink-3">{isEs ? "Capital Restante" : "Principal Balance"}</div>
               <div className="text-[18px] font-[800] text-ink">{formatCurrency(totalPrincipal)}</div>
             </div>
             <div className="rounded-[10px] border border-rule bg-surface p-[14px_16px]">
-              <div className="mb-[4px] text-[10px] font-[700] uppercase tracking-[0.5px] text-[#aab7c4]">{isEs ? "Pago mensual" : "Monthly payment"}</div>
+              <div className="mb-[4px] text-[10px] font-[700] uppercase tracking-[0.5px] text-ink-3">{isEs ? "Pago mensual" : "Monthly payment"}</div>
               <div className="text-[18px] font-[800] text-accent">{formatCurrency(totalMonthly)}</div>
-              <div className="mt-[2px] text-[10px] text-[#aab7c4]">{isEs ? "Solo interes" : "Interest only"}</div>
+              <div className="mt-[2px] text-[10px] text-ink-3">{isEs ? "Solo interes" : "Interest only"}</div>
             </div>
             <div className="rounded-[10px] border border-rule bg-surface p-[14px_16px]">
-              <div className="mb-[4px] text-[10px] font-[700] uppercase tracking-[0.5px] text-[#aab7c4]">Per diem</div>
+              <div className="mb-[4px] text-[10px] font-[700] uppercase tracking-[0.5px] text-ink-3">Per diem</div>
               <div className="text-[18px] font-[800] text-ink">{formatCurrency(totalPerDiem)}</div>
-              <div className="mt-[2px] text-[10px] text-[#aab7c4]">{isEs ? "Ano de 360 dias" : "360-day year"}</div>
+              <div className="mt-[2px] text-[10px] text-ink-3">{isEs ? "Ano de 360 dias" : "360-day year"}</div>
             </div>
             <div className="rounded-[10px] border border-rule bg-surface p-[14px_16px]">
-              <div className="mb-[4px] text-[10px] font-[700] uppercase tracking-[0.5px] text-[#aab7c4]">{isEs ? "Fecha vencimiento" : "Maturity date"}</div>
+              <div className="mb-[4px] text-[10px] font-[700] uppercase tracking-[0.5px] text-ink-3">{isEs ? "Fecha vencimiento" : "Maturity date"}</div>
               <div className="text-[18px] font-[800] text-amber">
                 {activeLoanId === "ALL" ? (isEs ? "Varios" : "Multiple") : formatShortDate(currentTerms?.maturityDate)}
               </div>
@@ -267,12 +267,12 @@ export default function PaymentsView() {
                 <table className="w-full border-collapse text-left">
                   <thead>
                     <tr>
-                      <th className="border-b border-rule bg-bg p-[10px_20px] text-[10px] font-[700] uppercase tracking-[0.5px] text-[#aab7c4]">#</th>
-                      <th className="border-b border-rule bg-bg p-[10px_20px] text-[10px] font-[700] uppercase tracking-[0.5px] text-[#aab7c4]">{isEs ? "Propiedad" : "Property"}</th>
-                      <th className="border-b border-rule bg-bg p-[10px_20px] text-[10px] font-[700] uppercase tracking-[0.5px] text-[#aab7c4]">{isEs ? "Vencimiento" : "Due date"}</th>
-                      <th className="border-b border-rule bg-bg p-[10px_20px] text-[10px] font-[700] uppercase tracking-[0.5px] text-[#aab7c4]">{isEs ? "Monto" : "Amount"}</th>
-                      <th className="border-b border-rule bg-bg p-[10px_20px] text-[10px] font-[700] uppercase tracking-[0.5px] text-[#aab7c4]">{isEs ? "Estado" : "Status"}</th>
-                      <th className="border-b border-rule bg-bg p-[10px_20px] text-[10px] font-[700] uppercase tracking-[0.5px] text-[#aab7c4]">{isEs ? "Acción" : "Action"}</th>
+                      <th className="border-b border-rule bg-bg p-[10px_20px] text-[10px] font-[700] uppercase tracking-[0.5px] text-ink-3">#</th>
+                      <th className="border-b border-rule bg-bg p-[10px_20px] text-[10px] font-[700] uppercase tracking-[0.5px] text-ink-3">{isEs ? "Propiedad" : "Property"}</th>
+                      <th className="border-b border-rule bg-bg p-[10px_20px] text-[10px] font-[700] uppercase tracking-[0.5px] text-ink-3">{isEs ? "Vencimiento" : "Due date"}</th>
+                      <th className="border-b border-rule bg-bg p-[10px_20px] text-[10px] font-[700] uppercase tracking-[0.5px] text-ink-3">{isEs ? "Monto" : "Amount"}</th>
+                      <th className="border-b border-rule bg-bg p-[10px_20px] text-[10px] font-[700] uppercase tracking-[0.5px] text-ink-3">{isEs ? "Estado" : "Status"}</th>
+                      <th className="border-b border-rule bg-bg p-[10px_20px] text-[10px] font-[700] uppercase tracking-[0.5px] text-ink-3">{isEs ? "Acción" : "Action"}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -289,7 +289,7 @@ export default function PaymentsView() {
                             <td className="p-[11px_20px] text-[13px] text-ink-2">{row.sequenceNumber}</td>
                             <td className="p-[11px_20px] text-[13px] text-ink-2">{row.contract?.property?.addressLine1 || "N/A"}</td>
                             <td className="p-[11px_20px] text-[13px] text-ink-2">{formatShortDate(row.dueDate)}</td>
-                            <td className={`p-[11px_20px] text-[13px] font-[700] ${row.dueSoon ? "text-[#635bff]" : "text-[#0a2540]"}`}>{formatCurrency(row.totalDue)}</td>
+                            <td className={`p-[11px_20px] text-[13px] font-[700] ${row.dueSoon ? "text-accent" : "text-ink"}`}>{formatCurrency(row.totalDue)}</td>
                             <td className="p-[11px_20px] text-[13px]">
                               <span className={`inline-block rounded-[8px] px-[9px] py-[3px] text-[10px] font-[700] uppercase ${getStatusStyle(row.status)}`}>
                                 {row.status}
@@ -373,7 +373,7 @@ export default function PaymentsView() {
                     >
                       {isEs ? "Generar carta de liquidación" : "Generate payoff letter"}
                     </button>
-                    <div className="mt-[8px] text-center text-[11px] text-[#aab7c4]">
+                    <div className="mt-[8px] text-center text-[11px] text-ink-3">
                       {isEs ? "Estándar de año de 360 días" : "360-day year standard"} &middot; {formatCurrency(calc.principal)} &middot; {currentTerms?.interestRate}% &middot; 360
                     </div>
                   </>

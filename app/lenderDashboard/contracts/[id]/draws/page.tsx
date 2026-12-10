@@ -181,15 +181,15 @@ function LenderDrawsContent() {
           </div>
         </div>
 
-        <div className="flex justify-between items-center py-[9px] border-b border-[#f0f4f8] text-[13px]">
+        <div className="flex justify-between items-center py-[9px] border-b border-rule text-[13px]">
           <span className="text-ink-3">{text.borrowerLabel}</span>
           <span className="font-[600] text-ink">{borrowerName}</span>
         </div>
-        <div className="flex justify-between items-center py-[9px] border-b border-[#f0f4f8] text-[13px]">
+        <div className="flex justify-between items-center py-[9px] border-b border-rule text-[13px]">
           <span className="text-ink-3">{text.loanBalance}</span>
           <span className="font-[600] text-ink">{balance}</span>
         </div>
-        <div className="flex justify-between items-center py-[9px] border-b border-[#f0f4f8] text-[13px]">
+        <div className="flex justify-between items-center py-[9px] border-b border-rule text-[13px]">
           <span className="text-ink-3">{text.totalHoldback}</span>
           <span className="font-[600] text-ink">$30,000</span>
         </div>
@@ -284,11 +284,11 @@ function LenderDrawsContent() {
         <div className="text-[15px] font-[800] text-ink mb-[4px]">{text.contactTitle}</div>
         <div className="text-[13px] text-ink-3 mb-[20px]">{text.contactSub}</div>
         
-        <div className="flex justify-between items-center py-[9px] border-b border-[#f0f4f8] text-[13px]">
+        <div className="flex justify-between items-center py-[9px] border-b border-rule text-[13px]">
           <span className="text-ink-3">{text.borrowerLabel}</span>
           <span className="font-[600] text-ink">{borrowerName}</span>
         </div>
-        <div className="flex justify-between items-center py-[9px] border-b border-[#f0f4f8] text-[13px]">
+        <div className="flex justify-between items-center py-[9px] border-b border-rule text-[13px]">
           <span className="text-ink-3">Email</span>
           <span className="font-[600] text-ink">{borrowerEmail}</span>
         </div>

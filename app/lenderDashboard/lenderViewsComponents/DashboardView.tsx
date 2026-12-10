@@ -75,8 +75,8 @@ export default function DashboardView() {
 
   const AlertIcon = (
     <svg width="14" height="14" viewBox="0 0 16 16" fill="none" className="mt-[2px] shrink-0">
-      <path d="M8 1.5L1.5 13h13L8 1.5z" stroke="#b45309" strokeWidth="1.3" strokeLinejoin="round" />
-      <path d="M8 6v3.5M8 11v.5" stroke="#b45309" strokeWidth="1.3" strokeLinecap="round" />
+      <path d="M8 1.5L1.5 13h13L8 1.5z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+      <path d="M8 6v3.5M8 11v.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
     </svg>
   );
 
@@ -132,41 +132,41 @@ export default function DashboardView() {
 
       <div className="mb-[24px] grid grid-cols-2 lg:grid-cols-4 gap-[14px]">
         <div className="rounded-[10px] border border-rule bg-surface p-[18px_20px]">
-          <div className="mb-[6px] text-[11px] font-[700] uppercase tracking-[0.5px] text-[#aab7c4]">
+          <div className="mb-[6px] text-[11px] font-[700] uppercase tracking-[0.5px] text-ink-3">
             {d.stats.capitalDeployed}
           </div>
           <div className="text-[24px] font-[800] tracking-[-0.5px] text-ink">{formatCurrency(totalDeployed)}</div>
-          <div className="mt-[3px] text-[11px] text-[#aab7c4]">
+          <div className="mt-[3px] text-[11px] text-ink-3">
             {d.stats.acrossActive.replace("{n}", totalActiveContracts.toString())}
           </div>
         </div>
 
         <div className="rounded-[10px] border border-rule bg-surface p-[18px_20px]">
-          <div className="mb-[6px] text-[11px] font-[700] uppercase tracking-[0.5px] text-[#aab7c4]">
+          <div className="mb-[6px] text-[11px] font-[700] uppercase tracking-[0.5px] text-ink-3">
             {d.stats.monthlyIncome}
           </div>
           <div className="text-[24px] font-[800] tracking-[-0.5px] text-success">{formatCurrency(totalMonthlyIncome)}</div>
-          <div className="mt-[3px] text-[11px] text-[#aab7c4]">{d.stats.interestPayments}</div>
+          <div className="mt-[3px] text-[11px] text-ink-3">{d.stats.interestPayments}</div>
         </div>
 
         <div className="rounded-[10px] border border-rule bg-surface p-[18px_20px]">
-          <div className="mb-[6px] text-[11px] font-[700] uppercase tracking-[0.5px] text-[#aab7c4]">
+          <div className="mb-[6px] text-[11px] font-[700] uppercase tracking-[0.5px] text-ink-3">
             {d.stats.newDeals}
           </div>
           <div className="text-[24px] font-[800] tracking-[-0.5px] text-accent">
             {newDealsCount}
           </div>
-          <div className="mt-[3px] text-[11px] text-[#aab7c4]">{d.stats.matchCriteria}</div>
+          <div className="mt-[3px] text-[11px] text-ink-3">{d.stats.matchCriteria}</div>
         </div>
 
         <div className="rounded-[10px] border border-rule bg-surface p-[18px_20px]">
-          <div className="mb-[6px] text-[11px] font-[700] uppercase tracking-[0.5px] text-[#aab7c4]">
+          <div className="mb-[6px] text-[11px] font-[700] uppercase tracking-[0.5px] text-ink-3">
             {d.stats.maturingSoon}
           </div>
           <div className="text-[24px] font-[800] tracking-[-0.5px] text-amber">
             {maturingContracts.length}
           </div>
-          <div className="mt-[3px] text-[11px] text-[#aab7c4]">{isEs ? "En menos de 35 dias" : "Within 35 days"}</div>
+          <div className="mt-[3px] text-[11px] text-ink-3">{isEs ? "En menos de 35 dias" : "Within 35 days"}</div>
         </div>
       </div>
 
@@ -201,10 +201,10 @@ export default function DashboardView() {
                 <div className="flex items-center justify-between border-b border-rule p-[14px_20px]">
                   <div className="text-[13px] font-[700] text-ink">{d.alerts.maturityTitle}</div>
                 </div>
-                <div className="m-[0_20px_14px] mt-[14px] flex gap-[10px] rounded-[8px] border border-[#fcd34d] bg-[#fffbeb] p-[12px_14px]">
+                <div className="m-[0_20px_14px] mt-[14px] flex gap-[10px] rounded-[8px] border border-amber bg-amber-soft p-[12px_14px]">
                   {AlertIcon}
                   <div>
-                    <div className="text-[12px] font-[700] text-[#92400e]">
+                    <div className="text-[12px] font-[700] text-amber">
                       {d.alerts.maturityMsg
                         .replace("{address}", contract.property?.addressLine1 || "")
                         .replace("{days}", daysLeft.toString())
@@ -247,7 +247,7 @@ export default function DashboardView() {
                     </div>
                     <div className="text-center">
                       <div className="text-[13px] font-[700] text-ink">{formatCurrency(terms?.principalAmount)}</div>
-                      <div className="text-[10px] text-[#aab7c4]">
+                      <div className="text-[10px] text-ink-3">
                         {terms?.interestRate}% / {formatCurrency(terms?.calculatedMonthlyPayment)}/mo
                       </div>
                     </div>
@@ -294,7 +294,7 @@ export default function DashboardView() {
                     </div>
                     <div className="text-right">
                       <div className="text-[13px] font-[700] text-success">{formatCurrency(contract.currentTerms?.calculatedMonthlyPayment)}</div>
-                      <div className="text-[10px] text-[#aab7c4]">{d.badges.pending}</div>
+                      <div className="text-[10px] text-ink-3">{d.badges.pending}</div>
                     </div>
                   </div>
                 );
