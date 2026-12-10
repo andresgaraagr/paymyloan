@@ -1,6 +1,6 @@
 "use client";
 
-import { apiFetch } from "@/app/lib/apiFetch";
+import { api, apiFetch } from "@/app/lib/apiFetch";
 import { useState, Suspense, useEffect } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import SiteShell, { useSite } from "@/app/components/layout/SiteShell";
@@ -16,6 +16,8 @@ function LeaveReviewContent() {
   const contractId = searchParams?.get("contractId");
 
   const [contract, setContract] = useState<any>(null);
+  const [pending, setPending] = useState<{ contractId: string; contractNumber?: string; counterpartName?: string; lenderCompanyId?: string; direction?: string }[]>([]);
+  const [chosenId, setChosenId] = useState<string | null>(contractId);
   
   const [rating, setRating] = useState(0);
   const [reviewText, setReviewText] = useState("");
@@ -24,19 +26,37 @@ function LeaveReviewContent() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    if (contractId) {
-      const fetchContract = async () => {
-        try {
-          const res = await apiFetch(API_ROUTES.contracts.byId(contractId));
-          const json = await res.json();
-          if (json.success) setContract(json.data);
-        } catch (e) {
-          console.error("No se pudo cargar el contrato:", e);
+    let cancelled = false;
+    (async () => {
+      try {
+        const rows = await api<typeof pending>(API_ROUTES.reviews.pending);
+        if (!cancelled && Array.isArray(rows)) {
+          const mine = rows.filter((r) => r.direction !== "LENDER_TO_BORROWER");
+          setPending(mine.length ? mine : rows);
+          if (!contractId && (mine[0] || rows[0])) setChosenId((mine[0] || rows[0]).contractId);
         }
-      };
-      fetchContract();
-    }
+      } catch (e) {
+        console.error(e);
+      }
+    })();
+    return () => { cancelled = true; };
   }, [contractId]);
+
+  useEffect(() => {
+    const id = chosenId || contractId;
+    if (!id) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await apiFetch(API_ROUTES.contracts.byId(id));
+        const json = await res.json();
+        if (!cancelled && json.success) setContract(json.data);
+      } catch (e) {
+        console.error("No se pudo cargar el contrato:", e);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [chosenId, contractId]);
 
   const handleTagToggle = (tag: string) => {
     if (selectedTags.includes(tag)) {
@@ -73,7 +93,9 @@ function LeaveReviewContent() {
         ? `[Tags: ${selectedTags.join(", ")}] ${reviewText.trim()}`
         : reviewText.trim();
 
-      const res = await apiFetch(`/api/contracts/${contractId}/reviews`, {
+      const id = chosenId || contractId;
+      if (!id) return setReviewError(rv.errorSubmit);
+      const res = await apiFetch(API_ROUTES.contracts.reviews(id), {
         method: "POST",
         body: JSON.stringify({
           rating,
@@ -91,19 +113,14 @@ function LeaveReviewContent() {
     }
   };
 
-  // Extraer datos o usar mocks
-  const address = contract?.property?.addressLine1 || "1847 Oak Ridge Ln, Memphis TN";
-  const amount = contract?.currentTerms?.principalAmount ? `$${contract.currentTerms.principalAmount.toLocaleString()}` : "$185,000";
-  const rate = contract?.currentTerms?.interestRate ? `${contract.currentTerms.interestRate}%` : "10%";
-  const term = contract?.currentTerms?.amortizationTermMonths ? `${contract.currentTerms.amortizationTermMonths} ${t.contractDetail.months}` : "9 months";
-  // Simular fecha de cierre (ya sea por el mock o un campo del contrato que marque el término real)
-  const closedDate = contract?.paidOffAt ? new Date(contract.paidOffAt).toLocaleDateString() : "Sept 29, 2026";
-  
-  const lenderNameFull = contract?.lenderCompany?.companyName || "James R.";
-  // Acortamos el nombre para la vista si es necesario, o usamos el mock
-  const lenderName = contract ? lenderNameFull : "James R.";
-  const lenderInitials = lenderName.substring(0,2).toUpperCase();
-  const lenderRole = contract ? `Private Lender · ${contract.lenderCompany?.city || 'Memphis'}, ${contract.lenderCompany?.state || 'TN'}` : "Private Lender · Memphis, TN · 23 deals funded";
+  const address = contract?.property?.addressLine1 || "—";
+  const amount = contract?.currentTerms?.principalAmount != null ? `$${Number(contract.currentTerms.principalAmount).toLocaleString()}` : "—";
+  const rate = contract?.currentTerms?.interestRate != null ? `${contract.currentTerms.interestRate}%` : "—";
+  const term = contract?.currentTerms?.amortizationTermMonths != null ? `${contract.currentTerms.amortizationTermMonths} ${t.contractDetail.months}` : "—";
+  const closedDate = contract?.paidOffAt ? new Date(contract.paidOffAt).toLocaleDateString() : "—";
+  const lenderName = contract?.lenderCompany?.companyName || "—";
+  const lenderInitials = lenderName === "—" ? "—" : lenderName.substring(0, 2).toUpperCase();
+  const lenderRole = contract?.lenderCompany ? [contract.lenderCompany.city, contract.lenderCompany.state].filter(Boolean).join(", ") || "—" : "—";
 
   return (
     <div className="max-w-[600px] mx-auto animate-in fade-in duration-300 font-sans pb-10">
@@ -114,6 +131,15 @@ function LeaveReviewContent() {
       <div className="text-[14px] text-ink-3 mb-[32px] leading-[1.6]">
         {lr.pageSub}
       </div>
+      {pending.length > 1 && (
+        <label className="mb-[16px] block text-[13px] text-ink-2">
+          <select value={chosenId || ""} onChange={(e) => setChosenId(e.target.value)} className="mt-1 w-full rounded-md border border-rule px-3 py-2 text-ink">
+            {pending.map((row) => (
+              <option key={row.contractId} value={row.contractId}>{row.contractNumber || row.counterpartName || row.contractId}</option>
+            ))}
+          </select>
+        </label>
+      )}
 
       <div className="bg-surface border border-rule rounded-[10px] p-[16px_20px] mb-[28px] flex items-center justify-between shadow-sm">
         <div>
@@ -208,7 +234,7 @@ function LeaveReviewContent() {
           <div className="text-[48px] mb-[16px]">🌟</div>
           <div className="text-[20px] font-[800] text-ink mb-[8px]">{lr.submittedTitle}</div>
           <div className="text-[14px] text-ink-3 leading-[1.6] max-w-[400px] mx-auto">
-            {lr.submittedSub.replace("{name}", lenderNameFull).replace("{name}", lenderNameFull)}
+            {lr.submittedSub.replace("{name}", lenderName)}
           </div>
           <button 
             onClick={() => router.push("/borrowerDashboard")}

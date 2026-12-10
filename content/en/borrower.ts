@@ -62,6 +62,14 @@ export const borrower: typeof Es = {
       rateLender: "Rate Lender"
     },
     loading: "Loading dashboard...",
+    memberSince: "Member since {year}",
+    paymentsEmpty: "No payments on the schedule.",
+    verifyAlert: "Verify your entity to post deals.",
+    verifyAction: "Verify",
+    reportNotStarted: "Not started",
+    reportPending: "In review",
+    reportApproved: "Verified",
+    reportRejected: "Rejected",
     checklist: {
       heroPrefix: "It's time to ",
       heroAccent: "get fired.",
@@ -218,7 +226,7 @@ export const borrower: typeof Es = {
     verification: { govId: "Government ID", govIdDesc: "Upload a driver's license or passport. Required for lenders to fund deals over $50K.", authApp: "Authenticator app", authAppDesc: "Protect your account with a time-based code from Google Authenticator or similar.", phoneSms: "Phone / SMS", entityDocs: "Entity / LLC docs", entityDocsDesc: "Upload your operating agreement or articles of organization if borrowing under an LLC." },
     contact: { email: "Email address", phone: "Phone number", mailing: "Mailing address", mailingDesc: "Required for mailing payoff letters and offer copies." },
     banking: { bankAcc: "Bank account (ACH)", bankAccDesc: "Connect your checking account for automatic monthly payments. Routing + account number required.", wireInst: "Wire instructions (lenders only)", wireInstDesc: "Set your receiving account for loan payoffs. Last 4 digits only appear on documents." },
-    badges: { moreSecure: "More secure", lessSecure: "Less secure", verified: "Verified" },
+    badges: { moreSecure: "More secure", lessSecure: "Less secure", verified: "Verified", notVerified: "Not confirmed", pending: "Pending" },
     actions: { upload: "+ Upload", add: "+ Add", update: "Update", connect: "+ Connect", learnMore: "Learn more" },
     cta: "Continue to dashboard"
   },

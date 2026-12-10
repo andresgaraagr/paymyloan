@@ -60,6 +60,14 @@ export const borrower = {
       rateLender: "Calificar Prestamista"
     },
     loading: "Cargando dashboard...",
+    memberSince: "Miembro desde {year}",
+    paymentsEmpty: "No hay pagos en el calendario.",
+    verifyAlert: "Verifica tu entidad para publicar.",
+    verifyAction: "Verificar",
+    reportNotStarted: "No iniciado",
+    reportPending: "En revisión",
+    reportApproved: "Verificada",
+    reportRejected: "Rechazada",
     checklist: {
       heroPrefix: "Es hora de ",
       heroAccent: "arrancar.",
@@ -216,7 +224,7 @@ export const borrower = {
     verification: { govId: "Identificación Oficial", govIdDesc: "Sube licencia o pasaporte. Requerido para fondeos mayores a $50K.", authApp: "App Autenticadora", authAppDesc: "Protege tu cuenta con un código temporal de Google Authenticator o similar.", phoneSms: "Teléfono / SMS", entityDocs: "Docs de Entidad / LLC", entityDocsDesc: "Sube tu acta constitutiva u operating agreement si operas bajo una LLC." },
     contact: { email: "Correo electrónico", phone: "Número de teléfono", mailing: "Dirección postal", mailingDesc: "Requerida para envíos de documentos de liquidación y copias físicas." },
     banking: { bankAcc: "Cuenta bancaria (ACH)", bankAccDesc: "Conecta tu cuenta para pagos mensuales automáticos. Requiere número de ruta y cuenta.", wireInst: "Instrucciones Wire (Solo prestamistas)", wireInstDesc: "Configura tu cuenta receptora para liquidaciones. Solo los últimos 4 dígitos aparecen en documentos." },
-    badges: { moreSecure: "Más seguro", lessSecure: "Menos seguro", verified: "Verificado" },
+    badges: { moreSecure: "Más seguro", lessSecure: "Menos seguro", verified: "Verificado", notVerified: "Sin confirmar", pending: "Pendiente" },
     actions: { upload: "+ Subir", add: "+ Agregar", update: "Actualizar", connect: "+ Conectar", learnMore: "Saber más" },
     cta: "Ir al panel principal"
   },

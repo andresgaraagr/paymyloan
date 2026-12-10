@@ -1,13 +1,15 @@
 "use client";
 
-import { apiFetch } from "@/app/lib/apiFetch";
+import { api, apiFetch } from "@/app/lib/apiFetch";
+import { formatIsoDate, formatMoney } from "@/app/lib/money";
+import type { ScheduleItem } from "@/app/types/api";
 import { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import SiteShell, { useSite } from "@/app/components/layout/SiteShell";
 import { API_ROUTES } from "@/app/lib/endpoints";
 
 function MissedPaymentContent() {
-  const { t } = useSite();
+  const { t, lang } = useSite();
   const mp = t.missedPayment;
   const searchParams = useSearchParams();
   const contractId = searchParams?.get("contractId");
@@ -15,21 +17,41 @@ function MissedPaymentContent() {
   const [view, setView] = useState<"borrower" | "lender">("borrower");
   // Permite conectarse a tu backend si proveemos el ID
   const [contract, setContract] = useState<any>(null);
+  const [schedule, setSchedule] = useState<ScheduleItem[]>([]);
+  const [balance, setBalance] = useState<{ principalBalance?: string; accruedInterestNotYetBilled?: string } | null>(null);
 
   useEffect(() => {
-    if (contractId) {
-      const fetchContract = async () => {
-        try {
-          const res = await apiFetch(API_ROUTES.contracts.byId(contractId));
-          const json = await res.json();
-          if (json.success) setContract(json.data);
-        } catch (e) {
-          console.error("No se pudo cargar el contrato de la API:", e);
-        }
-      };
-      fetchContract();
-    }
+    if (!contractId) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await apiFetch(API_ROUTES.contracts.byId(contractId));
+        const json = await res.json();
+        if (!cancelled && json.success) setContract(json.data);
+      } catch (e) {
+        console.error(e);
+      }
+      try {
+        const [rows, bal] = await Promise.all([
+          api<ScheduleItem[]>(API_ROUTES.contracts.schedule(contractId)),
+          api<{ principalBalance?: string; accruedInterestNotYetBilled?: string }>(API_ROUTES.contracts.balance(contractId)),
+        ]);
+        if (cancelled) return;
+        setSchedule(Array.isArray(rows) ? rows : []);
+        setBalance(bal);
+      } catch (e) {
+        console.error(e);
+      }
+    })();
+    return () => { cancelled = true; };
   }, [contractId]);
+
+  const open = schedule
+    .filter((row) => row.status === "PENDING" || row.status === "PARTIALLY_PAID")
+    .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+  const late = open[0];
+  const lateFee = late ? Number(late.lateFeeAssessed) : null;
+  const totalDue = late ? Number(late.totalDue) + (Number.isFinite(lateFee) ? lateFee || 0 : 0) : null;
 
   return (
     <div className="max-w-[760px] animate-in fade-in duration-300">
@@ -56,7 +78,7 @@ function MissedPaymentContent() {
         </div>
         <div className="text-right shrink-0">
           <div className="text-[10px] font-[700] uppercase tracking-[0.4px] text-ink-3">{mp.scoreBanner.currentScore}</div>
-          <div className="text-[32px] font-[800] text-white tracking-[-0.5px]">724</div>
+          <div className="text-[32px] font-[800] text-white tracking-[-0.5px]">—</div>
           <div className="text-[11px] text-[#ef9a9a] font-[700] mt-[2px]">{mp.scoreBanner.projectedDrop}</div>
         </div>
       </div>
@@ -95,27 +117,27 @@ function MissedPaymentContent() {
             <div className="text-[14px] font-[700] mb-[14px] text-ink">{mp.paymentCard.title}</div>
             <div className="flex justify-between text-[13px] py-[8px] border-b border-bg">
               <span className="text-ink-3">{mp.paymentCard.monthly}</span>
-              <span className="font-[700] text-ink">$1,150.00</span>
+              <span className="font-[700] text-ink">{late ? formatMoney(late.totalDue) : "—"}</span>
             </div>
             <div className="flex justify-between text-[13px] py-[8px] border-b border-bg">
               <span className="text-ink-3">{mp.paymentCard.lateFee}</span>
-              <span className="font-[700] text-crit">$57.50</span>
+              <span className="font-[700] text-crit">{late ? formatMoney(late.lateFeeAssessed) : "—"}</span>
             </div>
             <div className="flex justify-between text-[13px] py-[8px] border-b border-bg">
               <span className="text-ink-3">{mp.paymentCard.perDiem}</span>
-              <span className="font-[700] text-amber">$38.33/day</span>
+              <span className="font-[700] text-amber">{balance?.accruedInterestNotYetBilled != null ? formatMoney(balance.accruedInterestNotYetBilled) : "—"}</span>
             </div>
             <div className="flex justify-between text-[15px] py-[12px] border-t-2 border-rule mt-[4px]">
               <span className="font-[700] text-ink">{mp.paymentCard.total}</span>
-              <span className="text-[18px] font-[700] text-crit">$1,207.50</span>
+              <span className="text-[18px] font-[700] text-crit">{totalDue == null ? "—" : formatMoney(totalDue)}</span>
             </div>
           </div>
 
           <div className="bg-surface border border-rule rounded-[10px] p-[22px_24px] mb-[20px]">
             <div className="text-[15px] font-[700] mb-[4px] text-ink">{mp.actionCard.title}</div>
             <div className="text-[13px] text-ink-3 mb-[18px]">{mp.actionCard.sub}</div>
-            <button className="w-full py-[14px] bg-[#dc2626] text-white border-none rounded-[6px] text-[15px] font-[800] cursor-pointer mb-[10px] hover:opacity-90 transition-opacity">
-              {mp.actionCard.payBtn}
+            <button type="button" disabled className="w-full py-[14px] bg-[#dc2626] text-white border-none rounded-[6px] text-[15px] font-[800] mb-[10px] opacity-60 cursor-not-allowed">
+              {t.messages.comingSoon}
             </button>
             <button className="w-full py-[12px] bg-surface text-accent border-2 border-rule-strong rounded-[6px] text-[13px] font-[700] cursor-pointer hover:bg-accent-soft transition-colors">
               {mp.actionCard.contactBtn}
@@ -138,37 +160,16 @@ function MissedPaymentContent() {
 
       <div className="text-[13px] text-ink-3 mb-[12px] mt-[4px]">{mp.timeline.title}</div>
       <div className="flex flex-col gap-0 mb-[20px]">
-        {mp.timeline.events.map((ev: any, idx: number) => {
-          const isLast = idx === mp.timeline.events.length - 1;
-          let dotColor = "bg-bg border-rule";
-          let svgContent = <rect x="3" y="3" width="6" height="6" rx="1" stroke="currentColor" strokeWidth="1.3"/>;
-          
-          if (idx === 0) {
-            svgContent = <circle cx="6" cy="6" r="4" stroke="currentColor" strokeWidth="1.3"/>;
-          } else if (idx === 1) {
-            dotColor = "bg-amber-soft border-[#f59e0b]";
-            svgContent = <path d="M6 3v3l2 2" stroke="#f59e0b" strokeWidth="1.4" strokeLinecap="round"/>;
-          } else if (idx === 2) {
-            dotColor = "bg-crit-soft border-[#dc2626]";
-            svgContent = <path d="M3 9L6 4l3 5H3z" stroke="#dc2626" strokeWidth="1.3" strokeLinejoin="round"/>;
-          }
-
-          return (
-            <div key={idx} className="flex gap-[14px] pb-[18px] relative">
-              {!isLast && <div className="absolute left-[15px] top-[30px] bottom-0 w-[2px] bg-rule"></div>}
-              <div className={`w-[32px] h-[32px] rounded-full flex items-center justify-center shrink-0 z-10 border-2 ${dotColor}`}>
-                <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-                  {svgContent}
-                </svg>
-              </div>
-              <div className="flex-1 pt-[5px]">
-                <div className="text-[13px] font-[700] text-ink">{ev.title}</div>
-                <div className="text-[11px] text-ink-3 mt-[1px]">{ev.date}</div>
-                <div className="text-[12px] text-ink-2 mt-[4px] leading-[1.6]">{ev.desc}</div>
-              </div>
+        {schedule.length === 0 ? (
+          <p className="text-[13px] text-ink-3">{contractId ? t.messages.loading : "—"}</p>
+        ) : schedule.map((row) => (
+          <div key={row.id} className="flex gap-[14px] border-b border-rule py-[12px] last:border-0">
+            <div className="flex-1">
+              <div className="text-[13px] font-[700] text-ink">{formatIsoDate(row.dueDate, lang)} · {row.status}</div>
+              <div className="text-[12px] text-ink-2 mt-[4px]">{formatMoney(row.totalDue)} · {formatMoney(row.lateFeeAssessed)}</div>
             </div>
-          );
-        })}
+          </div>
+        ))}
       </div>
     </div>
   );

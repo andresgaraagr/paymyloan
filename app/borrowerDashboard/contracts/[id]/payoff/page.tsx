@@ -1,6 +1,6 @@
 "use client";
 
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import SiteShell, { useSite } from "@/app/components/layout/SiteShell";
@@ -21,7 +21,6 @@ export default function PayoffRequestPage() {
 function PayoffRequestContent() {
   const params = useParams();
   const contractId = params?.id as string;
-  const router = useRouter();
   const { t, lang } = useSite();
   const po = t.payoff;
   const cd = t.contractDetail;
@@ -70,10 +69,7 @@ function PayoffRequestContent() {
     setIsSubmitting(true);
     setError(null);
     try {
-      // Simulacion de la peticion de generacion del PDF (la API no expone un POST de payoff directo por ahora)
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      notify("success", po.successAlert);
-      router.push(`/borrowerDashboard/contracts/${contractId || ''}`);
+      notify("warning", t.messages.comingSoon);
     } catch (err) {
       setError(apiErrorMessage(t.apiErrors, err));
     } finally {

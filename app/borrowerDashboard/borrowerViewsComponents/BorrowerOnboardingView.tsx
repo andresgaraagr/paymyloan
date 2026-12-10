@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useSite } from "@/app/components/layout/SiteShell";
+import { notify } from "@/app/components/ambos/Toast";
 import { API_ROUTES } from "@/app/lib/endpoints";
 
 export default function BorrowerOnboardingView() {
@@ -36,6 +37,10 @@ export default function BorrowerOnboardingView() {
   };
 
   const submitProfile = async () => {
+    if (!formData.entityName.trim() || !formData.ein.trim() || formData.states.trim().length < 2 || !formData.entityType) {
+      notify("warning", t.messages.notProvided);
+      return;
+    }
     setIsSubmitting(true);
     try {
       let mappedType = "OTHER";
@@ -46,13 +51,13 @@ export default function BorrowerOnboardingView() {
       else if (et.includes("personal") || et.includes("individu")) mappedType = "INDIVIDUAL";
 
       // Usamos POST /api/borrowers/me/verification de acuerdo con API_REFERENCE.md
-      const res = await apiFetch("/api/borrowers/me/verification", {
+      const res = await apiFetch(API_ROUTES.borrowers.meVerification, {
         method: "POST",
         body: JSON.stringify({
-          entityName: formData.entityName || "Nombre no especificado",
+          entityName: formData.entityName.trim(),
           entityType: mappedType,
-          ein: formData.ein || "00-0000000",
-          stateOfFormation: formData.states.substring(0, 2).toUpperCase() || "XX"
+          ein: formData.ein.trim(),
+          stateOfFormation: formData.states.trim().slice(0, 2).toUpperCase()
         }),
       });
       
@@ -239,23 +244,23 @@ export default function BorrowerOnboardingView() {
                   <div className="flex flex-col gap-1.5">
                     <div className="flex items-center justify-between border-b border-rule pb-1.5">
                       <span className="text-[12px] text-ink-3">Entity</span>
-                      <span className="text-[13px] font-semibold text-ink">{formData.entityName || "Memphis Realty LLC"}</span>
+                      <span className="text-[13px] font-semibold text-ink">{formData.entityName || "—"}</span>
                     </div>
                     <div className="flex items-center justify-between border-b border-rule py-1.5">
                       <span className="text-[12px] text-ink-3">Type</span>
-                      <span className="text-[13px] font-semibold text-ink">{formData.entityType || "LLC"}</span>
+                      <span className="text-[13px] font-semibold text-ink">{formData.entityType || "—"}</span>
                     </div>
                     <div className="flex items-center justify-between border-b border-rule py-1.5">
                       <span className="text-[12px] text-ink-3">EIN</span>
-                      <span className="text-[13px] font-semibold text-ink">{formData.ein || "XX-XXXXXXX"}</span>
+                      <span className="text-[13px] font-semibold text-ink">{formData.ein || "—"}</span>
                     </div>
                     <div className="flex items-center justify-between border-b border-rule py-1.5">
                       <span className="text-[12px] text-ink-3">States</span>
-                      <span className="text-[13px] font-semibold text-ink">{formData.states || "TN, MS, AR"}</span>
+                      <span className="text-[13px] font-semibold text-ink">{formData.states || "—"}</span>
                     </div>
                     <div className="flex items-center justify-between pt-1.5">
                       <span className="text-[12px] text-ink-3">Experience</span>
-                      <span className="text-[13px] font-semibold text-ink">{formData.experience || "3 - 5 years"}</span>
+                      <span className="text-[13px] font-semibold text-ink">{formData.experience || "—"}</span>
                     </div>
                   </div>
                 </div>

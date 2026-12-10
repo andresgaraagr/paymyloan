@@ -1,9 +1,7 @@
 "use client";
 
-import { apiFetch } from "@/app/lib/apiFetch";
 import { useState } from "react";
 import SiteShell, { useSite } from "@/app/components/layout/SiteShell";
-import { API_ROUTES } from "@/app/lib/endpoints";
 import { FieldError, FormMessage } from "@/app/components/ambos/FormFeedback";
 import { apiErrorMessage } from "@/app/lib/apiErrors";
 import { rules, validate, validationMessage, type ValidationError } from "@/app/lib/validation";
@@ -28,19 +26,9 @@ function InviteFlowContent() {
     setIsInviting(true);
 
     try {
-      // Mocked DUMMY ID for demonstration of the route structure
-      const loanRequestId = "DUMMY_REQ_ID";
-      // The API asks for lenderCompanyId. If we just have email, the backend would resolve it,
-      // or we'd fetch the company ID first. We mock the body to show the integration point.
-      
-      const res = await apiFetch(API_ROUTES.borrowers.loanRequestTargets(loanRequestId), {
-        method: "POST",
-        body: JSON.stringify({ lenderCompanyId: "MOCK_LENDER_COMP_ID_BASED_ON_EMAIL" })
-      });
-
-      // Mantenemos el estado de exito visual para la demostracion del flujo en la UI
-      setLenderFound(true);
-      setInviteEmail("");
+      // El back pide lenderCompanyId. Un correo no se puede resolver con los endpoints actuales.
+      setError(t.messages.comingSoon);
+      void inviteEmail;
     } catch (e) {
       console.error("Error al invitar prestamista:", e);
       setError(apiErrorMessage(t.apiErrors, e));
@@ -113,10 +101,10 @@ function InviteFlowContent() {
           </div>
 
           <div className="flex gap-[16px] mt-[20px] pt-[20px] border-t border-rule">
-            <div className="flex-1 text-center"><div className="text-[20px] font-[900] text-accent">3</div><div className="text-[11px] text-ink-3 mt-[2px]">{inv.view1.stats.sent}</div></div>
-            <div className="flex-1 text-center"><div className="text-[20px] font-[900] text-accent">2</div><div className="text-[11px] text-ink-3 mt-[2px]">{inv.view1.stats.signedUp}</div></div>
-            <div className="flex-1 text-center"><div className="text-[20px] font-[900] text-accent">1</div><div className="text-[11px] text-ink-3 mt-[2px]">{inv.view1.stats.posted}</div></div>
-            <div className="flex-1 text-center"><div className="text-[20px] font-[900] text-accent">$95K</div><div className="text-[11px] text-ink-3 mt-[2px]">{inv.view1.stats.funded}</div></div>
+            <div className="flex-1 text-center"><div className="text-[20px] font-[900] text-accent">—</div><div className="text-[11px] text-ink-3 mt-[2px]">{inv.view1.stats.sent}</div></div>
+            <div className="flex-1 text-center"><div className="text-[20px] font-[900] text-accent">—</div><div className="text-[11px] text-ink-3 mt-[2px]">{inv.view1.stats.signedUp}</div></div>
+            <div className="flex-1 text-center"><div className="text-[20px] font-[900] text-accent">—</div><div className="text-[11px] text-ink-3 mt-[2px]">{inv.view1.stats.posted}</div></div>
+            <div className="flex-1 text-center"><div className="text-[20px] font-[900] text-accent">—</div><div className="text-[11px] text-ink-3 mt-[2px]">{inv.view1.stats.funded}</div></div>
           </div>
         </div>
 
@@ -159,7 +147,7 @@ function InviteFlowContent() {
 
           <div className="mb-[20px]">
             <div className="text-[12px] font-[700] text-ink-2 mb-[6px]">{inv.view2.amountLabel} <span className="text-crit">*</span></div>
-            <input type="text" className="w-full p-[10px_14px] border border-rule rounded-[8px] text-[13px] outline-none text-ink" value="$115,000" readOnly />
+            <input type="text" className="w-full p-[10px_14px] border border-rule rounded-[8px] text-[13px] outline-none text-ink" value="—" readOnly />
           </div>
 
           <div className="mb-[20px]">
@@ -256,10 +244,10 @@ function InviteFlowContent() {
 
         <div className="bg-[linear-gradient(135deg,#0a2540_0%,#1a3a5c_100%)] rounded-[16px] p-[60px_48px] text-center text-white mb-[40px] shadow-lg">
           <div className="w-[64px] h-[64px] rounded-full bg-accent flex items-center justify-center text-[24px] font-[900] border-[3px] border-brand-purple mx-auto mb-[16px]">
-            J
+            —
           </div>
           <div className="text-[14px] text-white/90 mb-[8px]">
-            <strong className="text-white">John Smith</strong> {inv.view3.heroInviter}
+            <strong className="text-white">—</strong> {inv.view3.heroInviter}
           </div>
           <div className="text-[12px] font-[700] uppercase tracking-[1px] text-brand-purple mb-[12px]">
             {inv.view3.heroEyebrow}

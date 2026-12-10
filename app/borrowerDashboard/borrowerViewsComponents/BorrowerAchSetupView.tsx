@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import Link from "next/link";
 import { useSite } from "@/app/components/layout/SiteShell";
 import { API_ROUTES } from "@/app/lib/endpoints";
@@ -11,7 +11,6 @@ import { notify } from "@/app/components/ambos/Toast";
 export default function BorrowerAchSetupView() {
   const params = useParams();
   const contractId = params?.id as string;
-  const router = useRouter();
   const { lang, t } = useSite();
   const isEs = lang === "es";
 
@@ -56,18 +55,13 @@ export default function BorrowerAchSetupView() {
   }, [contractId]);
 
   const handleConnectPlaid = () => {
-    // Simula la conexion de Plaid
-    setIsBankConnected(true);
+    notify("warning", t.messages.comingSoon);
   };
 
   const handleAuthorize = () => {
     if (!authAgreed) return;
-    setIsSubmitting(true);
-    // Simula el POST a un endpoint de ACH
-    setTimeout(() => {
-      notify("success", t.forms.toasts.autopaySet);
-      router.push("/borrowerDashboard");
-    }, 1500);
+    setIsSubmitting(false);
+    notify("warning", t.messages.comingSoon);
   };
 
   const formatCurrency = (val: number | string) => {
@@ -79,21 +73,21 @@ export default function BorrowerAchSetupView() {
     return new Date(dateStr).toLocaleDateString(isEs ? "es-MX" : "en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
   };
 
-  // Mock data fallback if API returns nothing (for UI demonstration based on HTML)
-  const principal = contract?.currentTerms?.principalAmount || 115000;
-  const rate = contract?.currentTerms?.interestRate || 12;
-  const term = contract?.currentTerms?.amortizationTermMonths || 12;
-  const monthlyPayment = contract?.currentTerms?.calculatedMonthlyPayment || 1150.00;
-  
-  const mockSchedule = [
-    { id: 1, dueDate: "2026-10-01", principalBalance: 115000, totalDue: 1437.50, notes: isEs ? "Stub + mes 1" : "Stub + month 1" },
-    { id: 2, dueDate: "2026-11-01", principalBalance: 115000, totalDue: 1150.00, notes: "" },
-    { id: 3, dueDate: "2026-12-01", principalBalance: 115000, totalDue: 1150.00, notes: "" },
-    { id: 4, dueDate: "2027-01-01", principalBalance: 135000, totalDue: 1683.33, isDraw: true, notes: "Draw +$20K" },
-    { id: 5, dueDate: "2027-02-01", principalBalance: 135000, totalDue: 1350.00, notes: "" }
-  ];
+  const principal = contract?.currentTerms?.principalAmount;
+  const rate = contract?.currentTerms?.interestRate;
+  const term = contract?.currentTerms?.amortizationTermMonths;
+  const monthlyPayment = contract?.currentTerms?.calculatedMonthlyPayment;
+  const displaySchedule = schedule;
+  const [signerName, setSignerName] = useState("—");
 
-  const displaySchedule = schedule.length > 0 ? schedule : mockSchedule;
+  useEffect(() => {
+    apiFetch(API_ROUTES.auth.me)
+      .then((res) => res.json())
+      .then((json) => {
+        if (json?.data?.user?.name) setSignerName(json.data.user.name);
+      })
+      .catch(() => {});
+  }, []);
 
   if (isLoading) {
     return <div className="p-10 text-center text-[13px] text-ink-3">{isEs ? "Cargando..." : "Loading..."}</div>;
@@ -138,8 +132,8 @@ export default function BorrowerAchSetupView() {
               B
             </div>
             <div>
-              <h4 className="mb-[2px] text-[13px] font-[800] text-ink">Bank of America — Checking</h4>
-              <p className="text-[12px] text-success">{isEs ? "Cuenta terminada en 4821 · Verificada vía Plaid" : "Account ending in 4821 · Verified via Plaid"}</p>
+              <h4 className="mb-[2px] text-[13px] font-[800] text-ink">—</h4>
+              <p className="text-[12px] text-success">—</p>
             </div>
             <span className="ml-auto cursor-pointer text-[12px] font-[600] text-ink-3 hover:text-ink" onClick={() => setIsBankConnected(false)}>
               {isEs ? "Cambiar" : "Change"}
@@ -187,23 +181,23 @@ export default function BorrowerAchSetupView() {
 
         <div className="mb-[20px] rounded-[10px] border border-rule bg-surface-2 p-[20px_24px]">
           <div className="mb-[14px] text-[13px] font-[800] text-ink">
-            {isEs ? "Resumen del préstamo" : "Loan summary"} — {contract?.property?.addressLine1 || "3802 University Cove"}
+            {isEs ? "Resumen del préstamo" : "Loan summary"} — {contract?.property?.addressLine1 || "—"}
           </div>
           <div className="flex justify-between border-b border-rule py-[6px] text-[13px]">
             <span className="text-ink-2">{isEs ? "Capital" : "Principal"}</span>
-            <span className="font-[700] text-ink">{formatCurrency(principal)}</span>
+            <span className="font-[700] text-ink">{principal == null ? "—" : formatCurrency(principal)}</span>
           </div>
           <div className="flex justify-between border-b border-rule py-[6px] text-[13px]">
             <span className="text-ink-2">{isEs ? "Tasa anual" : "Annual rate"}</span>
-            <span className="font-[700] text-ink">{rate}%</span>
+            <span className="font-[700] text-ink">{rate == null ? "—" : `${rate}%`}</span>
           </div>
           <div className="flex justify-between border-b border-rule py-[6px] text-[13px]">
             <span className="text-ink-2">{isEs ? "Plazo" : "Term"}</span>
-            <span className="font-[700] text-ink">{term} {isEs ? "meses" : "months"}</span>
+            <span className="font-[700] text-ink">{term == null ? "—" : `${term} ${isEs ? "meses" : "months"}`}</span>
           </div>
           <div className="flex justify-between py-[6px] text-[13px] font-[800] text-accent">
             <span className="">{isEs ? "Pago mensual (IO)" : "Monthly IO payment"}</span>
-            <span className="">{formatCurrency(monthlyPayment)}</span>
+            <span className="">{monthlyPayment == null ? "—" : formatCurrency(monthlyPayment)}</span>
           </div>
         </div>
 
@@ -221,27 +215,23 @@ export default function BorrowerAchSetupView() {
               </tr>
             </thead>
             <tbody>
-              {displaySchedule.map((row: any, idx: number) => (
-                <tr key={idx} className={`${idx === 0 ? "bg-accent-soft font-[700] text-ink" : "text-ink-2"}`}>
-                  <td className="border-b border-surface-2 p-[10px_14px] text-[13px]">{idx + 1}</td>
+              {displaySchedule.length === 0 ? (
+                <tr><td colSpan={5} className="p-[16px] text-center text-[13px] text-ink-3">{t.messages.comingSoon}</td></tr>
+              ) : displaySchedule.map((row: any, idx: number) => (
+                <tr key={row.id || idx} className="text-ink-2">
+                  <td className="border-b border-surface-2 p-[10px_14px] text-[13px]">{row.sequenceNumber || idx + 1}</td>
                   <td className="border-b border-surface-2 p-[10px_14px] text-[13px]">{formatDate(row.dueDate)}</td>
-                  <td className="border-b border-surface-2 p-[10px_14px] text-[13px]">{formatCurrency(row.principalBalance || principal)}</td>
-                  <td className="border-b border-surface-2 p-[10px_14px] text-[13px]">{formatCurrency(row.totalDue || monthlyPayment)}</td>
-                  <td className="border-b border-surface-2 p-[10px_14px] text-[13px]">
-                    {row.notes && <span className="text-[11px] text-ink-3">{row.notes}</span>}
-                    {row.isDraw && <span className="ml-[6px] rounded-[4px] bg-amber-soft px-[7px] py-[2px] text-[10px] font-[700] text-amber">Draw +$20K</span>}
-                  </td>
+                  <td className="border-b border-surface-2 p-[10px_14px] text-[13px]">{row.projectedRemainingBalance == null ? "—" : formatCurrency(row.projectedRemainingBalance)}</td>
+                  <td className="border-b border-surface-2 p-[10px_14px] text-[13px]">{row.totalDue == null ? "—" : formatCurrency(row.totalDue)}</td>
+                  <td className="border-b border-surface-2 p-[10px_14px] text-[13px]">{row.status || ""}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
 
-        <div className="mt-[16px] rounded-[8px] border border-amber/30 bg-amber-soft p-[12px_16px] text-[12px] text-amber">
-          <strong>{isEs ? "Retiro (Draw) mostrado por ilustración. " : "Draw shown for illustration. "}</strong>
-          {isEs 
-            ? "Si realizas un retiro, tu pago mensual se recalcula automáticamente. Recibirás un correo con el calendario actualizado el día que se confirme." 
-            : "If you take a draw, your monthly payment recalculates automatically. You'll receive an email with your updated schedule the day the draw is confirmed."}
+        <div className="mt-[16px] rounded-[8px] border border-rule bg-surface-2 p-[12px_16px] text-[12px] text-ink-3">
+          {t.messages.comingSoon}
         </div>
       </div>
 
@@ -261,7 +251,7 @@ export default function BorrowerAchSetupView() {
           <div className="text-[12px] leading-[1.8] text-ink-2">
             {isEs ? (
               <>
-                Yo, <strong>Marcus Johnson</strong>, autorizo a PayMyLoan AI, LLC y a su procesador de pagos (Stripe) a iniciar débitos electrónicos recurrentes ACH desde mi cuenta bancaria en <strong>Bank of America</strong>, con terminación <strong>4821</strong>, en los montos y fechas mostradas en mi calendario de pagos.<br/><br/>
+                Yo, <strong>{signerName}</strong>, autorizo a PayMyLoan AI, LLC y a su procesador de pagos (Stripe) a iniciar débitos electrónicos recurrentes ACH desde mi cuenta bancaria en <strong>—</strong>, con terminación <strong>—</strong>, en los montos y fechas mostradas en mi calendario de pagos.<br/><br/>
                 Entiendo que:<br/>
                 — Si realizo un retiro (draw), mi monto de pago se actualizará y seré notificado por correo antes del próximo cobro.<br/>
                 — Si un pago es devuelto por fondos insuficientes, se podrá aplicar un cargo por NSF de $25.<br/>
@@ -270,7 +260,7 @@ export default function BorrowerAchSetupView() {
               </>
             ) : (
               <>
-                I, <strong>Marcus Johnson</strong>, authorize PayMyLoan AI, LLC and its payment processor (Stripe) to initiate recurring electronic ACH debit entries from my bank account at <strong>Bank of America</strong>, account ending in <strong>4821</strong>, in the amounts and on the dates shown in my payment schedule above.<br/><br/>
+                I, <strong>{signerName}</strong>, authorize PayMyLoan AI, LLC and its payment processor (Stripe) to initiate recurring electronic ACH debit entries from my bank account at <strong>—</strong>, account ending in <strong>—</strong>, in the amounts and on the dates shown in my payment schedule above.<br/><br/>
                 I understand that:<br/>
                 — If I take a draw, my payment amount will be updated and I will be notified by email before the next pull.<br/>
                 — If a payment is returned for insufficient funds, a $25 NSF fee may be assessed.<br/>

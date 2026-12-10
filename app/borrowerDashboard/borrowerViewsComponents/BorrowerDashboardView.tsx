@@ -31,40 +31,91 @@ export default function BorrowerDashboardView() {
         ]);
         const dataOf = async (res: Response | null) =>
           res && res.ok ? ((await res.json().catch(() => null))?.data ?? null) : null;
-        const checklist = computeChecklist(await dataOf(requestsRes), await dataOf(verificationRes));
+        const verification = await dataOf(verificationRes);
+        const checklist = computeChecklist(await dataOf(requestsRes), verification);
 
-        let userInitials = "US";
+        const d = dict.dashboardBorrower;
+        let userInitials = "—";
+        let userName = "—";
+        let memberSince = "—";
         let dealsClosed = 0;
         let activeLoans = 0;
         let totalBorrowed = 0;
+        let contracts: any[] = [];
 
         if (meRes && meRes.ok) {
           const meJson = await meRes.json();
-          const name = meJson.data?.user?.name || "Usuario";
-          userInitials = name.split(' ').map((n: string) => n[0]).join('').substring(0, 2).toUpperCase();
+          const user = meJson.data?.user;
+          const name = user?.name || "";
+          if (name) {
+            userName = name;
+            userInitials = name.split(" ").map((n: string) => n[0]).join("").substring(0, 2).toUpperCase();
+          }
+          if (user?.createdAt) {
+            memberSince = d.memberSince.replace("{year}", String(new Date(user.createdAt).getFullYear()));
+          }
         }
 
         if (contractsRes && contractsRes.ok) {
           const cJson = await contractsRes.json();
-          const items = cJson.data?.items || [];
-          dealsClosed = items.filter((c: any) => c.status === "PAID_OFF").length;
-          activeLoans = items.filter((c: any) => c.status === "ACTIVE" || c.status === "DELINQUENT").length;
-          totalBorrowed = items.reduce((acc: number, c: any) => acc + Number(c.currentTerms?.principalAmount || 0), 0);
+          contracts = cJson.data?.items || [];
+          dealsClosed = contracts.filter((c: any) => c.status === "PAID_OFF").length;
+          activeLoans = contracts.filter((c: any) => c.status === "ACTIVE" || c.status === "DELINQUENT").length;
+          totalBorrowed = contracts.reduce((acc: number, c: any) => acc + Number(c.currentTerms?.principalAmount || 0), 0);
         }
 
+        const vStatus = verification?.status as string | undefined;
+        const reportStatus = vStatus === "APPROVED" ? d.reportApproved
+          : vStatus === "PENDING" ? d.reportPending
+          : vStatus === "REJECTED" ? d.reportRejected
+          : d.reportNotStarted;
+
+        const active = contracts.filter((c: any) => c.status === "ACTIVE" || c.status === "DELINQUENT" || c.status === "PAID_OFF");
+        const scheduleGroups = await Promise.all(active.slice(0, 20).map(async (c: any) => {
+          const res = await apiFetch(API_ROUTES.contracts.schedule(c.id)).catch(() => null);
+          const rows = res && res.ok ? ((await res.json().catch(() => null))?.data ?? []) : [];
+          const list = Array.isArray(rows) ? rows : rows?.items || [];
+          return list.map((row: any) => ({
+            ...row,
+            property: c.property?.addressLine1 || "—",
+            lender: c.lenderCompany?.companyName || "—",
+            interest: c.currentTerms?.interestRate != null ? `${c.currentTerms.interestRate}%` : "—",
+          }));
+        }));
+        const flat = scheduleGroups.flat();
+        const money = (v: unknown) => {
+          const n = Number(v);
+          return Number.isFinite(n) ? n.toLocaleString("en-US", { style: "currency", currency: "USD" }) : "—";
+        };
+        const when = (iso?: string) => iso ? new Date(iso).toLocaleDateString(isEs ? "es-MX" : "en-US") : "—";
+        const upcoming = flat
+          .filter((r: any) => r.status === "PENDING" || r.status === "PARTIALLY_PAID")
+          .sort((a: any, b: any) => String(a.dueDate).localeCompare(String(b.dueDate)))
+          .slice(0, 5)
+          .map((r: any) => ({ property: r.property, lender: r.lender, interest: r.interest, dueDate: when(r.dueDate), amount: money(r.totalDue) }));
+        const recent = flat
+          .filter((r: any) => r.status === "PAID")
+          .sort((a: any, b: any) => String(b.paidInFullAt || "").localeCompare(String(a.paidInFullAt || "")))
+          .slice(0, 5)
+          .map((r: any) => ({ property: r.property, lender: r.lender, interest: r.interest, amount: money(r.amountPaid || r.totalDue) }));
+        const paid = flat.filter((r: any) => r.status === "PAID" && r.paidInFullAt && r.dueDate);
+        const onTimePayments = paid.length
+          ? `${Math.round((paid.filter((r: any) => new Date(r.paidInFullAt) <= new Date(r.dueDate)).length / paid.length) * 100)}%`
+          : "—";
+
         setData({
-          user: { initials: userInitials, level: "PML Rookie" },
+          user: { initials: userInitials, name: userName, memberSince },
           stats: {
             dealsClosed,
-            totalBorrowed: "$" + (totalBorrowed > 0 ? (totalBorrowed / 1000).toFixed(1) + "K" : "0"),
-            onTimePayments: "100%",
+            totalBorrowed: totalBorrowed > 0 ? "$" + (totalBorrowed / 1000).toFixed(1) + "K" : "$0",
+            onTimePayments,
             activeLoans,
-            reportStatus: isEs ? "No iniciado" : "Not started"
+            reportStatus,
           },
           checklist,
-          payments: { upcoming: [], recent: [] },
-          alerts: [
-            { message: isEs ? "Verifica tu entidad para publicar." : "Verify entity to post deals.", actionText: isEs ? "Verificar" : "Verify" }
+          payments: { upcoming, recent },
+          alerts: vStatus === "APPROVED" ? [] : [
+            { message: d.verifyAlert, actionText: d.verifyAction }
           ]
         });
       } catch (error) {
@@ -72,7 +123,7 @@ export default function BorrowerDashboardView() {
       }
     }
     fetchDashboard();
-  }, [isEs]);
+  }, [isEs, dict]);
 
   if (!data) return <div className="p-8 text-ink-3">{dict.dashboardBorrower.loading}</div>;
 

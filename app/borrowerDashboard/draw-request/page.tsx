@@ -10,7 +10,7 @@ import { notify } from "@/app/components/ambos/Toast";
 import { rules, validate, validationMessage, hasErrors, type ValidationError } from "@/app/lib/validation";
 
 function DrawRequestContent() {
-  const { t, lang } = useSite();
+  const { t } = useSite();
   const dr = t.drawRequest;
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -23,7 +23,7 @@ function DrawRequestContent() {
   const [drawDate, setDrawDate] = useState("");
   const [approvedVia, setApprovedVia] = useState("Phone call");
   const [workDesc, setWorkDesc] = useState("");
-  const [isLogging, setIsLogging] = useState(false);
+  const isLogging = false;
   const [isNotifying, setIsNotifying] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<"amount" | "date" | "work", ValidationError>>>({});
   const [logged, setLogged] = useState(false);
@@ -54,27 +54,13 @@ function DrawRequestContent() {
     if (hasErrors(errs)) return;
     setLogged(false);
     
-    setIsLogging(true);
-    try {
-      // Mock log action
-      await new Promise(resolve => setTimeout(resolve, 800));
-      setLogged(true);
-      setDrawAmount("");
-      setDrawDate("");
-      setWorkDesc("");
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setIsLogging(false);
-    }
+    notify("warning", t.messages.comingSoon);
   };
 
   const handleNotifyLender = async () => {
     setIsNotifying(true);
     try {
-      // Mock email notification trigger
-      await new Promise(resolve => setTimeout(resolve, 800));
-      notify("success", dr.contactCard.successAlert);
+      notify("warning", t.messages.comingSoon);
     } catch (error) {
       console.error(error);
     } finally {
@@ -83,12 +69,12 @@ function DrawRequestContent() {
   };
 
   // Mocks o datos extraidos del contrato si existe
-  const address = contract?.property?.addressLine1 || "3802 University Cove, Memphis TN";
+  const address = contract?.property?.addressLine1 || "—";
   const lc = contract?.lenderCompany;
   const lenderName = lc?.companyName || "—";
   const lenderEmail = lc?.contactEmail || "—";
   const lenderPhone = lc?.contactPhone || "—";
-  const balance = contract?.currentPrincipalBalance ? `$${contract.currentPrincipalBalance.toLocaleString()}` : "$95,000";
+  const balance = contract?.currentPrincipalBalance != null && contract.currentPrincipalBalance !== "" ? `$${Number(contract.currentPrincipalBalance).toLocaleString()}` : "—";
 
   return (
     <div className="max-w-[760px] animate-in fade-in duration-300 font-sans">
@@ -120,19 +106,19 @@ function DrawRequestContent() {
 
         <div className="flex flex-wrap md:flex-nowrap gap-[6px] mb-[20px]">
           <div className="flex-1 min-w-[100px] bg-surface border border-rule rounded-[8px] p-[14px] text-center">
-            <div className="text-[22px] font-[800] text-ink">2</div>
+            <div className="text-[22px] font-[800] text-ink">—</div>
             <div className="text-[11px] text-ink-3 mt-[3px]">{dr.summary.drawsUsed}</div>
           </div>
           <div className="flex-1 min-w-[100px] bg-surface border border-rule rounded-[8px] p-[14px] text-center">
-            <div className="text-[22px] font-[800] text-accent">2</div>
+            <div className="text-[22px] font-[800] text-accent">—</div>
             <div className="text-[11px] text-ink-3 mt-[3px]">{dr.summary.drawsRemaining}</div>
           </div>
           <div className="flex-1 min-w-[100px] bg-surface border border-rule rounded-[8px] p-[14px] text-center">
-            <div className="text-[22px] font-[800] text-ink">$22,500</div>
+            <div className="text-[22px] font-[800] text-ink">—</div>
             <div className="text-[11px] text-ink-3 mt-[3px]">{dr.summary.holdbackReleased}</div>
           </div>
           <div className="flex-1 min-w-[100px] bg-surface border border-rule rounded-[8px] p-[14px] text-center">
-            <div className="text-[22px] font-[800] text-ink">$7,500</div>
+            <div className="text-[22px] font-[800] text-ink">—</div>
             <div className="text-[11px] text-ink-3 mt-[3px]">{dr.summary.holdbackRemaining}</div>
           </div>
         </div>
@@ -151,11 +137,11 @@ function DrawRequestContent() {
         </div>
         <div className="flex justify-between items-center py-[9px] border-b border-rule text-[13px]">
           <span className="text-ink-3">{dr.summary.totalHoldback}</span>
-          <span className="font-[600] text-ink">$30,000</span>
+          <span className="font-[600] text-ink">—</span>
         </div>
         <div className="flex justify-between items-center py-[9px] text-[13px]">
           <span className="text-ink-3">{dr.summary.maxDraws}</span>
-          <span className="font-[600] text-ink">4</span>
+          <span className="font-[600] text-ink">—</span>
         </div>
       </div>
 
@@ -169,9 +155,8 @@ function DrawRequestContent() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-[14px] mb-[16px]">
             <div>
               <label className="block text-[11px] font-[700] text-ink-3 mb-[6px] uppercase tracking-[0.4px]">{dr.form.drawNum}</label>
-              <select className="w-full p-[10px_12px] border border-rule rounded-[6px] text-[13px] font-sans text-ink bg-surface outline-none focus:border-accent cursor-pointer">
-                <option>Draw 3 of 4</option>
-                <option>Draw 4 of 4</option>
+              <select disabled className="w-full p-[10px_12px] border border-rule rounded-[6px] text-[13px] font-sans text-ink bg-surface outline-none">
+                <option>—</option>
               </select>
             </div>
             <div>
@@ -249,41 +234,7 @@ function DrawRequestContent() {
       <div className="bg-surface border border-rule rounded-[10px] p-[24px_28px] mb-[16px]">
         <div className="text-[15px] font-[800] text-ink mb-[16px]">{dr.history.title}</div>
         
-        <div className="flex flex-col gap-[10px]">
-          <div className="flex justify-between items-center p-[12px_16px] bg-bg border border-rule rounded-[8px] text-[13px]">
-            <div className="flex flex-col gap-[2px]">
-              <div className="font-[700] text-ink">Draw 1 of 4</div>
-              <div className="text-[11px] text-ink-3">{lang === "es" ? "Ago 15, 2026 — vía llamada telefónica" : "Aug 15, 2026 — via phone call"}</div>
-              <div className="text-[11px] text-ink-2 mt-[2px]">{lang === "es" ? "Demo + limpieza + retiro de techo completo" : "Demo + cleanout + roof tear-off complete"}</div>
-            </div>
-            <div className="text-right shrink-0">
-              <div className="text-[15px] font-[800] text-ink mb-[4px]">$12,500</div>
-              <span className="inline-block px-[10px] py-[3px] rounded-[8px] text-[10px] font-[700] bg-success-soft text-success">{dr.history.logged}</span>
-            </div>
-          </div>
-
-          <div className="flex justify-between items-center p-[12px_16px] bg-bg border border-rule rounded-[8px] text-[13px]">
-            <div className="flex flex-col gap-[2px]">
-              <div className="font-[700] text-ink">Draw 2 of 4</div>
-              <div className="text-[11px] text-ink-3">{lang === "es" ? "Sept 5, 2026 — vía correo electrónico" : "Sept 5, 2026 — via email"}</div>
-              <div className="text-[11px] text-ink-2 mt-[2px]">{lang === "es" ? "Estructura, plomería básica, inst. eléctrica completadas" : "Framing, rough plumbing, electrical rough-in complete"}</div>
-            </div>
-            <div className="text-right shrink-0">
-              <div className="text-[15px] font-[800] text-ink mb-[4px]">$10,000</div>
-              <span className="inline-block px-[10px] py-[3px] rounded-[8px] text-[10px] font-[700] bg-success-soft text-success">{dr.history.logged}</span>
-            </div>
-          </div>
-
-          <div className="flex justify-between items-center p-[12px_16px] bg-[#fafafe] border border-dashed border-rule-strong rounded-[8px] text-[13px]">
-            <div className="flex flex-col gap-[2px]">
-              <div className="font-[700] text-accent">Draw 3 of 4</div>
-              <div className="text-[11px] text-accent">{dr.history.pending}</div>
-            </div>
-            <div className="text-right shrink-0">
-              <span className="inline-block px-[10px] py-[3px] rounded-[8px] text-[10px] font-[700] bg-accent-soft text-accent">{dr.history.notRequested}</span>
-            </div>
-          </div>
-        </div>
+        <p className="text-[13px] text-ink-3">{t.messages.comingSoon}</p>
       </div>
 
       {/* LENDER CONTACT */}

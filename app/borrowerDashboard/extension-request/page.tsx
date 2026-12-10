@@ -2,7 +2,7 @@
 
 import { apiFetch } from "@/app/lib/apiFetch";
 import { useState, useEffect, Suspense } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import SiteShell, { useSite } from "@/app/components/layout/SiteShell";
 import { API_ROUTES } from "@/app/lib/endpoints";
 import { notify } from "@/app/components/ambos/Toast";
@@ -12,7 +12,6 @@ function ExtensionRequestContent() {
   const { t } = useSite();
   const ex = t.extensionRequest;
   const searchParams = useSearchParams();
-  const router = useRouter();
   const contractId = searchParams?.get("contractId");
 
   const [contract, setContract] = useState<any>(null);
@@ -52,10 +51,7 @@ function ExtensionRequestContent() {
     try {
       // Mock de envío a endpoint de solicitud de extensiones (pendiente en backend)
       // await fetch(`/api/contracts/${contractId}/extension-requests`, { method: "POST" ... })
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      notify("success", t.forms.toasts.extensionRequested);
-      router.push("/borrowerDashboard");
+      notify("warning", t.messages.comingSoon);
     } catch (e) {
       console.error(e);
     } finally {
@@ -64,14 +60,15 @@ function ExtensionRequestContent() {
   };
 
   // Mocks o datos del contrato
-  const address = contract?.property?.addressLine1 || "3802 University Cove, Memphis TN 38127";
-  const maturityDate = contract?.currentTerms?.maturityDate ? new Date(contract.currentTerms.maturityDate).toLocaleDateString() : "September 22, 2027";
-  const lenderName = contract?.lenderCompany?.companyName || "Moore Capital LLC";
+  const address = contract?.property?.addressLine1 || "—";
+  const maturityDate = contract?.currentTerms?.maturityDate ? new Date(contract.currentTerms.maturityDate).toLocaleDateString() : "—";
+  const lenderName = contract?.lenderCompany?.companyName || "—";
   const balanceNum = contract?.currentPrincipalBalance != null ? Number(contract.currentPrincipalBalance) : null;
   const pmlExtensionFee = extensionFeeAmount(Number.isFinite(balanceNum) ? balanceNum : null);
   const balance = balanceNum != null && Number.isFinite(balanceNum) ? formatUsd(balanceNum) : "—";
-  const rate = contract?.currentTerms?.interestRate ? `${contract.currentTerms.interestRate}% IO (360-day year)` : "11.5% IO (360-day year)";
-  const monthlyPayment = contract?.currentTerms?.calculatedMonthlyPayment ? `$${contract.currentTerms.calculatedMonthlyPayment.toLocaleString()}` : "$1,104.17";
+  const rate = contract?.currentTerms?.interestRate != null ? `${contract.currentTerms.interestRate}%` : "—";
+  const monthlyPayment = contract?.currentTerms?.calculatedMonthlyPayment != null ? `$${Number(contract.currentTerms.calculatedMonthlyPayment).toLocaleString()}` : "—";
+  const termLabel = contract?.currentTerms?.amortizationTermMonths != null ? `${contract.currentTerms.amortizationTermMonths}` : "—";
 
   return (
     <div className="max-w-[720px] animate-in fade-in duration-300 font-sans">
@@ -143,13 +140,13 @@ function ExtensionRequestContent() {
             <div className="text-[10px] font-[700] uppercase tracking-[0.4px] text-ink-3">
               {ex.requestCard.termDisplay.termLabel}
             </div>
-            <div className="text-[18px] font-[800] text-accent mt-[3px]">12 months</div>
+            <div className="text-[18px] font-[800] text-accent mt-[3px]">{termLabel}</div>
             <div className="text-[11px] text-ink-3 mt-[2px]">{ex.requestCard.termDisplay.termNote}</div>
           </div>
           <div className="hidden md:block w-[1px] h-[50px] bg-rule-strong shrink-0"></div>
           <div className="text-center">
             <div className="text-[10px] font-[700] uppercase tracking-[0.4px] text-ink-3">{ex.requestCard.termDisplay.rate}</div>
-            <div className="text-[18px] font-[800] text-accent mt-[3px]">11.5%</div>
+            <div className="text-[18px] font-[800] text-accent mt-[3px]">{rate}</div>
           </div>
           <div className="text-center">
             <div className="text-[10px] font-[700] uppercase tracking-[0.4px] text-ink-3">{ex.requestCard.termDisplay.monthly}</div>
@@ -157,7 +154,7 @@ function ExtensionRequestContent() {
           </div>
           <div className="text-center">
             <div className="text-[10px] font-[700] uppercase tracking-[0.4px] text-ink-3">{ex.requestCard.termDisplay.newMaturity}</div>
-            <div className="text-[18px] font-[800] text-accent mt-[3px]">Sept 22, 2028</div>
+            <div className="text-[18px] font-[800] text-accent mt-[3px]">—</div>
           </div>
         </div>
 
@@ -180,11 +177,11 @@ function ExtensionRequestContent() {
         <div className="bg-accent-soft border border-rule-strong rounded-[8px] p-[14px_16px] mb-[16px]">
           <div className="flex justify-between text-[13px] py-[5px]">
             <span className="text-ink-2">{ex.requestCard.feeSummary.newMaturity}</span>
-            <span className="font-[700] text-accent">December 22, 2027</span>
+            <span className="font-[700] text-accent">—</span>
           </div>
           <div className="flex justify-between text-[13px] py-[5px]">
             <span className="text-ink-2">{ex.requestCard.feeSummary.addMonths}</span>
-            <span className="font-[700] text-accent">3 months</span>
+            <span className="font-[700] text-accent">—</span>
           </div>
           <div className="flex justify-between text-[13px] py-[5px]">
             <span className="text-ink-2">{ex.requestCard.feeSummary.monthlyContinues}</span>
@@ -207,12 +204,12 @@ function ExtensionRequestContent() {
           </div>
           <div className="flex flex-col sm:flex-row sm:items-baseline gap-[4px] sm:gap-[10px] py-[8px] border-b border-white/5">
             <span className="text-[13px] text-ink-3 flex-1">{ex.requestCard.extFeeBox.lenderFee}</span>
-            <span className="text-[14px] font-[800] text-white min-w-[80px] sm:text-right">$1,150.00</span>
+            <span className="text-[14px] font-[800] text-white min-w-[80px] sm:text-right">—</span>
             <span className="text-[10px] text-accent sm:min-w-[180px] sm:text-right">{ex.requestCard.extFeeBox.lenderFeeNote}</span>
           </div>
           <div className="flex flex-col sm:flex-row sm:items-baseline gap-[4px] sm:gap-[10px] py-[8px]">
             <span className="text-[13px] text-ink-3 flex-1">{ex.requestCard.extFeeBox.achFee}</span>
-            <span className="text-[14px] font-[800] text-white min-w-[80px] sm:text-right">$25.00</span>
+            <span className="text-[14px] font-[800] text-white min-w-[80px] sm:text-right">—</span>
             <span className="text-[10px] text-accent sm:min-w-[180px] sm:text-right">{ex.requestCard.extFeeBox.achFeeNote}</span>
           </div>
           <div className="flex justify-between items-center border-t-2 border-white/15 mt-[10px] pt-[12px]">
