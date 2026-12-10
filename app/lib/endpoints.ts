@@ -73,6 +73,7 @@ export const API_ROUTES = {
     selectQuote: (id: string, quoteId: string) => `${BASE_URL}/api/borrowers/me/loan-requests/${id}/quotes/${quoteId}/select`,
   },
   documents: {
+    byLenderCompany: (id: string) => `${BASE_URL}/api/lenders/${id}/documents`,
     byContract: (id: string) => `${BASE_URL}/api/contracts/${id}/documents`,
     byLoanRequest: (id: string) => `${BASE_URL}/api/loan-requests/${id}/documents`,
     content: (id: string) => `${BASE_URL}/api/documents/${id}/content`,

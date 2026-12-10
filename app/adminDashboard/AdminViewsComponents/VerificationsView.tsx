@@ -5,6 +5,7 @@ import { useSite } from "@/app/components/layout/SiteShell";
 import { API_ROUTES } from "@/app/lib/endpoints";
 import { api, ApiError, toList } from "@/app/lib/apiFetch";
 import type { VerificationRequest } from "@/app/types/api";
+import EntityDocuments from "@/app/components/ambos/EntityDocuments";
 import { TwoFactorRequiredBanner } from "./TwoFactorRequiredBanner";
 import { apiErrorMessage } from "@/app/lib/apiErrors";
 import { useConfirm, usePrompt } from "@/app/components/ambos/ConfirmDialog";
@@ -212,6 +213,11 @@ export function VerificationsView() {
                 </Fragment>
               ))}
             </dl>
+            {sel.lenderCompany && (
+              <div className="mt-6">
+                <EntityDocuments key={sel.lenderCompany.id} companyId={sel.lenderCompany.id} readOnly />
+              </div>
+            )}
             {sel.status === "PENDING" && (
               <div className="mt-6 flex gap-3">
                 <button

@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { useSite } from "@/app/components/layout/SiteShell";
+import FileDropzone from "@/app/components/ui/FileDropzone";
+import { ENTITY_MAX_BYTES, uploadEntityDocuments } from "@/app/components/ambos/EntityDocuments";
 import { FieldError, FormMessage } from "@/app/components/ambos/FormFeedback";
 import { apiErrorMessage, throwIfNotOk } from "@/app/lib/apiErrors";
 import { rules, validate, validationMessage, hasErrors, type Rule, type ValidationError } from "@/app/lib/validation";
@@ -33,6 +35,7 @@ export default function EntityCreation({ onSuccess }: EntityCreationProps) {
 
   const [isOpen, setIsOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [files, setFiles] = useState<File[]>([]);
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<Field, ValidationError>>>({});
   const [error, setError] = useState<string | null>(null);
   // Resultado tras guardar: se muestra con el formulario ya cerrado.
@@ -104,6 +107,12 @@ export default function EntityCreation({ onSuccess }: EntityCreationProps) {
       const json = await res.json();
 
       {
+        // La empresa ya existe: si los documentos fallan, se suben después desde el detalle.
+        // Van antes de la solicitud para que el admin ya los vea al revisarla.
+        const docsError = files.length
+          ? await uploadEntityDocuments(json.data.id, files).then(() => null, (err: unknown) => apiErrorMessage(t.apiErrors, err))
+          : null;
+
         // La empresa ya existe: si este envío falla, se reintenta desde Verificación
         const verifRes = await fetch(`${BASE_URL}/api/lenders/me/companies/${json.data.id}/verification`, {
           method: "POST",
@@ -121,12 +130,12 @@ export default function EntityCreation({ onSuccess }: EntityCreationProps) {
           })
         }).then(throwIfNotOk).then(() => null, (err: unknown) => err);
 
-        if (verifRes === null) {
-          setNotice({ type: "success", text: m.created });
-        } else {
-          const reason = apiErrorMessage(t.apiErrors, verifRes);
-          setNotice({ type: "warning", text: m.createdNotSubmitted.replace("{reason}", reason) });
+        let text = verifRes === null ? m.created : m.createdNotSubmitted.replace("{reason}", apiErrorMessage(t.apiErrors, verifRes));
+        if (docsError) {
+          text += isEs ? ` No se pudieron subir los documentos: ${docsError} Súbelos desde el detalle de la entidad.` : ` Documents could not be uploaded: ${docsError} Upload them from the entity details.`;
         }
+        setNotice({ type: verifRes === null && !docsError ? "success" : "warning", text });
+        setFiles([]);
         setVerification(emptyVerification);
         setIsOpen(false);
         setFormData({
@@ -244,6 +253,11 @@ export default function EntityCreation({ onSuccess }: EntityCreationProps) {
             <label className={labelClass}>{m.signatoryTitle}</label>
             <input type="text" name="signatoryTitle" maxLength={120} value={verification.signatoryTitle} onChange={handleVerificationChange} className={inputClass} placeholder={m.optional} />
           </div>
+        </div>
+
+        <div>
+          <label className={labelClass}>{isEs ? "Documentos de la entidad (opcional)" : "Entity documents (optional)"}</label>
+          <FileDropzone files={files} onChange={setFiles} isEs={isEs} disabled={isSubmitting} maxBytes={ENTITY_MAX_BYTES} />
         </div>
 
         <div className="mt-[8px] flex justify-end gap-[10px] border-t border-[#f0f4f8] pt-[16px]">

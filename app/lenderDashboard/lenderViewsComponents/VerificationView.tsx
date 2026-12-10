@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { useSite } from "@/app/components/layout/SiteShell";
+import EntityDocuments, { ENTITY_MAX_BYTES, uploadEntityDocuments } from "@/app/components/ambos/EntityDocuments";
+import FileDropzone from "@/app/components/ui/FileDropzone";
 import type { LenderCompany } from "@/app/types/api";
 import { apiErrorMessage, apiErrorFromBody } from "@/app/lib/apiErrors";
 import { notify } from "@/app/components/ambos/Toast";
@@ -23,6 +25,8 @@ export default function VerificationView() {
   const [address, setAddress] = useState("");
   const [signatoryName, setSignatoryName] = useState("");
   const [signatoryTitle, setSignatoryTitle] = useState("");
+  // Solo mientras no hay entidad; con entidad, EntityDocuments sube al momento.
+  const [files, setFiles] = useState<File[]>([]);
 
   const [rejectionReason, setRejectionReason] = useState<string | null>(null);
   const [companies, setCompanies] = useState<LenderCompany[]>([]);
@@ -122,6 +126,13 @@ export default function VerificationView() {
         // Si el envío de abajo falla, el reintento reutiliza esta empresa
         setCompanyId(currentCompanyId);
         setLoadedId(currentCompanyId);
+      }
+
+      // Antes de la solicitud, para que el admin ya los vea al revisarla.
+      if (files.length) {
+        // Se vacía antes: si fallan, se vuelven a elegir en el panel de la entidad (ya creada).
+        setFiles([]);
+        await uploadEntityDocuments(currentCompanyId!, files);
       }
 
       // Enviar la solicitud formal de verificación al Admin
@@ -335,6 +346,14 @@ export default function VerificationView() {
             </label>
             <input type="text" value={signatoryTitle} onChange={(e) => setSignatoryTitle(e.target.value)} disabled={isReadOnly} placeholder={isEs ? "ej. Director General, CEO" : "e.g. Managing Member, CEO"} className="w-full rounded-[6px] border border-[#e6ebf1] px-[12px] py-[9px] font-sans text-[13px] text-[#0a2540] outline-none focus:border-[#635bff] disabled:bg-gray-50" />
           </div>
+        </div>
+
+        <div className="mt-[16px]">
+          {companyId ? (
+            <EntityDocuments key={companyId} companyId={companyId} />
+          ) : (
+            <FileDropzone files={files} onChange={setFiles} isEs={isEs} disabled={isSubmitting} maxBytes={ENTITY_MAX_BYTES} />
+          )}
         </div>
 
         {/* Nota de Seguridad */}

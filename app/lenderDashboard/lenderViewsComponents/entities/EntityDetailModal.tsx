@@ -5,6 +5,7 @@ import { useSite } from "@/app/components/layout/SiteShell";
 import { API_ROUTES } from "@/app/lib/endpoints";
 import { api, ApiError } from "@/app/lib/apiFetch";
 import type { LenderCompany } from "@/app/types/api";
+import EntityDocuments from "@/app/components/ambos/EntityDocuments";
 import { FieldError, FormMessage } from "@/app/components/ambos/FormFeedback";
 import { apiErrorMessage } from "@/app/lib/apiErrors";
 import { rules, validate, validationMessage, hasErrors, type Rule, type ValidationError } from "@/app/lib/validation";
@@ -195,6 +196,7 @@ export default function EntityDetailModal({
           <p className="text-[10px] text-[#8898aa]">
             {m.emptyOptionalHint}
           </p>
+          <EntityDocuments companyId={company.id} />
         </div>
 
         <div className="mt-[18px] flex gap-[10px] border-t border-[#f0f4f8] pt-[16px]">
