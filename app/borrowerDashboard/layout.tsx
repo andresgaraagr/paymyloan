@@ -9,6 +9,7 @@ import LogoutButton from "@/app/components/ambos/LogoutButton";
 import DashboardSwitcher from "@/app/components/ambos/DashboardSwitcher";
 import LangToggle from "@/app/components/ambos/LangToggle";
 import ThemeToggle from "@/app/components/ambos/ThemeToggle";
+import TwoFactorGate from "@/app/components/borrower/TwoFactorGate";
 import { useUnreadMessages } from "@/app/lib/useUnreadMessages";
 import { useUnreadNotifications } from "@/app/lib/useUnreadNotifications";
 import { api, toList } from "@/app/lib/apiFetch";
@@ -330,7 +331,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
               <Link href="/billing" className="shrink-0 font-[700] text-accent no-underline">{isEs ? "Activar suscripción" : "Activate subscription"}</Link>
             </div>
           )}
-          {children}
+          <TwoFactorGate>{children}</TwoFactorGate>
         </div>
       </div>
     </div>
