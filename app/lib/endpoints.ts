@@ -105,6 +105,8 @@ export const API_ROUTES = {
     verifications: `${BASE_URL}/api/admin/verifications`,
     approveVerification: (id: string) => `${BASE_URL}/api/admin/verifications/${id}/approve`,
     rejectVerification: (id: string) => `${BASE_URL}/api/admin/verifications/${id}/reject`,
+    loanRequests: `${BASE_URL}/api/admin/loan-requests`,
+    rehabVerification: (id: string) => `${BASE_URL}/api/admin/loan-requests/${id}/rehab-verification`,
   },
   affiliates: {
     validate: (code: string) => `${BASE_URL}/api/affiliates/validate?code=${encodeURIComponent(code)}`,

@@ -1710,6 +1710,24 @@ Propios. `PATCH` (incluye `property`) solo mientras `status=DRAFT`.
 - **Auth**: Autenticado, rol `BORROWER`.
 - **Errores**: `401`/`403` · `404 NOT_FOUND` · `409 LOAN_REQUEST_NOT_DRAFT` (`publish`) · `409 LOAN_REQUEST_NOT_PUBLISHED` (`withdraw`).
 
+### Validación del costo de remodelación (`D-RV-1`)
+
+`LoanRequest.rehabVerified` (`boolean | null`): `null` = sin validar, `true` = correcto, `false` = incorrecto. Viene en toda respuesta que devuelve una `LoanRequest` (Deudor, marketplace y Admin). Es **informativo**: no bloquea `publish`, cotizar ni seleccionar. El Deudor no puede escribirlo. Hoy lo marca el Admin; más adelante lo hará un agente.
+
+#### `GET /api/admin/loan-requests`
+
+- **Auth**: Autenticado, rol `ADMIN` (lectura, exenta de 2FA).
+- **Query params**: `page`, `pageSize`.
+- **Response `200`**: `data` = resultado paginado de `LoanRequest` en `PUBLISHED`/`MATCHED`/`CONVERTED` (nunca `DRAFT`), con `property` y `borrowerProfile.user` (`name`, `email`). Sin validar primero, luego la más reciente.
+
+#### `PATCH /api/admin/loan-requests/:id/rehab-verification`
+
+- **Auth**: Autenticado, rol `ADMIN` (escritura, 2FA).
+- **Request body**: `{ "verified": true }` o `{ "verified": false }`. Se puede cambiar después.
+- **Response `200`**: `data` = la `LoanRequest` actualizada. Audit log `LOAN_REQUEST_REHAB_VERIFIED` con `{ verified, rehabAmount }`.
+- **Errores**: `400 VALIDATION_ERROR`/`INVALID_JSON` · `401`/`403` · `404 NOT_FOUND` · `409 LOAN_REQUEST_NOT_PUBLISHED` (sigue en `DRAFT`).
+- No hay riesgo de validar un monto que luego cambie: `rehabAmount` solo se edita en `DRAFT`.
+
 ### `POST /api/borrowers/me/loan-requests/:id/targets` / `DELETE .../targets/:lenderCompanyId`
 
 **¿Para qué sirve?** Invitar puntualmente a Lenders específicos a cotizar una solicitud — útil tanto para una solicitud `PRIVATE` (que si no, nadie la ve) como para "avisarle" a un Lender de confianza sobre una `PUBLIC` que igual es visible para todos.

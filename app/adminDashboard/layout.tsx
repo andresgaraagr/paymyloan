@@ -107,6 +107,10 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
             )}
           </Link>
 
+          <Link href="/adminDashboard/rehab-validation" className={`${navItemBase} ${checkActive("/adminDashboard/rehab-validation")}`}>
+            {nav.rehabValidation}
+          </Link>
+
           <div className="px-[18px] pb-[6px] pt-[14px] text-[10px] font-[700] uppercase tracking-[0.8px] text-[#aab7c4]">
             Negocio
           </div>

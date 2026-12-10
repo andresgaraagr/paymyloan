@@ -299,6 +299,9 @@ export default function DealView() {
               <div>
                 <div className="text-[11px] font-[700] uppercase tracking-[0.4px] text-ink-3 mb-1">{isEs ? "Remodelación" : "Rehab"}</div>
                 <div className="text-[15px] font-[700] text-ink">{formatCurrency(deal.rehabAmount)}</div>
+                <div className={`mt-1 text-[11px] font-[700] ${deal.rehabVerified === true ? "text-success" : deal.rehabVerified === false ? "text-crit" : "text-amber"}`}>
+                  {deal.rehabVerified === true ? (isEs ? "Validado: correcto" : "Validated: correct") : deal.rehabVerified === false ? (isEs ? "Validado: incorrecto" : "Validated: incorrect") : (isEs ? "Sin validar" : "Not validated")}
+                </div>
               </div>
             </div>
           </div>
