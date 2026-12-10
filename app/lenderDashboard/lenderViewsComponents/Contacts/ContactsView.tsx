@@ -7,6 +7,7 @@ import { useSite } from '@/app/components/layout/SiteShell';
 import { apiFetch, toList } from '@/app/lib/apiFetch';
 import { API_ROUTES } from '@/app/lib/endpoints';
 import { apiErrorText } from "@/app/lib/liveCopy";
+import CrmPanel from "@/app/components/lender/CrmPanel";
 
 export type ContactCategory = 'ALL' | 'BORROWER' | 'TITLE' | 'INSURANCE' | 'BOOKKEEPER' | 'VENDOR';
 
@@ -277,6 +278,7 @@ export default function ContactsView() {
             {ct.header.subtitle}
           </p>
           <p className="mt-2 text-[12px] text-ink-3">{t.uiV13.contacts.prospectNote} {t.uiV13.contacts.coEmpty} {t.uiV13.contacts.actionSoon}</p>
+          <div className="mt-4"><CrmPanel /></div>
         </div>
       </div>
 

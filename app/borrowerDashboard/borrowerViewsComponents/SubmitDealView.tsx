@@ -405,6 +405,7 @@ export default function SubmitDealView() {
           </div>
 
           <StepTabs steps={c.steps} current={step} label={c.stepsLabel} doneLabel={c.stepDone} done={done} />
+          <p className="mb-4 text-[12px] text-ink-3">{t.uiV15.vault.gate}</p>
 
           {topError && (
             <div role="alert" className="mb-4 rounded-lg border border-crit/30 bg-crit-soft px-3.5 py-2.5 text-[12.5px] font-semibold text-crit">
