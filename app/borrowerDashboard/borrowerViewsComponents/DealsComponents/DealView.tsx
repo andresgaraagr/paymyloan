@@ -274,6 +274,11 @@ export default function DealView() {
                     <span className="rounded-[10px] bg-surface-2 border border-rule px-[12px] py-[4px] text-[11px] font-[700] text-ink-2">
                       {deal.visibility}
                     </span>
+                    {(deal.status === "DRAFT" || deal.status === "PUBLISHED") && (
+                      <button type="button" onClick={handleDelete} className="rounded-[10px] border border-crit px-[12px] py-[4px] text-[11px] font-[700] text-crit transition-colors hover:bg-crit hover:text-white cursor-pointer">
+                        {isEs ? "Eliminar trato" : "Delete deal"}
+                      </button>
+                    )}
                   </div>
                 </div>
                 <div className="text-[14px] text-ink-3 mb-4">
@@ -287,12 +292,6 @@ export default function DealView() {
                     <span className="font-semibold text-ink">{isEs ? "Tu Entidad (Verificada)" : "Your Entity (Verified)"}</span> • LLC • {prop.state || "TN"}
                   </div>
                 </div>
-
-                {(deal.status === "DRAFT" || deal.status === "PUBLISHED") && (
-                  <button type="button" onClick={handleDelete} className="mt-4 rounded-lg border border-crit px-4 py-2 text-[12px] font-bold text-crit transition-colors hover:bg-crit hover:text-white cursor-pointer">
-                    {isEs ? "Eliminar trato" : "Delete deal"}
-                  </button>
-                )}
               </div>
 
             </div>
