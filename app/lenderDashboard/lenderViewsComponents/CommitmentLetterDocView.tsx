@@ -148,11 +148,11 @@ function CommitmentLetterDocContent() {
             </div>
             <div className="grid grid-cols-2 gap-[10px]">
               <div className="rounded-[7px] bg-bg p-[10px_14px]">
-                <div className="mb-[3px] text-[10px] font-[700] uppercase tracking-[0.4px] text-[#aab7c4]">{doc.labels.lender}</div>
+                <div className="mb-[3px] text-[10px] font-[700] uppercase tracking-[0.4px] text-ink-3">{doc.labels.lender}</div>
                 <div className="text-[13px] font-[700] text-ink">{lenderName}</div>
               </div>
               <div className="rounded-[7px] bg-bg p-[10px_14px]">
-                <div className="mb-[3px] text-[10px] font-[700] uppercase tracking-[0.4px] text-[#aab7c4]">{doc.labels.borrower}</div>
+                <div className="mb-[3px] text-[10px] font-[700] uppercase tracking-[0.4px] text-ink-3">{doc.labels.borrower}</div>
                 <div className="text-[13px] font-[700] text-ink">{borrowerName}</div>
               </div>
             </div>
@@ -165,15 +165,15 @@ function CommitmentLetterDocContent() {
             </div>
             <div className="grid grid-cols-2 gap-[10px]">
               <div className="col-span-2 rounded-[7px] bg-bg p-[10px_14px]">
-                <div className="mb-[3px] text-[10px] font-[700] uppercase tracking-[0.4px] text-[#aab7c4]">{doc.labels.address}</div>
+                <div className="mb-[3px] text-[10px] font-[700] uppercase tracking-[0.4px] text-ink-3">{doc.labels.address}</div>
                 <div className="text-[13px] font-[700] text-ink">{property.addressLine1}, {property.city}, {property.state} {property.postalCode}</div>
               </div>
               <div className="rounded-[7px] bg-bg p-[10px_14px]">
-                <div className="mb-[3px] text-[10px] font-[700] uppercase tracking-[0.4px] text-[#aab7c4]">{doc.labels.propType}</div>
+                <div className="mb-[3px] text-[10px] font-[700] uppercase tracking-[0.4px] text-ink-3">{doc.labels.propType}</div>
                 <div className="text-[13px] font-[700] text-ink">{property.propertyType?.replace(/_/g, " ") || "N/A"}</div>
               </div>
               <div className="rounded-[7px] bg-bg p-[10px_14px]">
-                <div className="mb-[3px] text-[10px] font-[700] uppercase tracking-[0.4px] text-[#aab7c4]">Contract REF</div>
+                <div className="mb-[3px] text-[10px] font-[700] uppercase tracking-[0.4px] text-ink-3">Contract REF</div>
                 <div className="text-[13px] font-[700] text-ink">{contract.contractNumber}</div>
               </div>
             </div>
@@ -286,7 +286,7 @@ function CommitmentLetterDocContent() {
           <div className="mt-[32px] border-t-2 border-rule pt-[28px]">
             <div className="grid grid-cols-1 gap-[32px] sm:grid-cols-2">
               <div>
-                <div className="mb-[20px] text-[10px] font-[700] uppercase tracking-[0.6px] text-[#aab7c4]">
+                <div className="mb-[20px] text-[10px] font-[700] uppercase tracking-[0.6px] text-ink-3">
                   {doc.labels.lenderSigRole}
                 </div>
                 <div className="relative mb-[6px] h-[40px] border-b-[1.5px] border-ink">
@@ -301,7 +301,7 @@ function CommitmentLetterDocContent() {
               </div>
               
               <div>
-                <div className="mb-[20px] text-[10px] font-[700] uppercase tracking-[0.6px] text-[#aab7c4]">
+                <div className="mb-[20px] text-[10px] font-[700] uppercase tracking-[0.6px] text-ink-3">
                   {doc.labels.borrowerSigRole}
                 </div>
                 <div className="relative mb-[6px] h-[40px] border-b-[1.5px] border-ink">
@@ -319,7 +319,7 @@ function CommitmentLetterDocContent() {
         </div>
 
         {/* Document Footer */}
-        <div className="border-t border-rule bg-bg p-[16px_40px] text-center text-[10px] leading-[1.8] text-[#aab7c4]">
+        <div className="border-t border-rule bg-bg p-[16px_40px] text-center text-[10px] leading-[1.8] text-ink-3">
           {doc.values.footerGen} • {doc.values.footerId} {contract.id} • {doc.values.footerLegal}<br />
           PayMyLoan LLC • {doc.values.footerTag} • paymyloan.ai
         </div>

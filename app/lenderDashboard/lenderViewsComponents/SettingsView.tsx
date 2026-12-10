@@ -8,6 +8,28 @@ import AddRoleCard from "@/app/components/ambos/AddRoleCard";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
+function PortalAlerts() {
+  const { t } = useSite();
+  const s = t.uiV13.settings;
+  const [on, setOn] = useState<boolean[]>(() => s.alerts.map(() => true));
+  return (
+    <div className="mb-[16px] overflow-hidden rounded-[10px] border border-rule bg-surface">
+      <div className="border-b border-rule p-[18px_22px]">
+        <div className="text-[14px] font-[700] text-ink">{s.alertsTitle}</div>
+        <div className="mt-1 text-[12px] text-ink-3">{s.alertsNote}</div>
+      </div>
+      {s.alerts.map((label, i) => (
+        <div key={label} className="flex items-center justify-between border-b border-rule p-[14px_22px] last:border-b-0">
+          <span className="text-[13px] text-ink">{label}</span>
+          <button type="button" aria-pressed={on[i]} onClick={() => setOn((prev) => prev.map((v, idx) => idx === i ? !v : v))} className={`h-[20px] w-[36px] rounded-[10px] ${on[i] ? "bg-accent" : "bg-rule"}`}>
+            <span className={`block h-[14px] w-[14px] rounded-full bg-surface ${on[i] ? "ml-[19px]" : "ml-[3px]"}`} />
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function SettingsView() {
   const { t, lang } = useSite();
   const s = (t.dashboardLender.mimic as any).settings;
@@ -63,10 +85,10 @@ export default function SettingsView() {
   }, []);
 
   const getVerificationDisplay = (status: string | null) => {
-    if (status === "APPROVED") return { label: "Aprobado", color: "text-[#2e7d32]" };
-    if (status === "PENDING") return { label: "Pendiente", color: "text-[#b45309]" };
-    if (status === "REJECTED") return { label: "Rechazado", color: "text-[#dc2626]" };
-    return { label: s.verification.unverified, color: "text-[#b45309]" };
+    if (status === "APPROVED") return { label: "Aprobado", color: "text-success" };
+    if (status === "PENDING") return { label: "Pendiente", color: "text-amber" };
+    if (status === "REJECTED") return { label: "Rechazado", color: "text-crit" };
+    return { label: s.verification.unverified, color: "text-amber" };
   };
 
   if (isLoading) {
@@ -90,36 +112,36 @@ export default function SettingsView() {
           <div>
             <div className="text-[14px] font-[700] text-ink">{s.profile.title}</div>
             <div className="mt-[2px] text-[12px] text-ink-3">{s.profile.sub}</div>
-            {pe.error && <div role="alert" className="text-[12px] text-[#dc2626]">{pe.error}</div>}
+            {pe.error && <div role="alert" className="text-[12px] text-crit">{pe.error}</div>}
             {!pe.editing && pe.saved && <div role="status" className="text-[12px] font-medium text-success">{t.forms.profile.saved}</div>}
           </div>
           <div className="flex gap-[8px]">
-            {pe.editing && <button onClick={pe.cancel} className="cursor-pointer rounded-[6px] border border-rule bg-surface px-[14px] py-[6px] font-sans text-[12px] font-[600] text-ink-2 hover:border-[#aab7c4]">{t.profileEdit.cancel}</button>}
-            <button onClick={pe.editing ? pe.save : pe.start} disabled={pe.saving} className="cursor-pointer rounded-[6px] border border-rule bg-surface px-[14px] py-[6px] font-sans text-[12px] font-[600] text-ink-2 hover:border-[#aab7c4]">
+            {pe.editing && <button onClick={pe.cancel} className="cursor-pointer rounded-[6px] border border-rule bg-surface px-[14px] py-[6px] font-sans text-[12px] font-[600] text-ink-2 hover:border-ink-3">{t.profileEdit.cancel}</button>}
+            <button onClick={pe.editing ? pe.save : pe.start} disabled={pe.saving} className="cursor-pointer rounded-[6px] border border-rule bg-surface px-[14px] py-[6px] font-sans text-[12px] font-[600] text-ink-2 hover:border-ink-3">
               {pe.editing ? (pe.saving ? "…" : t.profileEdit.save) : s.profile.edit}
             </button>
           </div>
         </div>
-        <div className="flex items-center justify-between border-[#f0f4f8] p-[14px_22px]">
+        <div className="flex items-center justify-between border-rule p-[14px_22px]">
           <div className="text-[13px] font-[500] text-ink">{s.profile.name}</div>
-          {pe.editing ? <div className="flex flex-col items-end"><input value={pe.form.name} onChange={(e) => pe.setForm({ ...pe.form, name: e.target.value })} className={`w-[220px] rounded-[6px] border ${pe.fieldError("name") ? "border-crit" : "border-[#e6ebf1]"} px-[8px] py-[4px] text-[13px]`} aria-invalid={pe.fieldError("name") ? true : undefined} /><FieldError message={pe.fieldError("name")} /></div> : <div className="text-[13px] text-ink-3">{user?.name || "N/A"}</div>}
+          {pe.editing ? <div className="flex flex-col items-end"><input value={pe.form.name} onChange={(e) => pe.setForm({ ...pe.form, name: e.target.value })} className={`w-[220px] rounded-[6px] border ${pe.fieldError("name") ? "border-crit" : "border-rule"} px-[8px] py-[4px] text-[13px]`} aria-invalid={pe.fieldError("name") ? true : undefined} /><FieldError message={pe.fieldError("name")} /></div> : <div className="text-[13px] text-ink-3">{user?.name || "N/A"}</div>}
         </div>
-        <div className="flex items-center justify-between border-t border-[#f0f4f8] p-[14px_22px]">
+        <div className="flex items-center justify-between border-t border-rule p-[14px_22px]">
           <div className="text-[13px] font-[500] text-ink">{s.profile.phone}</div>
-          {pe.editing ? <div className="flex flex-col items-end"><input value={pe.form.phone} onChange={(e) => pe.setForm({ ...pe.form, phone: e.target.value })} className={`w-[220px] rounded-[6px] border ${pe.fieldError("phone") ? "border-crit" : "border-[#e6ebf1]"} px-[8px] py-[4px] text-[13px]`} aria-invalid={pe.fieldError("phone") ? true : undefined} /><FieldError message={pe.fieldError("phone")} /></div> : <div className="text-[13px] text-ink-3">{user?.phone || s.profile.unassigned}</div>}
+          {pe.editing ? <div className="flex flex-col items-end"><input value={pe.form.phone} onChange={(e) => pe.setForm({ ...pe.form, phone: e.target.value })} className={`w-[220px] rounded-[6px] border ${pe.fieldError("phone") ? "border-crit" : "border-rule"} px-[8px] py-[4px] text-[13px]`} aria-invalid={pe.fieldError("phone") ? true : undefined} /><FieldError message={pe.fieldError("phone")} /></div> : <div className="text-[13px] text-ink-3">{user?.phone || s.profile.unassigned}</div>}
         </div>
-        <div className="flex items-center justify-between border-t border-[#f0f4f8] p-[14px_22px]">
+        <div className="flex items-center justify-between border-t border-rule p-[14px_22px]">
           <div className="text-[13px] font-[500] text-ink">{s.profile.email}</div>
-          {pe.editing ? <div className="flex flex-col items-end"><input type="text" placeholder="" value={pe.form.email} onChange={(e) => pe.setForm({ ...pe.form, email: e.target.value })} className={`w-[220px] rounded-[6px] border ${pe.fieldError("email") ? "border-crit" : "border-[#e6ebf1]"} px-[8px] py-[4px] text-[13px]`} aria-invalid={pe.fieldError("email") ? true : undefined} /><FieldError message={pe.fieldError("email")} /></div> : <div className="text-[13px] text-ink-3">{user?.email || "N/A"}</div>}
+          {pe.editing ? <div className="flex flex-col items-end"><input type="text" placeholder="" value={pe.form.email} onChange={(e) => pe.setForm({ ...pe.form, email: e.target.value })} className={`w-[220px] rounded-[6px] border ${pe.fieldError("email") ? "border-crit" : "border-rule"} px-[8px] py-[4px] text-[13px]`} aria-invalid={pe.fieldError("email") ? true : undefined} /><FieldError message={pe.fieldError("email")} /></div> : <div className="text-[13px] text-ink-3">{user?.email || "N/A"}</div>}
         </div>
-        <div className="flex items-center justify-between border-t border-[#f0f4f8] p-[14px_22px]">
+        <div className="flex items-center justify-between border-t border-rule p-[14px_22px]">
           <div className="text-[13px] font-[500] text-ink">{s.profile.pass}</div>
-          {pe.editing ? <div className="flex flex-col items-end"><input type="password" placeholder={t.forms.profile.newPasswordPh} value={pe.form.newPassword} onChange={(e) => pe.setForm({ ...pe.form, newPassword: e.target.value })} className={`w-[220px] rounded-[6px] border ${pe.fieldError("newPassword") ? "border-crit" : "border-[#e6ebf1]"} px-[8px] py-[4px] text-[13px]`} aria-invalid={pe.fieldError("newPassword") ? true : undefined} /><FieldError message={pe.fieldError("newPassword")} /></div> : <div className="text-[13px] text-ink-3">••••••••</div>}
+          {pe.editing ? <div className="flex flex-col items-end"><input type="password" placeholder={t.forms.profile.newPasswordPh} value={pe.form.newPassword} onChange={(e) => pe.setForm({ ...pe.form, newPassword: e.target.value })} className={`w-[220px] rounded-[6px] border ${pe.fieldError("newPassword") ? "border-crit" : "border-rule"} px-[8px] py-[4px] text-[13px]`} aria-invalid={pe.fieldError("newPassword") ? true : undefined} /><FieldError message={pe.fieldError("newPassword")} /></div> : <div className="text-[13px] text-ink-3">••••••••</div>}
         </div>
         {pe.needsCurrent && (
-          <div className="flex items-center justify-between border-t border-[#f0f4f8] p-[14px_22px]">
+          <div className="flex items-center justify-between border-t border-rule p-[14px_22px]">
             <div className="text-[13px] font-[500] text-ink">{t.profileEdit.currentPassword}</div>
-            <div className="flex flex-col items-end"><input type="password" placeholder={t.forms.profile.currentPasswordPh} value={pe.form.currentPassword} onChange={(e) => pe.setForm({ ...pe.form, currentPassword: e.target.value })} className={`w-[220px] rounded-[6px] border ${pe.fieldError("currentPassword") ? "border-crit" : "border-[#e6ebf1]"} px-[8px] py-[4px] text-[13px]`} aria-invalid={pe.fieldError("currentPassword") ? true : undefined} /><FieldError message={pe.fieldError("currentPassword")} /></div>
+            <div className="flex flex-col items-end"><input type="password" placeholder={t.forms.profile.currentPasswordPh} value={pe.form.currentPassword} onChange={(e) => pe.setForm({ ...pe.form, currentPassword: e.target.value })} className={`w-[220px] rounded-[6px] border ${pe.fieldError("currentPassword") ? "border-crit" : "border-rule"} px-[8px] py-[4px] text-[13px]`} aria-invalid={pe.fieldError("currentPassword") ? true : undefined} /><FieldError message={pe.fieldError("currentPassword")} /></div>
           </div>
         )}
       </div>
@@ -134,7 +156,7 @@ export default function SettingsView() {
             <div className="mt-[2px] text-[12px] text-ink-3">{s.verification.sub}</div>
           </div>
         </div>
-        <div className="flex items-center justify-between border-b border-[#f0f4f8] p-[14px_22px]">
+        <div className="flex items-center justify-between border-b border-rule p-[14px_22px]">
           <div className="text-[13px] font-[500] text-ink">{s.verification.biz}</div>
           <div className={`text-[13px] font-[600] ${verifDisplay.color}`}>{verifDisplay.label}</div>
         </div>
@@ -154,7 +176,7 @@ export default function SettingsView() {
         </div>
         
         {[s.notifs.offer, s.notifs.status, s.notifs.approved, s.notifs.news].map((label, i) => (
-          <div key={i} className={`flex items-center justify-between p-[14px_22px] ${i !== 3 ? 'border-b border-[#f0f4f8]' : ''}`}>
+          <div key={i} className={`flex items-center justify-between p-[14px_22px] ${i !== 3 ? 'border-b border-rule' : ''}`}>
             <div className="text-[13px] font-[500] text-ink">{label}</div>
             <div 
               onClick={() => handleToggle(i)}
@@ -166,6 +188,20 @@ export default function SettingsView() {
         ))}
       </div>
 
+      <div className="mb-[16px] rounded-[10px] border border-rule bg-accent-soft p-[14px_22px] text-[13px] font-bold text-accent">
+        {t.uiV13.planChip}
+      </div>
+      <div className="mb-[16px] overflow-hidden rounded-[10px] border border-rule bg-surface p-[18px_22px]">
+        <div className="text-[14px] font-[700] text-ink">{t.uiV13.settings.invitedTitle}</div>
+        <p className="mt-2 text-[12px] text-ink-3">{t.uiV13.settings.invitedEmpty}</p>
+      </div>
+      <div id="calendar" className="mb-[16px] overflow-hidden rounded-[10px] border border-rule bg-surface p-[18px_22px]">
+        <div className="text-[14px] font-[700] text-ink">{t.uiV13.settings.calendar}</div>
+        <p className="mt-2 text-[12px] text-ink-3">{t.uiV13.settings.calendarSoon}</p>
+        <Link href="/lenderDashboard/verification" className="mt-2 inline-block text-[13px] font-semibold text-accent">{t.uiV13.settings.identity}</Link>
+      </div>
+      <PortalAlerts />
+
       {/* Lending Box (antes "Preferences"): salio del menu lateral en v1.13; se llega desde aqui */}
       <div className="mb-[16px] overflow-hidden rounded-[10px] border border-rule bg-surface">
         <div className="flex items-center justify-between gap-3 border-b border-rule p-[18px_22px]">
@@ -175,7 +211,7 @@ export default function SettingsView() {
           </div>
           <Link
             href="/lenderDashboard/preferences"
-            className="shrink-0 cursor-pointer rounded-[6px] border border-rule bg-surface px-[14px] py-[6px] font-sans text-[12px] font-[600] text-ink-2 hover:border-[#aab7c4] hover:bg-bg no-underline transition-colors"
+            className="shrink-0 cursor-pointer rounded-[6px] border border-rule bg-surface px-[14px] py-[6px] font-sans text-[12px] font-[600] text-ink-2 hover:border-ink-3 hover:bg-bg no-underline transition-colors"
           >
             {s.lendingBox.button}
           </Link>
@@ -191,7 +227,7 @@ export default function SettingsView() {
           </div>
           <Link 
             href="/lenderDashboard/settings/security"
-            className="cursor-pointer rounded-[6px] border border-rule bg-surface px-[14px] py-[6px] font-sans text-[12px] font-[600] text-ink-2 hover:border-[#aab7c4] hover:bg-bg no-underline transition-colors"
+            className="cursor-pointer rounded-[6px] border border-rule bg-surface px-[14px] py-[6px] font-sans text-[12px] font-[600] text-ink-2 hover:border-ink-3 hover:bg-bg no-underline transition-colors"
           >
             {s.accountSecurity.buttonLabel}
           </Link>
@@ -207,7 +243,7 @@ export default function SettingsView() {
           </div>
         </div>
         <div className="p-[14px_22px]">
-          <button className="cursor-pointer rounded-[6px] border border-[#fca5a5] bg-surface px-[14px] py-[7px] font-sans text-[12px] font-[600] text-[#dc2626] hover:bg-[#fef2f2]">
+          <button className="cursor-pointer rounded-[6px] border border-crit bg-surface px-[14px] py-[7px] font-sans text-[12px] font-[600] text-crit hover:bg-crit-soft">
             {s.account.close}
           </button>
         </div>

@@ -144,7 +144,7 @@ export default function RegisterManualPayment({ isOpen, onClose, selectedRow, on
           <button 
             onClick={handleRegisterPayment} 
             disabled={isSubmittingPayment} 
-            className="rounded-md bg-accent px-4 py-2 text-sm font-bold text-white hover:bg-[#524ddb] transition-colors disabled:opacity-50"
+            className="rounded-md bg-accent px-4 py-2 text-sm font-bold text-white hover:opacity-90 transition-colors disabled:opacity-50"
           >
             {isSubmittingPayment ? (isEs ? "Procesando..." : "Processing...") : (isEs ? "Confirmar Pago" : "Confirm Payment")}
           </button>

@@ -5,8 +5,11 @@ export const auth: typeof Es = {
     title: "Create your account",
     subtitle: "Create your account to start your 1st deal or join as a lender.",
     // v1.2 handoff (6-nov demo) + v1.14 catalog. The $99 is {subPrice} (sent by the back).
-    priceBorrower: "$1/mo until your first loan pitch, then {subPrice}/mo. Card required on the next step. Cancel anytime before your charge date.",
+    priceBorrower: "{starterMonthly}/mo until your first loan pitch, then {subPrice}/mo. Card required on the next step. Cancel anytime before your charge date.",
     priceLender: "Lenders have No Current Monthly Cost. No card required.",
+    existingLine: "Lenders don't pay for existing relationships.",
+    existingInfo: "For existing relationships. See Terms of Service.",
+    existingAria: "About existing relationships",
     submitBorrower: "Start your 1st Deal 👊",
     submitLender: "Create my lender account",
     intents: [
@@ -114,7 +117,7 @@ export const auth: typeof Es = {
     lender: {
       title: "Email confirmed",
       sub: "Your free lender account is active. Browse deals and start putting your capital to work.",
-      badge: "Lending on PayMyLoan is always free.",
+      badge: "Lending on PayMyLoan has No Current Monthly Cost.",
       nextTitle: "Your next steps",
       steps: [
         { title: "Set your lending preferences", desc: "markets, deal types, rate range, max LTV" },

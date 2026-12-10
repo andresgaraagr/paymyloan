@@ -129,9 +129,8 @@ export const borrower = {
       items: [
         { name: "Suscripcion mensual", amt: "{subPrice}/mes", when: "Mensual, iniciando al publicar el trato. Exenta si el prestatario tiene un codigo promocional valido o enlace de referido." },
         { name: "Tarifa del reporte de perfil del prestatario", amt: "{verifyFee} (única vez)", when: "Cuando un prestamista solicita tu reporte de perfil del prestatario y tú lo apruebas." },
-        // TODO(v1.14): se quitó la tarifa de conexión del 1% (ticket 08, "1% fee dropped"). El handoff lista una tarifa de plataforma de $999
-        // (única por cada par prestatario–prestamista nuevo, al firmar la primera carta de compromiso), pero su texto legal y las reglas de
-        // reembolso siguen abiertos (Bossman / Brenda). No agregar una fila de tarifa aquí hasta que se decidan.
+        // Monto configurable ({platformFee}). Términos todavía dice 10% del interés mensual: no se borra hasta que Brenda firme el texto.
+        { name: "Tarifa de plataforma (texto legal pendiente)", amt: "{platformFee} (única vez)", when: "Al firmar la primera carta de compromiso de un par prestatario–prestamista nuevo. Decisión de producto del 20 nov; el abogado todavía no firma la redacción." },
       ],
       totalDue: "Total a pagar hoy",
       totalAmt: "$0",

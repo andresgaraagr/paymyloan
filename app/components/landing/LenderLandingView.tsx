@@ -1,13 +1,17 @@
 "use client";
 
 import { useSite } from "../layout/SiteShell";
-import Link from "next/link";
 import { useState } from "react";
 import { CheckCircle2, Search, TrendingUp, Zap } from "lucide-react";
+import FireYourselfNote from "./FireYourselfNote";
+import PunchChecklist from "./PunchChecklist";
+import WhatYouHave from "./WhatYouHave";
+import Link from "next/link";
 
 export default function LenderLandingView() {
   const { t, lang } = useSite();
   const l = t.prototype.lenderLanding;
+  const v12 = t.uiV12;
 
   // Calculadora State
   const [capital, setCapital] = useState(250000);
@@ -27,6 +31,7 @@ export default function LenderLandingView() {
         <div className="mb-6 inline-block rounded-[20px] border border-accent/20 bg-accent-soft px-4 py-1.5 text-[12px] font-bold uppercase tracking-[0.3px] text-accent">
           {l.hero.badge}
         </div>
+        <FireYourselfNote label={v12.fire.label} item={v12.fire.item} />
         <h1 className="mb-5 text-[40px] font-black leading-[1.08] tracking-[-1.5px] text-ink sm:text-[54px]">
           {l.hero.title1}
           <span className="text-accent">{l.hero.title2}</span>
@@ -37,12 +42,12 @@ export default function LenderLandingView() {
         <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
           <Link
             href="/login"
-            className="inline-block rounded-[7px] bg-accent px-8 py-[14px] text-[16px] font-bold text-white transition-opacity hover:bg-[#524ddb]"
+            className="inline-block rounded-[7px] bg-accent px-8 py-[14px] text-[16px] font-bold text-white transition-opacity hover:opacity-90"
           >
             {l.hero.btn1}
           </Link>
           <Link
-            href="/pre-register"
+            href="/signup?role=lender"
             className="inline-block rounded-[7px] border border-rule-strong bg-surface px-7 py-[14px] text-[15px] font-semibold text-ink transition-colors hover:border-ink-3"
           >
             {l.hero.btn2}
@@ -57,6 +62,22 @@ export default function LenderLandingView() {
             {l.hero.demoBtn || "Take the Interactive Demo Tour"}
           </Link>
         </div>
+        <div className="mx-auto mt-12 max-w-[720px] text-left">
+          <PunchChecklist items={v12.checklist.lender} pendingNote={v12.checklist.videoPending} />
+        </div>
+      </section>
+
+      <section className="mx-auto w-full max-w-[1100px] px-6 py-12">
+        <div className="mb-2 text-[12px] font-bold uppercase tracking-[1px] text-accent">{v12.lenderTry.eyebrow}</div>
+        <h2 className="mb-3 text-[32px] font-black tracking-[-0.8px] text-ink">{v12.lenderTry.title}</h2>
+        <p className="mb-6 text-[17px] text-ink-2">{v12.lenderTry.sub}</p>
+        <Link href="/publicDemo?flow=lender" className="inline-block rounded-lg bg-accent px-5 py-3 text-[15px] font-bold text-white no-underline hover:opacity-90">
+          {v12.lenderTry.cta}
+        </Link>
+      </section>
+
+      <section className="mx-auto w-full max-w-[1100px] px-6 pb-8">
+        <WhatYouHave title={v12.vs.title} have={v12.vs.have} get={v12.vs.get} rows={v12.vs.lender} />
       </section>
 
       {/* FEATURE RIBBON */}
@@ -249,8 +270,8 @@ export default function LenderLandingView() {
         </p>
         <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
           <Link
-            href="/pre-register"
-            className="inline-block rounded-[7px] bg-accent px-[34px] py-[15px] text-[16px] font-bold text-white transition-opacity hover:bg-[#524ddb]"
+            href="/signup?role=lender"
+            className="inline-block rounded-[7px] bg-accent px-[34px] py-[15px] text-[16px] font-bold text-white transition-opacity hover:opacity-90"
           >
             {l.cta.btn1}
           </Link>

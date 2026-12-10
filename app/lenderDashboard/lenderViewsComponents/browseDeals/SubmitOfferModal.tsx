@@ -67,10 +67,11 @@ export default function SubmitOfferModal({ isOpen, onClose, dealId, requestedAmo
       const json = await res.json();
       if (json.success && json.data?.lenderCompanies) {
         // Filtrar solo empresas activas
-        const activeCompanies = json.data.lenderCompanies.filter((c: any) => c.status === "ACTIVE");
-        setCompanies(activeCompanies);
-        if (!initial && activeCompanies.length === 1) {
-          setSelectedCompanyId(activeCompanies[0].id);
+        // v1.4: la oferta sale antes de la verificación. No se filtran las entidades que aún no están ACTIVE.
+        const listed = json.data.lenderCompanies as { id: string; status?: string }[];
+        setCompanies(listed);
+        if (!initial && listed.length === 1) {
+          setSelectedCompanyId(listed[0].id);
         }
       }
     } catch (err) {

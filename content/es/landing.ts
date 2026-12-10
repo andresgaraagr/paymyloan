@@ -126,9 +126,9 @@ export const landing = {
       borrower: ["Info", "Encontrar Prestamistas", "Demo", "Problemas que Resolvemos", "Para Quién Es", "Diferenciadores"]
     },
     sidebar: {
-      title: "Comienza Gratis", subLender: "Gratis para siempre para prestamistas.", subBorrower: "Publica tu primer trato gratis.",
-      emailPh: "Correo electrónico", passPh: "Contraseña", btnCreate: "Crear Cuenta Gratis →", or: "o", btnSignIn: "Iniciar Sesión",
-      noteLender: "Gratis para siempre. Sin tarjeta de crédito.", noteBorrower: "Gratis por 7 días. Tarjeta requerida para activar.",
+      title: "Empieza", subLender: "Sin costo mensual actual.", subBorrower: "{starterMonthly}/mes hasta tu primer pitch, luego {subPrice}/mes.",
+      emailPh: "Correo electrónico", passPh: "Contraseña", btnCreate: "Crear cuenta →", or: "o", btnSignIn: "Iniciar Sesión",
+      noteLender: "Sin costo mensual actual. Sin tarjeta de crédito.", noteBorrower: "{starterMonthly}/mes hasta tu primer pitch, luego {subPrice}/mes. Se requiere tarjeta para activar.",
       postLenderQ: "¿Buscas fondear un trato?", postLenderA: "→ Explorar Tratos", postBorrowerQ: "¿Ya tienes cuenta?", postBorrowerA: "→ Publicar un Trato"
     },
   },
@@ -165,7 +165,7 @@ landingNav: { lenders: "Para Prestamistas", borrowers: "Para Prestatarios", why:
 
   security: { eyebrow: "Seguridad", title: "Aquí se mueve dinero de terceros. El acceso se trata así.", items: [ { title: "Verificación en dos pasos obligatoria", body: "Para prestamistas no es opcional: son quienes controlan a dónde va el dinero.", }, { title: "Permisos por préstamo, no por rol global", body: "Cada consulta se filtra por tu participación en ese préstamo. No hay rol que abra todo.", }, { title: "Nunca guardamos números de cuenta", body: "Stripe guarda el método de pago. Nosotros guardamos su identificador y los últimos cuatro dígitos.", }, { title: "Bitácora de los eventos que importan", body: "Cambios de términos, aceptaciones, aprobación de payoff, cambio de cuenta bancaria y descarga de documentos quedan registrados.", }, { title: "Aviso ante cualquier cambio bancario", body: "Se notifica a las dos partes. Es el vector de fraude clásico en servicing y se trata como tal.", }, { title: "Documentos privados por préstamo", body: "Pagaré, deed of trust y settlement statement se sirven con enlace de vigencia corta, nunca con URL pública.", }, ], },
 
-  footer: { tagline: "Servicing de préstamos privados con garantía inmobiliaria.", entity: "Subsidiaria de Dueño a Dueño LLC", links: [ { href: "#", label: "Términos de servicio" }, { href: "/aviso-de-privacidad", label: "Aviso de privacidad" }, ], linksNote: "Términos de servicio: [PENDIENTE DE REDACCIÓN]", rights: "Todos los derechos reservados.", },
+  footer: { tagline: "Servicing de préstamos privados con garantía inmobiliaria.", entity: "Subsidiaria de Dueño a Dueño LLC", links: [ { href: "/terms", label: "Términos de servicio" }, { href: "/aviso-de-privacidad", label: "Aviso de privacidad" }, ], linksNote: "", rights: "Todos los derechos reservados.", },
 
   whyPml: {
       hero: {
@@ -221,7 +221,7 @@ landingNav: { lenders: "Para Prestamistas", borrowers: "Para Prestatarios", why:
           author: "PayMyLoan.ai — Construido para Main Street, no Wall Street"
         },
         cta: {
-          title: "Los prestamistas usan PML gratis siempre.",
+          title: "Los prestamistas no tienen costo mensual actual.",
           subtitle: "Sin tarifas mensuales. Sin costos ocultos. Solo retornos y una plataforma que trabaja tan duro como tú.",
           btnGhost: "Explorar tratos",
           btnPrimary: "Crear cuenta gratis →"
@@ -316,7 +316,7 @@ landingNav: { lenders: "Para Prestamistas", borrowers: "Para Prestatarios", why:
           title: "Sobre PayMyLoan",
           items: [
             { q: "¿Qué es PayMyLoan y quién lo construyó?", a: "PayMyLoan fue construido por un inversor inmobiliario que ha pedido prestado aproximadamente $100 millones a prestamistas privados en 15,000 cierres. Tras ver a cada uno de esos prestamistas administrar sus préstamos en hojas de cálculo —sin software, sin automatización, sin un proceso estandarizado— construimos la infraestructura que debieron haber tenido desde el principio.<br><br>PayMyLoan no es un fondo. No retenemos tu dinero. Somos el sistema operativo entre prestatarios y prestamistas." },
-            { q: "¿PayMyLoan retiene o toca mi dinero?", a: "No. PayMyLoan es una plataforma, no un fondo ni un custodio. Transfieres tu capital directamente a la compañía de títulos al cierre. Los pagos mensuales se debitan por ACH directamente desde la cuenta del prestatario a la tuya. PML nunca retiene tu capital.<br><br><strong>El único dinero que recauda PML</strong> son las tarifas de la plataforma cobradas a los prestatarios (suscripción + tarifa de conexión en la hoja de liquidación). Tu capital va directo." },
+            { q: "¿PayMyLoan retiene o toca mi dinero?", a: "No. PayMyLoan es una plataforma, no un fondo ni un custodio. Transfieres tu capital directamente a la compañía de títulos al cierre. Los pagos mensuales se debitan por ACH directamente desde la cuenta del prestatario a la tuya. PML nunca retiene tu capital.<br><br><strong>El único dinero que recauda PML</strong> son las tarifas de la plataforma cobradas a los prestatarios (suscripción y las tarifas del Acuerdo de tarifas y de los Términos). Tu capital va directo." },
             { q: "¿Es PayMyLoan un prestamista o broker con licencia?", a: "PayMyLoan es una plataforma tecnológica que facilita conexiones entre prestamistas privados y prestatarios. No somos un broker hipotecario, prestamista con licencia, ni agente de valores. Todas las decisiones de préstamo se toman directamente entre el prestamista y el prestatario. Debes consultar a un abogado con licencia en tu estado antes de otorgar préstamos privados si tienes dudas sobre los requisitos legales." }
           ]
         },
@@ -348,7 +348,7 @@ landingNav: { lenders: "Para Prestamistas", borrowers: "Para Prestatarios", why:
       ],
       cta: { 
         title: "¿Listo para poner tu capital a trabajar?", 
-        sub: "Las cuentas de prestamista siempre son gratis. Explora tratos en menos de 2 minutos.", 
+        sub: "Las cuentas de prestamista no tienen costo mensual actual. Explora tratos en menos de 2 minutos.", 
         btn: "Crear cuenta gratis de prestamista" 
       }
     },
@@ -358,7 +358,7 @@ landingNav: { lenders: "Para Prestamistas", borrowers: "Para Prestatarios", why:
         title1: "Despliega tu capital ",
         title2: "más rápido.",
         body: "Obtén la checklist de 7 puntos que todo prestamista privado debe revisar antes de transferir fondos — además de un curso de 5 correos sobre cómo construir un sistema que proteja tu capital y lo mantenga trabajando.",
-        proofs: ["Gratis. Sin tarjeta de crédito.", "PML siempre es gratis para prestamistas", "Cancela tu suscripción en cualquier momento"]
+        proofs: ["Sin tarjeta para prestamistas.", "Los prestamistas no tienen costo mensual actual", "Cancela tu suscripción en cualquier momento"]
       },
       form: {
         title: "Obtén la checklist",
@@ -594,7 +594,7 @@ landingNav: { lenders: "Para Prestamistas", borrowers: "Para Prestatarios", why:
                 extFeeBox: {
                   sectionTitle: "Tarifas de extensión — pagaderas al cierre de la extensión",
                   title: "Desglose de tarifas",
-                  pmlFee: "Tarifa de plataforma PML (1% del saldo del préstamo)",
+                  pmlFee: "Tarifa de plataforma PML ({extFeePercent}% del saldo del préstamo)",
                   pmlFeeNote: "Cobrada vía estado de liquidación al cierre de la extensión",
                   lenderFee: "Tarifa de extensión del prestamista (fijada por él)",
                   lenderFeeNote: "1 pt sugerido · negociado con prestamista · pagado al cierre de la ext.",
@@ -602,12 +602,12 @@ landingNav: { lenders: "Para Prestamistas", borrowers: "Para Prestatarios", why:
                   achFeeNote: "Pagada por el prestatario",
                   totalLabel: "Total estimado de tarifas al cierre de extensión"
                 },
-                feeNoteBox: "Todas las tarifas de extensión son pagadas por el prestatario. La tarifa del 1% de PML se cobra a través del estado de liquidación al cierre de la extensión — mismo proceso que el préstamo original. Las tarifas de extensión del prestamista son fijadas por el prestamista y pueden variar. Los montos finales se confirman cuando el prestamista aprueba la extensión.",
+                feeNoteBox: "Todas las tarifas de extensión son pagadas por el prestatario. La tarifa del {extFeePercent}% de PML se cobra a través del estado de liquidación al cierre de la extensión — mismo proceso que el préstamo original. Las tarifas de extensión del prestamista son fijadas por el prestamista y pueden variar. Los montos finales se confirman cuando el prestamista aprueba la extensión.",
                 esign: {
                   title: "Autorización + firma electrónica requerida",
                   checks: [
                     "Solicito una extensión de 12 meses de mi préstamo a la misma tasa (11.5%), mismo pago mensual ($1,104.17), y mismos términos que el acuerdo original.",
-                    "Autorizo a PayMyLoan, LLC a cobrar la tarifa de plataforma PML de $1,150.00 vía ACH automáticamente tras la aprobación del prestamista — no se requiere ninguna acción adicional de mi parte.",
+                    "Autorizo a PayMyLoan, LLC a cobrar la tarifa de plataforma PML del {extFeePercent}% del saldo pendiente vía ACH automáticamente tras la aprobación del prestamista — no se requiere ninguna acción adicional de mi parte.",
                     "Entiendo que la tarifa de extensión del prestamista de $1,150.00 (1 pt) y la tarifa ACH de $25.00 también se cobrarán al cierre de la extensión vía estado de liquidación o ACH según aplique.",
                     "Entiendo que una vez que el prestamista apruebe esta solicitud, se generará automáticamente un nuevo calendario de pagos de 12 meses a partir de la nueva fecha de vencimiento del 22 de Septiembre de 2028.",
                     "Acepto que la falta de pago bajo el plazo extendido será registrada en mi score de prestatario de PML."

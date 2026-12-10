@@ -199,9 +199,9 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
         <div className="flex items-center gap-2 sm:gap-[16px]">
           {/* En telefono (< sm) el selector de panel vive dentro del cajon del menu */}
           <div className="hidden sm:block"><DashboardSwitcher /></div>
-          <LangToggle className="h-[30px] sm:h-[34px] rounded-[4px] px-2 sm:px-3 text-[11px] sm:text-[12px] font-[700] text-[#aab7c4] hover:bg-bg hover:text-ink transition-colors" />
-          <ThemeToggle className="h-[30px] sm:h-[34px] w-[30px] sm:w-[34px] rounded-[4px] text-[#aab7c4] hover:bg-bg hover:text-ink transition-colors" iconSize={16} />
-          <LogoutButton className="hidden sm:flex h-[34px] rounded-[4px] px-3 text-[12px] font-[700] text-[#aab7c4] hover:bg-bg hover:text-crit transition-colors" iconSize={16} />
+          <LangToggle className="h-[30px] sm:h-[34px] rounded-[4px] px-2 sm:px-3 text-[11px] sm:text-[12px] font-[700] text-ink-3 hover:bg-bg hover:text-ink transition-colors" />
+          <ThemeToggle className="h-[30px] sm:h-[34px] w-[30px] sm:w-[34px] rounded-[4px] text-ink-3 hover:bg-bg hover:text-ink transition-colors" iconSize={16} />
+          <LogoutButton className="hidden sm:flex h-[34px] rounded-[4px] px-3 text-[12px] font-[700] text-ink-3 hover:bg-bg hover:text-crit transition-colors" iconSize={16} />
           
           <Link href="/lenderDashboard/messages" aria-label={sb.messages} title={sb.messages} className="relative cursor-pointer ml-1 sm:ml-3 block hover:text-ink transition-colors text-ink-2">
             <svg width="20" height="20" className="sm:w-[22px] sm:h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
@@ -212,7 +212,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
             )}
           </Link>
           <Link href="/lenderDashboard/notifications" aria-label={sb.notifications} title={sb.notifications} className="relative cursor-pointer ml-3 sm:ml-4 block">
-            <svg width="20" height="20" className="sm:w-[22px] sm:h-[22px]" viewBox="0 0 20 20" fill="none"><path d="M10 2a6 6 0 00-6 6v3l-1.5 2h15L16 11V8a6 6 0 00-6-6z" stroke="#425466" strokeWidth="1.4"/><path d="M8 16a2 2 0 004 0" stroke="#425466" strokeWidth="1.4" strokeLinecap="round"/></svg>
+            <svg width="20" height="20" className="sm:w-[22px] sm:h-[22px]" viewBox="0 0 20 20" fill="none"><path d="M10 2a6 6 0 00-6 6v3l-1.5 2h15L16 11V8a6 6 0 00-6-6z" stroke="currentColor" strokeWidth="1.4"/><path d="M8 16a2 2 0 004 0" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"/></svg>
             {unreadNotifs > 0 && (
               <div className="absolute -right-[6px] -top-[6px] flex h-4 w-4 items-center justify-center rounded-full border-2 border-white bg-accent text-[9px] font-bold text-white">
                 {unreadNotifs}
@@ -271,11 +271,15 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
             </div>
             <div className="sm:hidden empty:hidden"><DashboardSwitcher /></div>
           </div>
-          <div className="px-4 md:px-[20px] pb-2 md:pb-[8px] pt-2 md:pt-[16px] text-[10px] md:text-[11px] font-[700] uppercase tracking-[0.8px] text-[#aab7c4] md:max-lg:hidden">
+          <div className="px-4 md:px-[20px] pb-2 md:pb-[8px] pt-2 md:pt-[16px] text-[10px] md:text-[11px] font-[700] uppercase tracking-[0.8px] text-ink-3 md:max-lg:hidden">
             {sb.menu}
           </div>
+          <div className="mx-4 mb-3 rounded-full bg-accent-soft px-3 py-1 text-center text-[11px] font-bold text-accent md:max-lg:mx-1 md:max-lg:px-1 md:max-lg:text-[9px]">
+            <span className="md:max-lg:sr-only">{t.uiV13.planChip}</span>
+            <span className="hidden md:max-lg:inline" aria-hidden>$0</span>
+          </div>
           {!isVerified && (
-            <Link href="/lenderDashboard/verification" title={sb.verifyMsg} className={`flex items-center gap-[10px] mx-4 md:max-lg:mx-auto md:max-lg:justify-center md:max-lg:px-2 md:mx-[14px] mb-3 md:mb-[12px] rounded-[6px] px-3 md:px-[12px] py-2 md:py-[10px] text-[12px] md:text-[13px] font-[700] text-amber bg-amber-soft border border-[#fcd34d] transition-all hover:bg-[#ffecb3] ${pathname.includes("verification") ? "bg-[#ffecb3] shadow-sm" : "animate-pulse shadow-sm"}`}>
+            <Link href="/lenderDashboard/verification" title={sb.verifyMsg} className={`flex items-center gap-[10px] mx-4 md:max-lg:mx-auto md:max-lg:justify-center md:max-lg:px-2 md:mx-[14px] mb-3 md:mb-[12px] rounded-[6px] px-3 md:px-[12px] py-2 md:py-[10px] text-[12px] md:text-[13px] font-[700] text-amber bg-amber-soft border border-amber transition-all hover:bg-amber-soft ${pathname.includes("verification") ? "bg-amber-soft shadow-sm" : "animate-pulse shadow-sm"}`}>
               <svg width="18" height="18" viewBox="0 0 16 16" fill="none" className="shrink-0"><path d="M8 1.5L1.5 13h13L8 1.5z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/><path d="M8 6v3M8 11v.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg>
               <span className={lbl}>{sb.verifyMsg}</span>
             </Link>
@@ -301,29 +305,24 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
             <Users size={18} aria-hidden className={`shrink-0 ${pathname.includes("contacts") ? "opacity-100" : "opacity-50"}`} />
             <span className={lbl}>{sb.contacts}</span>
           </Link>
-          {/* Documents: todavia no hay pagina del lender; se muestra deshabilitado */}
-          <div aria-disabled="true" title={`${sb.documents} · ${sb.comingSoon}`} className={`${navItemBase} cursor-not-allowed items-start opacity-60 hover:bg-transparent hover:text-ink-2 md:max-lg:items-center`}>
-            <FolderOpen size={18} aria-hidden className="mt-[1px] shrink-0 opacity-50 md:max-lg:mt-0" />
-            <span className="flex min-w-0 flex-col items-start gap-1 md:max-lg:sr-only">
-              <span>{sb.documents}</span>
-              <span className="rounded-full border border-rule-strong bg-surface px-2 py-0.5 text-[10px] font-bold text-ink-2">{sb.comingSoon}</span>
-            </span>
-          </div>
+          <Link title={sb.documents} href="/lenderDashboard/documents" aria-current={pathname.includes("documents") ? "page" : undefined} className={`${navItemBase} ${pathname.includes("documents") ? navItemActive : ""}`}>
+            <FolderOpen size={18} aria-hidden className={`shrink-0 ${pathname.includes("documents") ? "opacity-100" : "opacity-50"}`} />
+            <span className={lbl}>{sb.documents}</span>
+          </Link>
           <Link title={sb.settings} href="/lenderDashboard/settings" aria-current={pathname.includes("settings") ? "page" : undefined} className={`${navItemBase} ${pathname.includes("settings") ? navItemActive : ""}`}>
             <Settings size={18} aria-hidden className={`shrink-0 ${pathname.includes("settings") ? "opacity-100" : "opacity-50"}`} />
             <span className={lbl}>{sb.settings}</span>
           </Link>
 
           {/* CTA */}
-          <Link href="/lenderDashboard/browse-deals" title={sb.reviewDeals} className="mx-4 md:mx-[14px] mt-4 block rounded-[7px] bg-accent p-[10px] text-center font-sans text-[13px] font-[700] text-white no-underline transition-colors hover:bg-[#4f46e5] md:max-lg:mx-auto md:max-lg:flex md:max-lg:h-11 md:max-lg:w-11 md:max-lg:shrink-0 md:max-lg:items-center md:max-lg:justify-center md:max-lg:p-0">
+          <Link href="/lenderDashboard/browse-deals" title={sb.reviewDeals} className="mx-4 md:mx-[14px] mt-4 block rounded-[7px] bg-accent p-[10px] text-center font-sans text-[13px] font-[700] text-white no-underline transition-colors hover:opacity-90 md:max-lg:mx-auto md:max-lg:flex md:max-lg:h-11 md:max-lg:w-11 md:max-lg:shrink-0 md:max-lg:items-center md:max-lg:justify-center md:max-lg:p-0">
             <span aria-hidden className="hidden text-[18px] leading-none md:max-lg:inline">👊</span>
             <span className={lbl}>{sb.reviewDeals} <span aria-hidden>👊</span></span>
           </Link>
-          {/* Invite a Borrower: no existe todavia un flujo de invitacion para el lender */}
-          <div aria-disabled="true" title={`${sb.inviteBorrower} · ${sb.comingSoon}`} className="mx-4 md:mx-[14px] mt-3 flex cursor-not-allowed flex-col items-center justify-center gap-1.5 rounded-[7px] border-[1.5px] border-rule p-[8px] text-center font-sans text-[13px] font-[600] text-ink-3 md:max-lg:mx-auto md:max-lg:h-11 md:max-lg:w-11 md:max-lg:shrink-0 md:max-lg:p-0">
-            <span className="flex items-center gap-2"><UserPlus size={16} aria-hidden className="shrink-0 md:max-lg:h-[18px] md:max-lg:w-[18px]" /><span className={lbl}>{sb.inviteBorrower}</span></span>
-            <span className="shrink-0 rounded-full border border-rule-strong bg-surface px-2 py-0.5 text-[10px] font-bold text-ink-2 md:max-lg:sr-only">{sb.comingSoon}</span>
-          </div>
+          <Link href="/lenderDashboard/invite" title={sb.inviteBorrower} className="mx-4 md:mx-[14px] mt-3 flex items-center justify-center gap-2 rounded-[7px] border-[1.5px] border-rule p-[8px] text-center font-sans text-[13px] font-[600] text-ink no-underline hover:border-accent md:max-lg:mx-auto md:max-lg:h-11 md:max-lg:w-11 md:max-lg:p-0">
+            <UserPlus size={16} aria-hidden className="shrink-0 md:max-lg:h-[18px] md:max-lg:w-[18px]" />
+            <span className={lbl}>{sb.inviteBorrower}</span>
+          </Link>
 
           {/* Pie del menu */}
           <div className="mt-4 flex flex-col border-t border-rule pt-3 md:mt-auto">
@@ -335,21 +334,14 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
               <Building2 size={18} aria-hidden className={`shrink-0 ${pathname.includes("entities") ? "opacity-100" : "opacity-50"}`} />
               <span className={lbl}>{sb.entities}</span>
             </Link>
-            {/* Support y Ask Lendy: sin pagina todavia */}
-            <div aria-disabled="true" title={`${sb.support} · ${sb.comingSoon}`} className={`${navItemBase} cursor-not-allowed items-start opacity-60 hover:bg-transparent hover:text-ink-2 md:max-lg:items-center`}>
-              <LifeBuoy size={18} aria-hidden className="mt-[1px] shrink-0 opacity-50 md:max-lg:mt-0" />
-              <span className="flex min-w-0 flex-col items-start gap-1 md:max-lg:sr-only">
-                <span>{sb.support}</span>
-                <span className="rounded-full border border-rule-strong bg-surface px-2 py-0.5 text-[10px] font-bold text-ink-2">{sb.comingSoon}</span>
-              </span>
-            </div>
-            <div aria-disabled="true" title={`${sb.askLendy} · ${sb.comingSoon}`} className={`${navItemBase} cursor-not-allowed items-start opacity-60 hover:bg-transparent hover:text-ink-2 md:max-lg:items-center`}>
-              <CircleHelp size={18} aria-hidden className="mt-[1px] shrink-0 opacity-50 md:max-lg:mt-0" />
-              <span className="flex min-w-0 flex-col items-start gap-1 md:max-lg:sr-only">
-                <span>{sb.askLendy}</span>
-                <span className="rounded-full border border-rule-strong bg-surface px-2 py-0.5 text-[10px] font-bold text-ink-2">{sb.comingSoon}</span>
-              </span>
-            </div>
+            <Link title={sb.support} href="/lenderDashboard/support" aria-current={pathname.includes("support") ? "page" : undefined} className={`${navItemBase} ${pathname.includes("support") ? navItemActive : ""}`}>
+              <LifeBuoy size={18} aria-hidden className={`shrink-0 ${pathname.includes("support") ? "opacity-100" : "opacity-50"}`} />
+              <span className={lbl}>{sb.support}</span>
+            </Link>
+            <Link title={sb.askLendy} href="/lenderDashboard/ask-lendy" aria-current={pathname.includes("ask-lendy") ? "page" : undefined} className={`${navItemBase} ${pathname.includes("ask-lendy") ? navItemActive : ""}`}>
+              <CircleHelp size={18} aria-hidden className={`shrink-0 ${pathname.includes("ask-lendy") ? "opacity-100" : "opacity-50"}`} />
+              <span className={lbl}>{sb.askLendy}</span>
+            </Link>
           </div>
         </nav>
         {/* MAIN CONTENT */}

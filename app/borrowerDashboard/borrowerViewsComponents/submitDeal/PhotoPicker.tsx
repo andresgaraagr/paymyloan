@@ -72,7 +72,7 @@ export default function PhotoPicker({ photos, onChange, c }: { photos: Photo[]; 
       <p className={HELP} id="photos-sub">{k.sub}</p>
       <div className="mt-3 flex flex-wrap items-center gap-3 rounded-lg border border-dashed border-rule-strong bg-surface-2 px-3 py-3">
         <input ref={input} id="analyzer-photos" type="file" multiple accept={TYPES.join(",")} className="sr-only" aria-describedby="photos-sub photos-note" onChange={(e) => add(e.target.files)} />
-        <label htmlFor="analyzer-photos" className="cursor-pointer rounded-lg bg-accent px-4 py-2.5 text-[13px] font-bold text-white transition-colors hover:bg-[#4f46e5] [input:focus-visible+&]:outline [input:focus-visible+&]:outline-2 [input:focus-visible+&]:outline-offset-2 [input:focus-visible+&]:outline-accent">
+        <label htmlFor="analyzer-photos" className="cursor-pointer rounded-lg bg-accent px-4 py-2.5 text-[13px] font-bold text-white transition-colors hover:opacity-90 [input:focus-visible+&]:outline [input:focus-visible+&]:outline-2 [input:focus-visible+&]:outline-offset-2 [input:focus-visible+&]:outline-accent">
           {k.choose}
         </label>
         <span className="text-[12.5px] text-ink-2" aria-live="polite">{busy ? k.processing : fill(k.count, { n: photos.length })}</span>

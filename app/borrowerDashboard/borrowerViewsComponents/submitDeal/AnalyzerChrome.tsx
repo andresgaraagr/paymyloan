@@ -122,7 +122,7 @@ export function ActionCard({ step, title, line, backLabel, nextLabel, onBack, on
           onClick={onNext}
           aria-hidden={showNext ? undefined : true}
           tabIndex={showNext ? undefined : -1}
-          className={`self-start rounded-lg bg-accent px-5 py-3 text-[14px] font-bold text-white shadow-sm transition-colors hover:bg-[#4f46e5] sm:self-center ${showNext ? "" : "invisible"}`}
+          className={`self-start rounded-lg bg-accent px-5 py-3 text-[14px] font-bold text-white shadow-sm transition-colors hover:opacity-90 sm:self-center ${showNext ? "" : "invisible"}`}
         >
           {nextLabel}
         </button>

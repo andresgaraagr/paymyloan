@@ -122,7 +122,7 @@ function PreQualificationContent() {
               {[1, 2, 3, 4].map((i) => (
                 <div 
                   key={i} 
-                  className={`flex-1 p-[11px_0] text-center text-[11px] font-[600] border-b-2 transition-colors ${step === i ? "text-[#635bff] border-accent" : step > i ? "text-[#0a2540] border-transparent" : "text-[#aab7c4] border-transparent"}`}
+                  className={`flex-1 p-[11px_0] text-center text-[11px] font-[600] border-b-2 transition-colors ${step === i ? "text-accent border-accent" : step > i ? "text-ink border-transparent" : "text-ink-3 border-transparent"}`}
                 >
                   {pq.steps[i - 1]}
                 </div>
@@ -228,7 +228,7 @@ function PreQualificationContent() {
                         className="w-full p-[9px_12px] pl-[22px] border border-rule rounded-[6px] text-[14px] text-ink outline-none focus:border-accent" 
                       />
                     </div>
-                    <div className="text-[11px] text-[#aab7c4] mt-[4px]">{pq.step2.arvHint}</div>
+                    <div className="text-[11px] text-ink-3 mt-[4px]">{pq.step2.arvHint}</div>
                   </div>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-[16px] mb-[16px]">
@@ -303,7 +303,7 @@ function PreQualificationContent() {
                       <option key={idx} value={opt}>{opt}</option>
                     ))}
                   </select>
-                  <div className="text-[11px] text-[#aab7c4] mt-[4px]">{pq.step3.creditHint}</div>
+                  <div className="text-[11px] text-ink-3 mt-[4px]">{pq.step3.creditHint}</div>
                 </div>
                 <div className="mb-[16px]">
                   <label className="block text-[12px] font-[600] text-ink-2 mb-[6px]">{pq.step3.entity}</label>
@@ -342,7 +342,7 @@ function PreQualificationContent() {
                 </div>
 
                 <div className="bg-bg border border-rule rounded-[8px] p-[16px_18px] mb-[12px]">
-                  <div className="text-[10px] font-[700] uppercase tracking-[0.6px] text-[#aab7c4] mb-[10px]">{pq.step4.blocks[0]}</div>
+                  <div className="text-[10px] font-[700] uppercase tracking-[0.6px] text-ink-3 mb-[10px]">{pq.step4.blocks[0]}</div>
                   <div className="grid grid-cols-2 gap-[10px]">
                     <div><div className="text-[11px] text-ink-3">{pq.step1.address}</div><div className="text-[13px] font-[600] text-ink mt-[1px]">{address || "N/D"}</div></div>
                     <div><div className="text-[11px] text-ink-3">{pq.step1.amount}</div><div className="text-[13px] font-[600] text-ink mt-[1px]">{amount ? `$${amount}` : "N/D"}</div></div>
@@ -352,7 +352,7 @@ function PreQualificationContent() {
                 </div>
 
                 <div className="bg-bg border border-rule rounded-[8px] p-[16px_18px] mb-[12px]">
-                  <div className="text-[10px] font-[700] uppercase tracking-[0.6px] text-[#aab7c4] mb-[10px]">{pq.step4.blocks[1]}</div>
+                  <div className="text-[10px] font-[700] uppercase tracking-[0.6px] text-ink-3 mb-[10px]">{pq.step4.blocks[1]}</div>
                   <div className="grid grid-cols-2 gap-[10px]">
                     <div><div className="text-[11px] text-ink-3">{pq.step2.purchasePrice}</div><div className="text-[13px] font-[600] text-ink mt-[1px]">{purchasePrice ? `$${purchasePrice}` : "N/D"}</div></div>
                     <div><div className="text-[11px] text-ink-3">ARV</div><div className="text-[13px] font-[600] text-ink mt-[1px]">{arv ? `$${arv}` : "N/D"}</div></div>
@@ -362,7 +362,7 @@ function PreQualificationContent() {
                 </div>
 
                 <div className="bg-bg border border-rule rounded-[8px] p-[16px_18px] mb-[12px]">
-                  <div className="text-[10px] font-[700] uppercase tracking-[0.6px] text-[#aab7c4] mb-[10px]">{pq.step4.blocks[2]}</div>
+                  <div className="text-[10px] font-[700] uppercase tracking-[0.6px] text-ink-3 mb-[10px]">{pq.step4.blocks[2]}</div>
                   <div className="grid grid-cols-2 gap-[10px]">
                     <div><div className="text-[11px] text-ink-3">{pq.step3.experience}</div><div className="text-[13px] font-[600] text-ink mt-[1px]">{experience || "N/D"}</div></div>
                     <div><div className="text-[11px] text-ink-3">{pq.step3.credit}</div><div className="text-[13px] font-[600] text-ink mt-[1px]">{credit || "N/D"}</div></div>
@@ -392,17 +392,17 @@ function PreQualificationContent() {
           <div className="p-[20px_32px] border-t border-rule bg-[#fafbfc] flex justify-between items-center">
             <button 
               onClick={prevStep} 
-              className={`p-[9px_18px] bg-surface border border-rule rounded-[6px] text-[13px] font-[600] text-ink-2 transition-colors hover:border-[#aab7c4] ${step === 1 ? 'invisible' : 'visible'}`}
+              className={`p-[9px_18px] bg-surface border border-rule rounded-[6px] text-[13px] font-[600] text-ink-2 transition-colors hover:border-ink-3 ${step === 1 ? 'invisible' : 'visible'}`}
             >
               {pq.buttons.back}
             </button>
-            <span className="text-[12px] text-[#aab7c4]">
+            <span className="text-[12px] text-ink-3">
               {step} {lang === "es" ? "de" : "of"} 4
             </span>
             <button 
               onClick={nextStep} 
               disabled={isSubmitting}
-              className="p-[9px_24px] bg-accent text-white border-none rounded-[6px] text-[13px] font-[700] cursor-pointer transition-colors hover:bg-[#524ddb] disabled:opacity-50"
+              className="p-[9px_24px] bg-accent text-white border-none rounded-[6px] text-[13px] font-[700] cursor-pointer transition-colors hover:opacity-90 disabled:opacity-50"
             >
               {isSubmitting ? pq.buttons.submitting : (step === 4 ? pq.buttons.submit : pq.buttons.next)}
             </button>

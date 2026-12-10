@@ -136,7 +136,7 @@ export default function ActiveLoansView() {
   const renderLoansTable = (items: LoanItem[]) => {
     if (items.length === 0) {
       return (
-        <div className="py-12 text-center text-[#aab7c4] bg-surface rounded-xl border border-rule">
+        <div className="py-12 text-center text-ink-3 bg-surface rounded-xl border border-rule">
           No loans found matching your criteria.
         </div>
       );
@@ -146,7 +146,7 @@ export default function ActiveLoansView() {
       <div className="overflow-x-auto bg-surface rounded-xl border border-rule shadow-xs">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="border-b border-rule text-[11px] font-bold uppercase tracking-wider text-[#aab7c4] bg-surface-2">
+            <tr className="border-b border-rule text-[11px] font-bold uppercase tracking-wider text-ink-3 bg-surface-2">
               <th className="py-3.5 px-4">Loan / Property</th>
               <th className="py-3.5 px-4">Amount</th>
               <th className="py-3.5 px-4">Rate</th>
@@ -164,7 +164,7 @@ export default function ActiveLoansView() {
                   <div className="font-semibold text-ink">
                     {loan.propertyAddress}, {loan.cityState}
                   </div>
-                  <div className="text-xs text-[#aab7c4] font-mono mt-0.5">
+                  <div className="text-xs text-ink-3 font-mono mt-0.5">
                     REF: {loan.refNumber}
                   </div>
                 </td>
@@ -206,7 +206,7 @@ export default function ActiveLoansView() {
   };
 
   if (isLoading) {
-    return <div className="py-12 text-center text-sm text-[#aab7c4]">Loading loans...</div>;
+    return <div className="py-12 text-center text-sm text-ink-3">Loading loans...</div>;
   }
 
   if (error) {
@@ -229,7 +229,7 @@ export default function ActiveLoansView() {
         {/* Buscador & Selector de Estado */}
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-1.5">
-            <span className="text-xs font-medium text-[#aab7c4] hidden sm:inline">
+            <span className="text-xs font-medium text-ink-3 hidden sm:inline">
               Status:
             </span>
             <select
@@ -244,7 +244,7 @@ export default function ActiveLoansView() {
           </div>
 
           <div className="relative w-full min-w-0 sm:w-auto sm:min-w-[240px]">
-            <Search className="w-4 h-4 text-[#aab7c4] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-ink-3 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Search loans..."

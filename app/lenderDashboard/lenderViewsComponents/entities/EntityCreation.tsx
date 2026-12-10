@@ -246,7 +246,7 @@ export default function EntityCreation({ onSuccess }: EntityCreationProps) {
           </div>
         </div>
 
-        <div className="mt-[8px] flex justify-end gap-[10px] border-t border-[#f0f4f8] pt-[16px]">
+        <div className="mt-[8px] flex justify-end gap-[10px] border-t border-rule pt-[16px]">
           <button 
             type="button"
             onClick={() => setIsOpen(false)}

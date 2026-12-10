@@ -29,8 +29,8 @@ export type EntityWithVerification = LenderCompany & { verificationStatus?: stri
 const BADGES: Record<string, [es: string, en: string, color: string]> = {
   APPROVED: ["Activa", "Active", "bg-success-soft text-success"],
   PENDING: ["Pendiente", "Pending", "bg-amber-soft text-amber"],
-  REJECTED: ["Rechazada", "Rejected", "bg-[#fef2f2] text-[#dc2626]"],
-  SUSPENDED: ["Suspendida", "Suspended", "bg-[#fef2f2] text-[#dc2626]"],
+  REJECTED: ["Rechazada", "Rejected", "bg-crit-soft text-crit"],
+  SUSPENDED: ["Suspendida", "Suspended", "bg-crit-soft text-crit"],
   NONE: ["Sin verificar", "Unverified", "bg-bg text-ink-3"],
 };
 
@@ -47,7 +47,7 @@ export function EntityBadge({ company, isEs }: { company: EntityWithVerification
 export function RejectionReason({ company, isEs }: { company: EntityWithVerification; isEs: boolean }) {
   if (company.verificationStatus !== "REJECTED" || !company.rejectionReason) return null;
   return (
-    <div className="break-words rounded-[8px] border border-[#fecaca] bg-[#fef2f2] px-[12px] py-[10px] text-[12px] text-[#991b1b]">
+    <div className="break-words rounded-[8px] border border-[#fecaca] bg-crit-soft px-[12px] py-[10px] text-[12px] text-[#991b1b]">
       <span className="font-[700]">{isEs ? "Motivo del rechazo: " : "Reason for rejection: "}</span>
       {company.rejectionReason}
     </div>
@@ -197,7 +197,7 @@ export default function EntityDetailModal({
           </p>
         </div>
 
-        <div className="mt-[18px] flex gap-[10px] border-t border-[#f0f4f8] pt-[16px]">
+        <div className="mt-[18px] flex gap-[10px] border-t border-rule pt-[16px]">
           <button type="button" onClick={onClose} className="flex-1 cursor-pointer rounded-[6px] border border-rule bg-surface px-[16px] py-[10px] text-[13px] font-[600] text-ink-2 hover:bg-bg">
             {m.cancel}
           </button>

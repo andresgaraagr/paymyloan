@@ -174,7 +174,7 @@ export default function PreferencesView() {
         <div className="flex flex-wrap items-center gap-3 flex-1">
           {/* Dropdown de Entidades */}
           <div className="relative min-w-[260px] flex-1 max-w-md">
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#aab7c4]">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-ink-3">
               <Building2 className="w-4 h-4" />
             </div>
             <select
@@ -188,7 +188,7 @@ export default function PreferencesView() {
                 </option>
               ))}
             </select>
-            <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#aab7c4]">
+            <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-ink-3">
               <ChevronDown className="w-4 h-4" />
             </div>
           </div>
@@ -231,7 +231,7 @@ export default function PreferencesView() {
             onChange={(e) => setMaxLtv(Number(e.target.value))}
             className="w-full accent-accent h-2 bg-accent-soft rounded-lg cursor-pointer"
           />
-          <p className="text-xs text-[#aab7c4]">
+          <p className="text-xs text-ink-3">
             Borrowers over this threshold will see a warning and cannot submit without bringing the difference to closing.
           </p>
         </div>
@@ -243,7 +243,7 @@ export default function PreferencesView() {
               Minimum loan amount
             </label>
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#aab7c4] text-sm">$</span>
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-3 text-sm">$</span>
               <input
                 type="text"
                 value={minAmount}
@@ -258,7 +258,7 @@ export default function PreferencesView() {
               Maximum loan amount
             </label>
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#aab7c4] text-sm">$</span>
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-3 text-sm">$</span>
               <input
                 type="text"
                 value={maxAmount}
@@ -317,7 +317,7 @@ export default function PreferencesView() {
             <option value="1-3 completed flips">1-3 completed flips</option>
             <option value="4+ completed projects">4+ completed projects</option>
           </select>
-          <p className="text-xs text-[#aab7c4] mt-1">
+          <p className="text-xs text-ink-3 mt-1">
             Deals from borrowers below this threshold won't appear in your feed.
           </p>
         </div>
@@ -338,7 +338,7 @@ export default function PreferencesView() {
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all border ${
                     active
                       ? 'bg-accent-soft text-accent border-accent'
-                      : 'bg-surface text-ink-2 border-rule hover:border-[#aab7c4]'
+                      : 'bg-surface text-ink-2 border-rule hover:border-ink-3'
                   }`}
                 >
                   {st}

@@ -73,7 +73,7 @@ function LenderOptinContent() {
           </div>
 
           {/* Right: Form Card */}
-          <div className="rounded-2xl bg-white p-8 md:p-9 text-[#0a2540] shadow-2xl">
+          <div className="rounded-2xl bg-white p-8 md:p-9 text-ink shadow-2xl">
             <h2 className="mb-1 text-[20px] font-extrabold">{lo.form.title}</h2>
             <p className="mb-6 text-[13px] text-ink-3">{lo.form.sub}</p>
 

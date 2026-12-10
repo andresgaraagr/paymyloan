@@ -351,6 +351,13 @@ export default function DealView() {
                     <div className="mb-3">
                       <div className="text-[10px] font-[700] uppercase tracking-[0.5px] text-ink-3">{isEs ? "Prestamista" : "Lender"}</div>
                       <div className="text-[13px] font-[800] text-ink">{quote.lenderCompany?.companyName || (isEs ? "Inversor Privado" : "Private Investor")}</div>
+                      {(() => {
+                        const status = String(quote.lenderCompany?.verificationStatus ?? quote.verificationStatus ?? "");
+                        const badge = t.uiV14.verify;
+                        if (status === "APPROVED") return <span className="mt-1 inline-block rounded-full bg-success-soft px-2 py-0.5 text-[11px] font-bold text-success">✓ {badge.verifiedBadge}</span>;
+                        if (status === "PENDING" || status === "IN_REVIEW" || status === "SUBMITTED") return <span className="mt-1 inline-block rounded-full bg-amber-soft px-2 py-0.5 text-[11px] font-bold text-amber">{badge.pendingBadge}</span>;
+                        return <span className="mt-1 block text-[11px] text-ink-3">{badge.statusUnknown}</span>;
+                      })()}
                     </div>
                     
                     <div className="grid grid-cols-2 gap-3 mb-4">

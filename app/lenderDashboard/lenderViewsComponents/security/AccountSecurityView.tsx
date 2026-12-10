@@ -117,7 +117,7 @@ export default function AccountSecurityView() {
         </div>
         <Link 
           href="/lenderDashboard/settings"
-          className="cursor-pointer rounded-[6px] border border-rule bg-surface px-[14px] py-[6px] font-sans text-[12px] font-[600] text-ink-2 hover:border-[#aab7c4] no-underline transition-colors"
+          className="cursor-pointer rounded-[6px] border border-rule bg-surface px-[14px] py-[6px] font-sans text-[12px] font-[600] text-ink-2 hover:border-ink-3 no-underline transition-colors"
         >
           {s.back}
         </Link>

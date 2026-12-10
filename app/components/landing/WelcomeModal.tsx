@@ -45,7 +45,7 @@ export default function WelcomeModal() {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-[#0a2540]/60 p-4 backdrop-blur-md">
+    <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-brand-dark/60 p-4 backdrop-blur-md">
       <div className="relative w-[90vw] md:w-[70vw] lg:w-[50vw] max-w-[800px] animate-in fade-in zoom-in-95 duration-300 rounded-2xl bg-surface px-6 py-12 text-center shadow-[0_20px_60px_rgba(10,37,64,0.18)] sm:px-16">
         
         {/* Boton de Cerrar */}

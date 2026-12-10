@@ -3,19 +3,25 @@
 import Link from "next/link";
 import { useSite } from "../layout/SiteShell";
 import { Files, CalendarClock, Zap, TrendingUp, Globe, Sparkles } from "lucide-react";
+import FireYourselfNote from "./FireYourselfNote";
+import PunchChecklist from "./PunchChecklist";
+import TryItNow from "./TryItNow";
+import WhatYouHave from "./WhatYouHave";
 
 export default function BorrowerLandingView() {
   const { t } = useSite();
   const l = t.prototype.borrowerLanding;
+  const v12 = t.uiV12;
 
   return (
     <div className="flex w-full flex-col bg-bg text-ink animate-in fade-in duration-300">
       
       {/* HERO */}
       <section className="mx-auto w-full max-w-[1100px] px-6 py-20 text-center lg:py-28">
-        <div className="mb-6 inline-block rounded-[20px] border border-[#a5d6a7] bg-success-soft px-4 py-1.5 text-[12px] font-bold uppercase tracking-[0.3px] text-success">
+        <div className="mb-6 inline-block rounded-[20px] border border-success bg-success-soft px-4 py-1.5 text-[12px] font-bold uppercase tracking-[0.3px] text-success">
           {l.hero.badge}
         </div>
+        <FireYourselfNote label={v12.fire.label} item={v12.fire.item} />
         <h1 className="mb-5 text-[40px] font-black leading-[1.08] tracking-[-1.5px] text-ink sm:text-[54px]">
           {l.hero.title1}
           <br />
@@ -27,7 +33,7 @@ export default function BorrowerLandingView() {
         <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
           <Link
             href="/signup"
-            className="inline-block rounded-[7px] bg-accent px-8 py-[14px] text-[16px] font-bold text-white transition-opacity hover:bg-[#524ddb]"
+            className="inline-block rounded-[7px] bg-accent px-8 py-[14px] text-[16px] font-bold text-white transition-opacity hover:opacity-90"
           >
             {l.hero.btn1}
           </Link>
@@ -48,6 +54,15 @@ export default function BorrowerLandingView() {
             {t.prototype.lenderLanding.hero.demoBtn || "Take the Interactive Demo Tour"}
           </Link>
         </div>
+        <div className="mx-auto mt-12 max-w-[720px] text-left">
+          <PunchChecklist items={v12.checklist.borrower} pendingNote={v12.checklist.videoPending} />
+        </div>
+      </section>
+
+      <TryItNow />
+
+      <section className="mx-auto w-full max-w-[1100px] px-6 pb-8">
+        <WhatYouHave title={v12.vs.title} have={v12.vs.have} get={v12.vs.get} rows={v12.vs.borrower} />
       </section>
 
       {/* PROOF STRIP */}
@@ -174,7 +189,7 @@ export default function BorrowerLandingView() {
         <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
           <Link
             href="/signup"
-            className="inline-block rounded-[7px] bg-accent px-[34px] py-[15px] text-[16px] font-bold text-white transition-opacity hover:bg-[#524ddb]"
+            className="inline-block rounded-[7px] bg-accent px-[34px] py-[15px] text-[16px] font-bold text-white transition-opacity hover:opacity-90"
           >
             {l.cta.btn1}
           </Link>

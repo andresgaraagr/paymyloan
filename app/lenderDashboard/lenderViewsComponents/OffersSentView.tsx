@@ -114,11 +114,11 @@ export default function OffersSentView() {
 
   const getStatusDisplay = (status: string) => {
     const s = (status || "").toUpperCase();
-    let colorClass = "bg-[#f6f9fc] text-[#8898aa]"; // default / withdrawn / expired
+    let colorClass = "bg-bg text-ink-3"; // default / withdrawn / expired
 
     if (s === "SUBMITTED") colorClass = "bg-[#e3f2fd] text-[#1565c0]";
-    if (s === "SELECTED") colorClass = "bg-[#e8f5e9] text-[#2e7d32]";
-    if (s === "DECLINED") colorClass = "bg-[#fff8e1] text-[#b45309]";
+    if (s === "SELECTED") colorClass = "bg-success-soft text-success";
+    if (s === "DECLINED") colorClass = "bg-amber-soft text-amber";
 
     const label = os.status[s as keyof typeof os.status] || status || none;
     return { label, colorClass };
@@ -234,7 +234,7 @@ export default function OffersSentView() {
             >
               {os.tabs[key]}
               {!isLoading && !error && (
-                <span className={`ml-1.5 text-[11px] ${active ? "text-[#635bff]" : "text-[#aab7c4]"}`}>({count})</span>
+                <span className={`ml-1.5 text-[11px] ${active ? "text-accent" : "text-ink-3"}`}>({count})</span>
               )}
             </button>
           );
@@ -247,7 +247,7 @@ export default function OffersSentView() {
           <thead>
             <tr>
               {[os.table.propertyPlan, os.table.lendingEntity, os.table.terms, os.table.status, os.table.nextStep].map((h) => (
-                <th key={h} className="border-b border-rule bg-bg p-[12px_16px] text-[10px] font-[700] uppercase tracking-[0.5px] text-[#aab7c4]">
+                <th key={h} className="border-b border-rule bg-bg p-[12px_16px] text-[10px] font-[700] uppercase tracking-[0.5px] text-ink-3">
                   {h}
                 </th>
               ))}

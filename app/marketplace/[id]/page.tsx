@@ -487,7 +487,7 @@ function MarketplaceDetailContent() {
             </div>
 
             {offerError && <FormMessage type="error" className="mb-2">{offerError}</FormMessage>}
-            <button disabled={isSubmitting} onClick={handleSubmitOffer} className="mb-2 w-full rounded-md bg-accent py-3 text-[14px] font-bold text-white transition-colors hover:bg-[#524ddb] disabled:opacity-50">
+            <button disabled={isSubmitting} onClick={handleSubmitOffer} className="mb-2 w-full rounded-md bg-accent py-3 text-[14px] font-bold text-white transition-colors hover:opacity-90 disabled:opacity-50">
               {isSubmitting ? "Enviando..." : m.btnSubmit}
             </button>
             <button className="mb-4 w-full rounded-md border border-rule bg-surface py-2.5 text-[13px] font-semibold text-ink-2 transition-colors hover:border-ink-3">

@@ -52,6 +52,7 @@ export default function BrowseDealsView() {
   const [filterLtv, setFilterLtv] = useState("");
 
   const [viewMode, setViewMode] = useState<"map" | "grid">("map");
+  const [bucket, setBucket] = useState<"pitched" | "refi" | "owned" | "declined">("pitched");
   const [mapCenter, setMapCenter] = useState<[number, number]>([35.13, -89.99]);
   const [mapZoom, setMapZoom] = useState<number>(11);
   const [selectedDealId, setSelectedDealId] = useState<string | null>(null);
@@ -167,10 +168,10 @@ export default function BrowseDealsView() {
 
       {/* FILTER ROW */}
       <div className="mb-[20px] flex flex-wrap items-center gap-[8px]">
-        <button onClick={() => setActiveFilter("ALL")} className={`cursor-pointer rounded-[20px] border px-[12px] py-[6px] font-sans text-[12px] font-[500] transition-colors ${activeFilter === "ALL" ? "border-accent bg-accent-soft text-accent" : "border-rule bg-surface text-ink-2 hover:border-[#aab7c4] hover:text-ink"}`}>{isEs ? "Todos" : "All"}</button>
-        <button onClick={() => setActiveFilter("BRIDGE")} className={`cursor-pointer rounded-[20px] border px-[12px] py-[6px] font-sans text-[12px] font-[500] transition-colors ${activeFilter === "BRIDGE" ? "border-accent bg-accent-soft text-accent" : "border-rule bg-surface text-ink-2 hover:border-[#aab7c4] hover:text-ink"}`}>Bridge</button>
-        <button onClick={() => setActiveFilter("SLOW_FLIP")} className={`cursor-pointer rounded-[20px] border px-[12px] py-[6px] font-sans text-[12px] font-[500] transition-colors ${activeFilter === "SLOW_FLIP" ? "border-accent bg-accent-soft text-accent" : "border-rule bg-surface text-ink-2 hover:border-[#aab7c4] hover:text-ink"}`}>Slow flip</button>
-        <button onClick={() => setActiveFilter("NEW")} className={`cursor-pointer rounded-[20px] border px-[12px] py-[6px] font-sans text-[12px] font-[500] transition-colors ${activeFilter === "NEW" ? "border-accent bg-accent-soft text-accent" : "border-rule bg-surface text-ink-2 hover:border-[#aab7c4] hover:text-ink"}`}>{isEs ? "Nuevos" : "New this week"}</button>
+        <button onClick={() => setActiveFilter("ALL")} className={`cursor-pointer rounded-[20px] border px-[12px] py-[6px] font-sans text-[12px] font-[500] transition-colors ${activeFilter === "ALL" ? "border-accent bg-accent-soft text-accent" : "border-rule bg-surface text-ink-2 hover:border-ink-3 hover:text-ink"}`}>{isEs ? "Todos" : "All"}</button>
+        <button onClick={() => setActiveFilter("BRIDGE")} className={`cursor-pointer rounded-[20px] border px-[12px] py-[6px] font-sans text-[12px] font-[500] transition-colors ${activeFilter === "BRIDGE" ? "border-accent bg-accent-soft text-accent" : "border-rule bg-surface text-ink-2 hover:border-ink-3 hover:text-ink"}`}>Bridge</button>
+        <button onClick={() => setActiveFilter("SLOW_FLIP")} className={`cursor-pointer rounded-[20px] border px-[12px] py-[6px] font-sans text-[12px] font-[500] transition-colors ${activeFilter === "SLOW_FLIP" ? "border-accent bg-accent-soft text-accent" : "border-rule bg-surface text-ink-2 hover:border-ink-3 hover:text-ink"}`}>Slow flip</button>
+        <button onClick={() => setActiveFilter("NEW")} className={`cursor-pointer rounded-[20px] border px-[12px] py-[6px] font-sans text-[12px] font-[500] transition-colors ${activeFilter === "NEW" ? "border-accent bg-accent-soft text-accent" : "border-rule bg-surface text-ink-2 hover:border-ink-3 hover:text-ink"}`}>{isEs ? "Nuevos" : "New this week"}</button>
         
         <div className="mx-[4px] h-[20px] w-[1px] bg-rule"></div>
         
@@ -204,8 +205,16 @@ export default function BrowseDealsView() {
         </div>
       </div>
 
-      {/* DEAL GRID */}
-      {isLoading ? (
+      <div className="mb-4 flex flex-wrap gap-2">
+        {(["pitched", "refi", "owned", "declined"] as const).map((key) => (
+          <button key={key} type="button" onClick={() => setBucket(key)} className={`rounded-full px-3 py-1.5 text-[12px] font-bold ${bucket === key ? "bg-accent text-white" : "border border-rule text-ink-2"}`}>
+            {t.uiV14.inbox[key]}
+          </button>
+        ))}
+      </div>
+      {bucket !== "pitched" ? (
+        <p className="mb-6 rounded-lg border border-dashed border-rule px-4 py-6 text-center text-[13px] text-ink-3">{t.uiV14.inbox.emptyBucket}</p>
+      ) : isLoading ? (
         <div className="py-10 text-center text-[13px] text-ink-3">{m.loading}</div>
       ) : filteredDeals.length === 0 ? (
         <div className="py-10 text-center text-[13px] text-ink-3">{m.empty}</div>
@@ -216,16 +225,16 @@ export default function BrowseDealsView() {
             const isSlowFlip = deal.projectType === 'SLOW_FLIP';
             
             return (
-              <Link href={`/lenderDashboard/browse-deals/${deal.id}`} key={deal.id} className="flex cursor-pointer flex-col overflow-hidden rounded-[10px] border border-rule bg-surface tracking-normal text-ink no-underline transition-all hover:border-[#aab7c4] hover:shadow-[0_4px_12px_rgba(10,37,64,0.06)]">
+              <Link href={`/lenderDashboard/browse-deals/${deal.id}`} key={deal.id} className="flex cursor-pointer flex-col overflow-hidden rounded-[10px] border border-rule bg-surface tracking-normal text-ink no-underline transition-all hover:border-ink-3 hover:shadow-card">
                 
                 <div className="border-b border-rule p-[18px_18px_14px]">
                   <div className="mb-[8px] flex items-center justify-between">
-                    <span className={`inline-flex items-center gap-[5px] rounded-[10px] px-[10px] py-[3px] text-[11px] font-[600] ${isSlowFlip ? 'bg-[#e8f5e9] text-[#2e7d32]' : 'bg-[#f0efff] text-[#635bff]'}`}>
+                    <span className={`inline-flex items-center gap-[5px] rounded-[10px] px-[10px] py-[3px] text-[11px] font-[600] ${isSlowFlip ? 'bg-success-soft text-success' : 'bg-accent-soft text-accent'}`}>
                       {isSlowFlip ? '🏡 Slow flip' : '⚡ Bridge'}
                     </span>
                   </div>
-                  <div className="mb-[2px] text-[14px] font-[700] text-ink">{deal.property?.addressLine1 || (isEs ? "Dirección oculta" : "Address shielded")}</div>
-                  <div className="text-[12px] text-ink-3">{deal.property?.city}, {deal.property?.state} {deal.property?.postalCode ? `· ${deal.property.postalCode}` : ''}</div>
+                  <div className="mb-[2px] text-[14px] font-[700] text-ink">{t.uiV14.anon.dealNo} {deal.id}</div>
+                  <div className="text-[12px] text-ink-3">{[deal.property?.city, deal.property?.state].filter(Boolean).join(", ")}</div>
                 </div>
                 
                 <div className="grid grid-cols-2 gap-[10px] p-[14px_18px]">
@@ -258,17 +267,17 @@ export default function BrowseDealsView() {
                   <div className="flex flex-col items-end gap-[6px]">
                     <div className="text-right text-[11px] text-ink-3"><strong className="block text-[13px] text-ink">{deal._count?.quotes || 0}</strong> {isEs ? 'ofertas' : 'offers'}</div>
                     <button className="cursor-pointer whitespace-nowrap rounded-[6px] border-none px-[14px] py-[7px] font-sans text-[12px] font-[600] text-white hover:opacity-90" style={{ backgroundColor: isSlowFlip ? '#2e7d32' : '#635bff' }}>
-                      {isEs ? 'Ver detalles' : 'See details'}
+                      {t.uiV14.inbox.review}
                     </button>
                   </div>
                 </div>
 
                 <div className="flex items-center justify-between border-t border-rule p-[10px_18px]">
                   <div className="flex items-center gap-[7px]">
-                    <div className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border border-rule bg-bg text-[10px] text-[#aab7c4]">🔒</div>
-                    <span className="text-[11px] italic text-[#aab7c4]">{isEs ? 'Identidad oculta' : 'Borrower identity hidden'}</span>
+                    <div className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border border-rule bg-bg text-[10px] text-ink-3">🔒</div>
+                    <span className="text-[11px] italic text-ink-3">{isEs ? 'Identidad oculta' : 'Borrower identity hidden'}</span>
                   </div>
-                  <span className="text-[11px] text-[#aab7c4]">
+                  <span className="text-[11px] text-ink-3">
                     {getTimeAgo(deal.createdAt)}
                   </span>
                 </div>

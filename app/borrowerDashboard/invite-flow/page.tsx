@@ -58,9 +58,10 @@ function InviteFlowContent() {
       <div className="text-[26px] font-[900] text-ink mb-[6px]">
         {inv.header.title}
       </div>
-      <div className="text-[14px] text-ink-3 mb-[40px] leading-[1.6]">
+      <div className="text-[14px] text-ink-3 mb-[16px] leading-[1.6]">
         {inv.header.sub}
       </div>
+      <p className="mb-[40px] rounded-lg border border-amber bg-amber-soft px-3 py-2 text-[13px] text-ink">{t.uiV15.invite}</p>
 
       {/* ===================== */}
       {/* VIEW 1: LENDER WIDGET */}
@@ -174,7 +175,7 @@ function InviteFlowContent() {
           <div className="mb-[20px]">
             <div className="text-[12px] font-[700] text-ink-2 mb-[6px]">
               {inv.view2.haveLenderLabel}
-              <span className="text-[10px] font-[600] text-[#aab7c4] ml-[6px]">{inv.view2.optionalTag}</span>
+              <span className="text-[10px] font-[600] text-ink-3 ml-[6px]">{inv.view2.optionalTag}</span>
             </div>
             <div className="text-[12px] text-ink-3 mb-[10px]">{inv.view2.haveLenderHint}</div>
             
@@ -186,7 +187,7 @@ function InviteFlowContent() {
                 onChange={(e) => { setInviteEmail(e.target.value); setEmailError(undefined); }}
                 disabled={lenderFound || isInviting}
                 aria-invalid={emailError ? true : undefined}
-                className={`flex-1 w-full p-[10px_14px] border ${emailError ? "border-crit" : "border-[#e6ebf1]"} rounded-[6px] text-[13px] outline-none text-ink focus:border-accent disabled:bg-bg`} 
+                className={`flex-1 w-full p-[10px_14px] border ${emailError ? "border-crit" : "border-rule"} rounded-[6px] text-[13px] outline-none text-ink focus:border-accent disabled:bg-bg`} 
               />
               <button 
                 disabled={lenderFound || isInviting}
@@ -201,7 +202,7 @@ function InviteFlowContent() {
 
           {/* State: lender found / invited */}
           {lenderFound && (
-            <div className="bg-success-soft border-[1.5px] border-[#a5d6a7] rounded-[8px] p-[12px_16px] flex items-center gap-[12px] mt-[8px] animate-in fade-in zoom-in-95">
+            <div className="bg-success-soft border-[1.5px] border-success rounded-[8px] p-[12px_16px] flex items-center gap-[12px] mt-[8px] animate-in fade-in zoom-in-95">
               <div className="w-[36px] h-[36px] rounded-full bg-accent flex items-center justify-center text-[14px] font-[800] text-white shrink-0">
                 J
               </div>
@@ -269,7 +270,7 @@ function InviteFlowContent() {
           <div className="text-[15px] text-white/75 max-w-[480px] mx-auto mb-[32px] leading-[1.7]">
             {inv.view3.heroSub}
           </div>
-          <button className="inline-block bg-accent text-white p-[14px_36px] rounded-[8px] text-[15px] font-[800] border-none cursor-pointer mt-[8px] hover:bg-[#524ddb] transition-colors">
+          <button className="inline-block bg-accent text-white p-[14px_36px] rounded-[8px] text-[15px] font-[800] border-none cursor-pointer mt-[8px] hover:opacity-90 transition-colors">
             {inv.view3.heroBtn}
           </button>
           <div className="text-[11px] text-white/40 mt-[12px]">
@@ -308,7 +309,7 @@ function InviteFlowContent() {
             <input type="password" placeholder="••••••••" className="w-full p-[10px_14px] border border-rule rounded-[7px] text-[13px] outline-none focus:border-accent" />
           </div>
           
-          <button className="w-full bg-accent text-white p-[12px] rounded-[7px] text-[14px] font-[800] border-none cursor-pointer mt-[4px] hover:bg-[#524ddb] transition-colors">
+          <button className="w-full bg-accent text-white p-[12px] rounded-[7px] text-[14px] font-[800] border-none cursor-pointer mt-[4px] hover:opacity-90 transition-colors">
             {inv.view3.signupBtn}
           </button>
           
@@ -343,10 +344,10 @@ function InviteFlowContent() {
             <tbody>
               {inv.feeTable.rows.map((row: any, idx: number) => (
                 <tr key={idx}>
-                  <td className="text-[13px] p-[12px_14px] border-b border-[#f0f4f8] align-top text-ink font-semibold">{row.fee}</td>
-                  <td className="text-[13px] p-[12px_14px] border-b border-[#f0f4f8] align-top font-[700] text-success">{row.match}</td>
-                  <td className={`text-[13px] p-[12px_14px] border-b border-[#f0f4f8] align-top font-[600] ${row.invite === "Waived" || row.invite === "Condonada" ? "text-[#aab7c4]" : "text-[#2e7d32]"}`}>{row.invite}</td>
-                  <td className="text-[13px] p-[12px_14px] border-b border-[#f0f4f8] align-top text-ink-2">{row.notes}</td>
+                  <td className="text-[13px] p-[12px_14px] border-b border-rule align-top text-ink font-semibold">{row.fee}</td>
+                  <td className="text-[13px] p-[12px_14px] border-b border-rule align-top font-[700] text-success">{row.match}</td>
+                  <td className={`text-[13px] p-[12px_14px] border-b border-rule align-top font-[600] ${row.invite === "Waived" || row.invite === "Condonada" ? "text-ink-3" : "text-success"}`}>{row.invite}</td>
+                  <td className="text-[13px] p-[12px_14px] border-b border-rule align-top text-ink-2">{row.notes}</td>
                 </tr>
               ))}
             </tbody>

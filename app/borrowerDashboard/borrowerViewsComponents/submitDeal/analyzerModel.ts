@@ -292,7 +292,7 @@ export function validateStep(step: number, d: DealDraft, e: ErrCopy): StepErrors
 /** 👊 en cada pestaña: el paso tiene lo mínimo para el deck. */
 export function stepsDone(d: DealDraft, photos: number): boolean[] {
   const v1 = Object.keys(validateStep(1, d, {} as ErrCopy)).length === 0;
-  const v2 = Object.keys(validateStep(2, d, {} as ErrCopy)).length === 0 && (photos > 0 || [d.beds, d.baths, d.sqft, d.yearBuilt, d.lotSize].some((x) => x.trim()));
+  const v2 = Object.keys(validateStep(2, d, {} as ErrCopy)).length === 0 && photos > 0;
   const v3 = d.comps.some((c) => c.use);
   const v4 = Object.keys(validateStep(4, d, {} as ErrCopy)).length === 0;
   const v5 = Boolean(d.market.trim() || d.bio.trim() || Object.values(d.strategies).some(Boolean));

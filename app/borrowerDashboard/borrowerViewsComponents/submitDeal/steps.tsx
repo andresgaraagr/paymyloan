@@ -170,6 +170,9 @@ export function CompsStep({ d, set, c, lang, suggested }: StepProps & { lang: st
   return (
     <BandCard title={k.title} aside={<span className="shrink-0 rounded-full bg-white/15 px-3 py-1 text-[12px] font-bold text-white">{fill(k.selectedCount, { n: selected })}</span>}>
       <p className="mb-4 text-[13px] text-ink-2">{k.sub}</p>
+      {d.plan === "rent" && (
+        <p className="mb-4 rounded-lg border border-dashed border-rule-strong bg-surface-2 px-4 py-3 text-[13px] text-ink-2">{k.suggested.rental}</p>
+      )}
       {/* Comps sugeridos por Scout (PB-016). Mientras no exista el endpoint, solo este aviso. */}
       {suggested !== null && (suggested === "loading" || suggested.status === "unavailable" || suggested.comps.length === 0) && (
         <div role="status" className="mb-4 flex items-center gap-3 rounded-lg border border-dashed border-rule-strong bg-surface-2 px-4 py-3">
@@ -250,7 +253,7 @@ export function CompsStep({ d, set, c, lang, suggested }: StepProps & { lang: st
             {addField("price", k.add.price, err.price, { wide: true })}
           </div>
           <FieldError id="comp-num-err">{err.number}</FieldError>
-          <button type="submit" className="mt-3 rounded-lg bg-accent px-4 py-2.5 text-[13px] font-bold text-white transition-colors hover:bg-[#4f46e5]">{k.add.submit}</button>
+          <button type="submit" className="mt-3 rounded-lg bg-accent px-4 py-2.5 text-[13px] font-bold text-white transition-colors hover:opacity-90">{k.add.submit}</button>
         </form>
       </details>
     </BandCard>
@@ -368,7 +371,7 @@ export function ProfitStep({ d, set, errors, c }: StepProps) {
               <>
                 <p>{fill(p.suggest, { label: covLabel, amount: fmtMoney(suggested) })}</p>
                 <div className="mt-2 flex flex-wrap gap-2">
-                  <button type="button" onClick={() => set("loan", String(suggested))} className="rounded-lg bg-accent px-3.5 py-2 text-[12.5px] font-bold text-white hover:bg-[#4f46e5]">{fill(p.suggestApply, { amount: fmtMoney(suggested) })}</button>
+                  <button type="button" onClick={() => set("loan", String(suggested))} className="rounded-lg bg-accent px-3.5 py-2 text-[12.5px] font-bold text-white hover:opacity-90">{fill(p.suggestApply, { amount: fmtMoney(suggested) })}</button>
                   <button type="button" onClick={() => setDismissed(d.coverage)} className={SMALL_BTN}>{p.suggestCancel}</button>
                 </div>
               </>

@@ -131,9 +131,8 @@ export const borrower: typeof Es = {
       items: [
         { name: "Monthly subscription", amt: "{subPrice}/mo", when: "Monthly, beginning when deal is posted. Waived if borrower has a valid promo code or affiliate referral link." },
         { name: "Borrower profile report fee", amt: "{verifyFee} (one-time)", when: "When a lender requests your Borrower profile report and you approve it" },
-        // TODO(v1.14): the 1% lender connection fee was removed (ticket 08, "1% fee dropped"). The handoff lists a $999 platform fee
-        // (one-time per new borrower–lender pair, charged on signing the first commitment letter) but its legal text and refund rules
-        // are still open (Bossman / Brenda). Do not add a fee row here until they are decided.
+        // Monto configurable ({platformFee}). El texto legal de Términos todavía dice 10% del interés mensual: no se borra hasta que Brenda lo firme.
+        { name: "Platform fee (legal wording pending)", amt: "{platformFee} (one-time)", when: "When the first commitment letter is signed for a new borrower–lender pair. Product decision 11/20; counsel has not signed the sentence yet." },
       ],
       totalDue: "Total due today",
       totalAmt: "$0",

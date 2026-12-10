@@ -87,8 +87,8 @@ export default function AdminPaymentsPage() {
     }
   };
 
-  const th = "border-b border-rule bg-bg p-[10px_16px] text-[10px] font-[700] uppercase tracking-[0.5px] text-[#aab7c4]";
-  const td = "p-[11px_16px] text-[13px] text-[#425466]";
+  const th = "border-b border-rule bg-bg p-[10px_16px] text-[10px] font-[700] uppercase tracking-[0.5px] text-ink-3";
+  const td = "p-[11px_16px] text-[13px] text-ink-2";
 
   if (loading) return <div className="p-10 text-center text-ink-3">{isEs ? "Cargando..." : "Loading..."}</div>;
 
@@ -102,7 +102,7 @@ export default function AdminPaymentsPage() {
       </div>
 
       {msg && (
-        <div className={`mb-4 rounded-md px-4 py-2 text-[13px] font-[600] ${msg.ok ? "bg-[#e8f5e9] text-[#2e7d32]" : "bg-[#fef2f2] text-[#dc2626]"}`}>{msg.text}</div>
+        <div className={`mb-4 rounded-md px-4 py-2 text-[13px] font-[600] ${msg.ok ? "bg-success-soft text-success" : "bg-crit-soft text-crit"}`}>{msg.text}</div>
       )}
 
       {contracts.length === 0 ? (
@@ -141,7 +141,7 @@ export default function AdminPaymentsPage() {
                     <td className={td}>{day(r.dueDate)}</td>
                     <td className={`${td} font-[700] text-ink`}>{money(r.totalDue)}</td>
                     <td className={td}>{money(r.amountPaid)}</td>
-                    <td className={`${td} ${lateFee(r) > 0 ? "font-[700] text-[#dc2626]" : ""}`}>{money(lateFee(r))}</td>
+                    <td className={`${td} ${lateFee(r) > 0 ? "font-[700] text-crit" : ""}`}>{money(lateFee(r))}</td>
                     <td className={td}>{r.status}</td>
                     <td className={td}>
                       {PAYABLE.includes((r.status || "").toUpperCase()) && (
@@ -201,7 +201,7 @@ export default function AdminPaymentsPage() {
               <button onClick={() => setRow(null)} className="rounded-md border border-rule px-4 py-2 text-sm font-semibold text-ink-2 hover:bg-bg">
                 {isEs ? "Cancelar" : "Cancel"}
               </button>
-              <button onClick={submit} disabled={saving || !Number(form.amount)} className="rounded-md bg-accent px-4 py-2 text-sm font-bold text-white hover:bg-[#524ddb] disabled:opacity-50">
+              <button onClick={submit} disabled={saving || !Number(form.amount)} className="rounded-md bg-accent px-4 py-2 text-sm font-bold text-white hover:opacity-90 disabled:opacity-50">
                 {saving ? (isEs ? "Procesando..." : "Processing...") : isEs ? "Confirmar pago" : "Confirm payment"}
               </button>
             </div>

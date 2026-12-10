@@ -17,6 +17,7 @@ import { apiErrorMessage, apiErrorFromBody } from "@/app/lib/apiErrors";
 import { StepTabs, PlainCard, ActionCard, PreviewToggle } from "./submitDeal/AnalyzerChrome";
 import { AddressStep, PropertyStep, CompsStep, ProfitStep, ProfileStep, type SetField } from "./submitDeal/steps";
 import PhotoPicker from "./submitDeal/PhotoPicker";
+import { clearGuestAddress, readGuestAddress } from "@/app/components/landing/TryItNow";
 import LenderPreview from "./submitDeal/LenderPreview";
 import { fetchSuggestedComps, type SuggestedCompsResult } from "./submitDeal/suggestedComps";
 import { INPUT, fill } from "./submitDeal/fields";
@@ -39,6 +40,12 @@ export default function SubmitDealView() {
   const [step, setStep] = useState(1);
   const [view, setView] = useState<"borrower" | "lender">("borrower");
   const [d, setD] = useState<DealDraft>(emptyDraft);
+  useEffect(() => {
+    const saved = readGuestAddress();
+    if (!saved) return;
+    setD((prev) => (prev.address.trim() ? prev : { ...prev, address: saved }));
+    clearGuestAddress();
+  }, []);
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [errors, setErrors] = useState<StepErrors>({});
   const [topError, setTopError] = useState("");
@@ -268,6 +275,7 @@ export default function SubmitDealView() {
   const handleNext = () => {
     if (step >= REVIEW) return;
     const errs = validateStep(step, d, c.errors);
+    if (step === 2 && photos.length === 0) errs.photo = c.errors.photo;
     if (Object.keys(errs).length) {
       setView("borrower");
       setErrors(errs);
@@ -286,6 +294,7 @@ export default function SubmitDealView() {
     setPostError(null);
     for (const n of [1, 2, 4, 5]) {
       const errs = validateStep(n, d, c.errors);
+      if (n === 2 && photos.length === 0) errs.photo = c.errors.photo;
       if (Object.keys(errs).length) {
         setStep(n);
         setView("borrower");
@@ -367,7 +376,7 @@ export default function SubmitDealView() {
         type="button"
         onClick={handleViewProperty}
         disabled={isLookingUp || fullAddress().trim().length < 10}
-        className="shrink-0 cursor-pointer rounded-lg bg-accent px-4 py-2.5 text-[13px] font-bold text-white transition-colors hover:bg-[#4f46e5] disabled:cursor-not-allowed disabled:opacity-50"
+        className="shrink-0 cursor-pointer rounded-lg bg-accent px-4 py-2.5 text-[13px] font-bold text-white transition-colors hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {isLookingUp ? c.address.looking : c.address.viewBtn}
       </button>
@@ -396,6 +405,7 @@ export default function SubmitDealView() {
           </div>
 
           <StepTabs steps={c.steps} current={step} label={c.stepsLabel} doneLabel={c.stepDone} done={done} />
+          <p className="mb-4 text-[12px] text-ink-3">{t.uiV15.vault.gate}</p>
 
           {topError && (
             <div role="alert" className="mb-4 rounded-lg border border-crit/30 bg-crit-soft px-3.5 py-2.5 text-[12.5px] font-semibold text-crit">
@@ -414,7 +424,12 @@ export default function SubmitDealView() {
 
           {!showDeck && step === 2 && (
             <form noValidate onSubmit={prevent}>
-              <PropertyStep {...stepProps} lookupNote={lookupFilled} photos={<PhotoPicker photos={photos} onChange={setPhotos} c={c} />} />
+              <PropertyStep {...stepProps} lookupNote={lookupFilled} photos={
+                <div>
+                  <PhotoPicker photos={photos} onChange={setPhotos} c={c} />
+                  {errors.photo && <p className="mt-2 text-[13px] font-semibold text-crit" role="alert">{errors.photo}</p>}
+                </div>
+              } />
             </form>
           )}
           {!showDeck && step === 3 && <CompsStep {...stepProps} lang={lang} suggested={suggested} />}
@@ -478,7 +493,7 @@ export default function SubmitDealView() {
                   type="button"
                   onClick={() => handlePostDeal(false)}
                   disabled={isSubmitting}
-                  className="w-full cursor-pointer rounded-lg bg-accent p-3.5 text-[15px] font-extrabold tracking-tight text-white transition-colors hover:bg-[#4f46e5] disabled:opacity-50"
+                  className="w-full cursor-pointer rounded-lg bg-accent p-3.5 text-[15px] font-extrabold tracking-tight text-white transition-colors hover:opacity-90 disabled:opacity-50"
                 >
                   {isSubmitting ? sd.review.processing : sd.review.btnPost}
                 </button>

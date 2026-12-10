@@ -3,8 +3,11 @@ export const auth = {
     title: "Crea tu cuenta",
     subtitle: "Crea tu cuenta para empezar tu 1er trato o unirte como prestamista.",
     // Handoff v1.2 (demo 6-nov) + catálogo v1.14. Los $99 son {subPrice} (los manda el back).
-    priceBorrower: "$1/mes hasta tu primer pitch de préstamo, luego {subPrice}/mes. Se requiere tarjeta en el siguiente paso. Cancela cuando quieras antes de tu fecha de cobro.",
+    priceBorrower: "{starterMonthly}/mes hasta tu primer pitch de préstamo, luego {subPrice}/mes. Se requiere tarjeta en el siguiente paso. Cancela cuando quieras antes de tu fecha de cobro.",
     priceLender: "Los prestamistas no tienen costo mensual actual. No se requiere tarjeta.",
+    existingLine: "Los prestamistas no pagan por relaciones que ya tienen.",
+    existingInfo: "Para relaciones existentes. Consulta los Términos de servicio.",
+    existingAria: "Sobre relaciones existentes",
     submitBorrower: "Empieza tu 1er trato 👊",
     submitLender: "Crear mi cuenta de prestamista",
     intents: [
@@ -112,7 +115,7 @@ export const auth = {
     lender: {
       title: "Correo confirmado",
       sub: "Tu cuenta de prestamista esta activa. Explora tratos y pon tu capital a trabajar.",
-      badge: "Prestar en PayMyLoan es siempre gratis.",
+      badge: "Prestar en PayMyLoan no tiene costo mensual actual.",
       nextTitle: "Tus siguientes pasos",
       steps: [
         { title: "Configura tus preferencias", desc: "mercados, tipos de trato, rango de tasas, LTV maximo" },
