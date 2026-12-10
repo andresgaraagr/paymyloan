@@ -8,6 +8,28 @@ import AddRoleCard from "@/app/components/ambos/AddRoleCard";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
+function PortalAlerts() {
+  const { t } = useSite();
+  const s = t.uiV13.settings;
+  const [on, setOn] = useState<boolean[]>(() => s.alerts.map(() => true));
+  return (
+    <div className="mb-[16px] overflow-hidden rounded-[10px] border border-rule bg-surface">
+      <div className="border-b border-rule p-[18px_22px]">
+        <div className="text-[14px] font-[700] text-ink">{s.alertsTitle}</div>
+        <div className="mt-1 text-[12px] text-ink-3">{s.alertsNote}</div>
+      </div>
+      {s.alerts.map((label, i) => (
+        <div key={label} className="flex items-center justify-between border-b border-rule p-[14px_22px] last:border-b-0">
+          <span className="text-[13px] text-ink">{label}</span>
+          <button type="button" aria-pressed={on[i]} onClick={() => setOn((prev) => prev.map((v, idx) => idx === i ? !v : v))} className={`h-[20px] w-[36px] rounded-[10px] ${on[i] ? "bg-accent" : "bg-rule"}`}>
+            <span className={`block h-[14px] w-[14px] rounded-full bg-surface ${on[i] ? "ml-[19px]" : "ml-[3px]"}`} />
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function SettingsView() {
   const { t, lang } = useSite();
   const s = (t.dashboardLender.mimic as any).settings;
@@ -165,6 +187,20 @@ export default function SettingsView() {
           </div>
         ))}
       </div>
+
+      <div className="mb-[16px] rounded-[10px] border border-rule bg-accent-soft p-[14px_22px] text-[13px] font-bold text-accent">
+        {t.uiV13.planChip}
+      </div>
+      <div className="mb-[16px] overflow-hidden rounded-[10px] border border-rule bg-surface p-[18px_22px]">
+        <div className="text-[14px] font-[700] text-ink">{t.uiV13.settings.invitedTitle}</div>
+        <p className="mt-2 text-[12px] text-ink-3">{t.uiV13.settings.invitedEmpty}</p>
+      </div>
+      <div id="calendar" className="mb-[16px] overflow-hidden rounded-[10px] border border-rule bg-surface p-[18px_22px]">
+        <div className="text-[14px] font-[700] text-ink">{t.uiV13.settings.calendar}</div>
+        <p className="mt-2 text-[12px] text-ink-3">{t.uiV13.settings.calendarSoon}</p>
+        <Link href="/lenderDashboard/verification" className="mt-2 inline-block text-[13px] font-semibold text-accent">{t.uiV13.settings.identity}</Link>
+      </div>
+      <PortalAlerts />
 
       {/* Lending Box (antes "Preferences"): salio del menu lateral en v1.13; se llega desde aqui */}
       <div className="mb-[16px] overflow-hidden rounded-[10px] border border-rule bg-surface">

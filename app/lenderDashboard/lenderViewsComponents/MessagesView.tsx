@@ -22,6 +22,7 @@ export default function MessagesView() {
 
   const { t, lang } = useSite();
   const m = t.messaging;
+  const anonNote = t.uiV13.messages.anon;
   const [threads, setThreads] = useState<MessageThread[] | null>(null);
   const [threadsError, setThreadsError] = useState("");
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
@@ -175,6 +176,7 @@ export default function MessagesView() {
       <div className="mb-[16px] text-[20px] font-[800] tracking-[-0.3px] text-ink">
         {m.title}
       </div>
+      <p className="mb-3 text-[13px] text-ink-3">{anonNote}</p>
 
       <div className="flex h-[calc(100vh-160px)] overflow-hidden rounded-[10px] border border-rule bg-surface">
         

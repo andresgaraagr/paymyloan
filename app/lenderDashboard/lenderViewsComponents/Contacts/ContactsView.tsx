@@ -276,6 +276,7 @@ export default function ContactsView() {
           <p className="text-sm text-ink-2 mt-1">
             {ct.header.subtitle}
           </p>
+          <p className="mt-2 text-[12px] text-ink-3">{t.uiV13.contacts.prospectNote} {t.uiV13.contacts.coEmpty} {t.uiV13.contacts.actionSoon}</p>
         </div>
       </div>
 

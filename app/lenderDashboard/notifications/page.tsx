@@ -1,5 +1,13 @@
+"use client";
 import NotificationsList from "@/app/components/ambos/NotificationsList";
+import { useSite } from "@/app/components/layout/SiteShell";
 
 export default function NotificationsPage() {
-  return <NotificationsList />;
+  const { t } = useSite();
+  return (
+    <div>
+      <p className="mb-4 text-[13px] text-ink-3">{t.uiV13.notifications.note}</p>
+      <NotificationsList />
+    </div>
+  );
 }

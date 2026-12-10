@@ -52,6 +52,7 @@ export default function BrowseDealsView() {
   const [filterLtv, setFilterLtv] = useState("");
 
   const [viewMode, setViewMode] = useState<"map" | "grid">("map");
+  const [bucket, setBucket] = useState<"pitched" | "refi" | "owned" | "declined">("pitched");
   const [mapCenter, setMapCenter] = useState<[number, number]>([35.13, -89.99]);
   const [mapZoom, setMapZoom] = useState<number>(11);
   const [selectedDealId, setSelectedDealId] = useState<string | null>(null);
@@ -204,8 +205,16 @@ export default function BrowseDealsView() {
         </div>
       </div>
 
-      {/* DEAL GRID */}
-      {isLoading ? (
+      <div className="mb-4 flex flex-wrap gap-2">
+        {(["pitched", "refi", "owned", "declined"] as const).map((key) => (
+          <button key={key} type="button" onClick={() => setBucket(key)} className={`rounded-full px-3 py-1.5 text-[12px] font-bold ${bucket === key ? "bg-accent text-white" : "border border-rule text-ink-2"}`}>
+            {t.uiV14.inbox[key]}
+          </button>
+        ))}
+      </div>
+      {bucket !== "pitched" ? (
+        <p className="mb-6 rounded-lg border border-dashed border-rule px-4 py-6 text-center text-[13px] text-ink-3">{t.uiV14.inbox.emptyBucket}</p>
+      ) : isLoading ? (
         <div className="py-10 text-center text-[13px] text-ink-3">{m.loading}</div>
       ) : filteredDeals.length === 0 ? (
         <div className="py-10 text-center text-[13px] text-ink-3">{m.empty}</div>
@@ -224,8 +233,8 @@ export default function BrowseDealsView() {
                       {isSlowFlip ? '🏡 Slow flip' : '⚡ Bridge'}
                     </span>
                   </div>
-                  <div className="mb-[2px] text-[14px] font-[700] text-ink">{deal.property?.addressLine1 || (isEs ? "Dirección oculta" : "Address shielded")}</div>
-                  <div className="text-[12px] text-ink-3">{deal.property?.city}, {deal.property?.state} {deal.property?.postalCode ? `· ${deal.property.postalCode}` : ''}</div>
+                  <div className="mb-[2px] text-[14px] font-[700] text-ink">{t.uiV14.anon.dealNo} {deal.id}</div>
+                  <div className="text-[12px] text-ink-3">{[deal.property?.city, deal.property?.state].filter(Boolean).join(", ")}</div>
                 </div>
                 
                 <div className="grid grid-cols-2 gap-[10px] p-[14px_18px]">
@@ -258,7 +267,7 @@ export default function BrowseDealsView() {
                   <div className="flex flex-col items-end gap-[6px]">
                     <div className="text-right text-[11px] text-ink-3"><strong className="block text-[13px] text-ink">{deal._count?.quotes || 0}</strong> {isEs ? 'ofertas' : 'offers'}</div>
                     <button className="cursor-pointer whitespace-nowrap rounded-[6px] border-none px-[14px] py-[7px] font-sans text-[12px] font-[600] text-white hover:opacity-90" style={{ backgroundColor: isSlowFlip ? '#2e7d32' : '#635bff' }}>
-                      {isEs ? 'Ver detalles' : 'See details'}
+                      {t.uiV14.inbox.review}
                     </button>
                   </div>
                 </div>

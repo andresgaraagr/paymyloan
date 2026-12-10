@@ -6,6 +6,42 @@ import { notify } from "@/app/components/ambos/Toast";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
+function PaymentsTools({ contracts }: { contracts: { id: string; property?: { addressLine1?: string }; contractNumber?: string }[] }) {
+  const { t } = useSite();
+  const p = t.uiV13.payments;
+  const [tab, setTab] = useState<"scheduled" | "payoff" | "settled">("scheduled");
+  const [note, setNote] = useState<string | null>(null);
+  const exportCsv = () => {
+    if (!contracts.length) {
+      setNote(p.csvEmpty);
+      return;
+    }
+    const rows = ["id,reference", ...contracts.map((c) => `${c.id},${(c.contractNumber || c.property?.addressLine1 || "").replaceAll(",", " ")}`)];
+    const blob = new Blob([rows.join("\n")], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "payments.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+  return (
+    <div className="mb-4">
+      <p className="mb-2 text-[12px] text-ink-3">{p.byBank}. {p.bankMissing}</p>
+      <div className="mb-3 flex flex-wrap gap-2">
+        {(["scheduled", "payoff", "settled"] as const).map((key) => (
+          <button key={key} type="button" onClick={() => setTab(key)} className={`rounded-full px-3 py-1.5 text-[12px] font-bold ${tab === key ? "bg-accent text-white" : "border border-rule text-ink-2"}`}>
+            {p.tabs[key]}
+          </button>
+        ))}
+        <button type="button" onClick={exportCsv} className="rounded-full border border-rule px-3 py-1.5 text-[12px] font-bold text-ink">{p.csv}</button>
+      </div>
+      {tab !== "scheduled" && <p className="mb-3 text-[13px] text-ink-3">{p.tabEmpty}</p>}
+      {note && <p className="mb-3 text-[13px] text-amber">{note}</p>}
+    </div>
+  );
+}
+
 export default function PaymentsView() {
   const { t, lang } = useSite();
   const isEs = lang === "es";
@@ -195,6 +231,7 @@ export default function PaymentsView() {
       <div className="mb-[24px] text-[13px] text-ink-3">
         {isEs ? "Gestiona y revisa los calendarios de pago para tus contratos activos." : "Manage and review payment schedules for your active contracts."}
       </div>
+      <PaymentsTools contracts={contracts} />
 
       {contracts.length === 0 ? (
         <div className="rounded-[10px] border border-rule bg-surface p-[40px] text-center text-ink-3">

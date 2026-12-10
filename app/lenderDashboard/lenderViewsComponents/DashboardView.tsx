@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useSite } from "@/app/components/layout/SiteShell";
 import Link from "next/link";
+import LendyChecklist from "@/app/components/lender/LendyChecklist";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
@@ -108,7 +109,7 @@ export default function DashboardView() {
   const maturingContracts = activeContracts.filter(c => {
     if(!c.currentTerms?.maturityDate) return false;
     const days = (new Date(c.currentTerms.maturityDate).getTime() - new Date().getTime()) / 86400000;
-    return days > 0 && days <= 35;
+    return days > 0 && days <= 60;
   });
 
   // Pagos proximos ordenados por fecha del mas cercano al mas lejano
@@ -128,6 +129,32 @@ export default function DashboardView() {
       </div>
       <div className="mb-[24px] text-[13px] text-ink-3">
         {d.portfolioSub.replace("{company}", companyName)}
+      </div>
+      <LendyChecklist />
+      <section className="sticky top-[68px] z-10 mb-4 rounded-xl border border-rule bg-surface p-4 shadow-card">
+        <h2 className="mb-2 text-[14px] font-extrabold text-ink">{t.uiV13.todoTitle}</h2>
+        <ul className="grid gap-2 sm:grid-cols-2">
+          {t.uiV13.todos.map((item) => (
+            <li key={item.href}>
+              <Link href={item.href} className="text-[13px] font-semibold text-accent no-underline hover:underline">{item.label}</Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-3">
+        {[
+          { label: t.uiV13.cards.pitched, value: String(newDealsCount), href: "/lenderDashboard/browse-deals" },
+          { label: t.uiV13.cards.payments, value: String(upcomingPayments.length), href: "/lenderDashboard/payments" },
+          { label: t.uiV13.cards.entities, value: String(lenderData?.lenderCompanies?.length ?? 0), href: "/lenderDashboard/entities" },
+          { label: t.uiV13.cards.identity, value: t.uiV13.cards.open, href: "/lenderDashboard/verification" },
+          { label: t.uiV13.cards.refi, value: t.uiV13.cards.empty, href: "/lenderDashboard/browse-deals" },
+          { label: t.uiV13.cards.week, value: t.uiV13.cards.empty, href: "/lenderDashboard/payments" },
+        ].map((card) => (
+          <Link key={card.label} href={card.href} className="rounded-xl border border-rule bg-surface p-3 no-underline">
+            <div className="text-[11px] font-bold uppercase tracking-wide text-ink-3">{card.label}</div>
+            <div className="mt-1 text-[13px] font-bold text-ink">{card.value}</div>
+          </Link>
+        ))}
       </div>
 
       <div className="mb-[24px] grid grid-cols-2 lg:grid-cols-4 gap-[14px]">
@@ -166,7 +193,7 @@ export default function DashboardView() {
           <div className="text-[24px] font-[800] tracking-[-0.5px] text-amber">
             {maturingContracts.length}
           </div>
-          <div className="mt-[3px] text-[11px] text-ink-3">{isEs ? "En menos de 35 dias" : "Within 35 days"}</div>
+          <div className="mt-[3px] text-[11px] text-ink-3">{t.uiV13.loans.headsUp}</div>
         </div>
       </div>
 

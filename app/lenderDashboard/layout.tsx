@@ -274,6 +274,10 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
           <div className="px-4 md:px-[20px] pb-2 md:pb-[8px] pt-2 md:pt-[16px] text-[10px] md:text-[11px] font-[700] uppercase tracking-[0.8px] text-ink-3 md:max-lg:hidden">
             {sb.menu}
           </div>
+          <div className="mx-4 mb-3 rounded-full bg-accent-soft px-3 py-1 text-center text-[11px] font-bold text-accent md:max-lg:mx-1 md:max-lg:px-1 md:max-lg:text-[9px]">
+            <span className="md:max-lg:sr-only">{t.uiV13.planChip}</span>
+            <span className="hidden md:max-lg:inline" aria-hidden>$0</span>
+          </div>
           {!isVerified && (
             <Link href="/lenderDashboard/verification" title={sb.verifyMsg} className={`flex items-center gap-[10px] mx-4 md:max-lg:mx-auto md:max-lg:justify-center md:max-lg:px-2 md:mx-[14px] mb-3 md:mb-[12px] rounded-[6px] px-3 md:px-[12px] py-2 md:py-[10px] text-[12px] md:text-[13px] font-[700] text-amber bg-amber-soft border border-amber transition-all hover:bg-amber-soft ${pathname.includes("verification") ? "bg-amber-soft shadow-sm" : "animate-pulse shadow-sm"}`}>
               <svg width="18" height="18" viewBox="0 0 16 16" fill="none" className="shrink-0"><path d="M8 1.5L1.5 13h13L8 1.5z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/><path d="M8 6v3M8 11v.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg>
@@ -301,14 +305,10 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
             <Users size={18} aria-hidden className={`shrink-0 ${pathname.includes("contacts") ? "opacity-100" : "opacity-50"}`} />
             <span className={lbl}>{sb.contacts}</span>
           </Link>
-          {/* Documents: todavia no hay pagina del lender; se muestra deshabilitado */}
-          <div aria-disabled="true" title={`${sb.documents} · ${sb.comingSoon}`} className={`${navItemBase} cursor-not-allowed items-start opacity-60 hover:bg-transparent hover:text-ink-2 md:max-lg:items-center`}>
-            <FolderOpen size={18} aria-hidden className="mt-[1px] shrink-0 opacity-50 md:max-lg:mt-0" />
-            <span className="flex min-w-0 flex-col items-start gap-1 md:max-lg:sr-only">
-              <span>{sb.documents}</span>
-              <span className="rounded-full border border-rule-strong bg-surface px-2 py-0.5 text-[10px] font-bold text-ink-2">{sb.comingSoon}</span>
-            </span>
-          </div>
+          <Link title={sb.documents} href="/lenderDashboard/documents" aria-current={pathname.includes("documents") ? "page" : undefined} className={`${navItemBase} ${pathname.includes("documents") ? navItemActive : ""}`}>
+            <FolderOpen size={18} aria-hidden className={`shrink-0 ${pathname.includes("documents") ? "opacity-100" : "opacity-50"}`} />
+            <span className={lbl}>{sb.documents}</span>
+          </Link>
           <Link title={sb.settings} href="/lenderDashboard/settings" aria-current={pathname.includes("settings") ? "page" : undefined} className={`${navItemBase} ${pathname.includes("settings") ? navItemActive : ""}`}>
             <Settings size={18} aria-hidden className={`shrink-0 ${pathname.includes("settings") ? "opacity-100" : "opacity-50"}`} />
             <span className={lbl}>{sb.settings}</span>
@@ -319,11 +319,10 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
             <span aria-hidden className="hidden text-[18px] leading-none md:max-lg:inline">👊</span>
             <span className={lbl}>{sb.reviewDeals} <span aria-hidden>👊</span></span>
           </Link>
-          {/* Invite a Borrower: no existe todavia un flujo de invitacion para el lender */}
-          <div aria-disabled="true" title={`${sb.inviteBorrower} · ${sb.comingSoon}`} className="mx-4 md:mx-[14px] mt-3 flex cursor-not-allowed flex-col items-center justify-center gap-1.5 rounded-[7px] border-[1.5px] border-rule p-[8px] text-center font-sans text-[13px] font-[600] text-ink-3 md:max-lg:mx-auto md:max-lg:h-11 md:max-lg:w-11 md:max-lg:shrink-0 md:max-lg:p-0">
-            <span className="flex items-center gap-2"><UserPlus size={16} aria-hidden className="shrink-0 md:max-lg:h-[18px] md:max-lg:w-[18px]" /><span className={lbl}>{sb.inviteBorrower}</span></span>
-            <span className="shrink-0 rounded-full border border-rule-strong bg-surface px-2 py-0.5 text-[10px] font-bold text-ink-2 md:max-lg:sr-only">{sb.comingSoon}</span>
-          </div>
+          <Link href="/lenderDashboard/invite" title={sb.inviteBorrower} className="mx-4 md:mx-[14px] mt-3 flex items-center justify-center gap-2 rounded-[7px] border-[1.5px] border-rule p-[8px] text-center font-sans text-[13px] font-[600] text-ink no-underline hover:border-accent md:max-lg:mx-auto md:max-lg:h-11 md:max-lg:w-11 md:max-lg:p-0">
+            <UserPlus size={16} aria-hidden className="shrink-0 md:max-lg:h-[18px] md:max-lg:w-[18px]" />
+            <span className={lbl}>{sb.inviteBorrower}</span>
+          </Link>
 
           {/* Pie del menu */}
           <div className="mt-4 flex flex-col border-t border-rule pt-3 md:mt-auto">
@@ -335,21 +334,14 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
               <Building2 size={18} aria-hidden className={`shrink-0 ${pathname.includes("entities") ? "opacity-100" : "opacity-50"}`} />
               <span className={lbl}>{sb.entities}</span>
             </Link>
-            {/* Support y Ask Lendy: sin pagina todavia */}
-            <div aria-disabled="true" title={`${sb.support} · ${sb.comingSoon}`} className={`${navItemBase} cursor-not-allowed items-start opacity-60 hover:bg-transparent hover:text-ink-2 md:max-lg:items-center`}>
-              <LifeBuoy size={18} aria-hidden className="mt-[1px] shrink-0 opacity-50 md:max-lg:mt-0" />
-              <span className="flex min-w-0 flex-col items-start gap-1 md:max-lg:sr-only">
-                <span>{sb.support}</span>
-                <span className="rounded-full border border-rule-strong bg-surface px-2 py-0.5 text-[10px] font-bold text-ink-2">{sb.comingSoon}</span>
-              </span>
-            </div>
-            <div aria-disabled="true" title={`${sb.askLendy} · ${sb.comingSoon}`} className={`${navItemBase} cursor-not-allowed items-start opacity-60 hover:bg-transparent hover:text-ink-2 md:max-lg:items-center`}>
-              <CircleHelp size={18} aria-hidden className="mt-[1px] shrink-0 opacity-50 md:max-lg:mt-0" />
-              <span className="flex min-w-0 flex-col items-start gap-1 md:max-lg:sr-only">
-                <span>{sb.askLendy}</span>
-                <span className="rounded-full border border-rule-strong bg-surface px-2 py-0.5 text-[10px] font-bold text-ink-2">{sb.comingSoon}</span>
-              </span>
-            </div>
+            <Link title={sb.support} href="/lenderDashboard/support" aria-current={pathname.includes("support") ? "page" : undefined} className={`${navItemBase} ${pathname.includes("support") ? navItemActive : ""}`}>
+              <LifeBuoy size={18} aria-hidden className={`shrink-0 ${pathname.includes("support") ? "opacity-100" : "opacity-50"}`} />
+              <span className={lbl}>{sb.support}</span>
+            </Link>
+            <Link title={sb.askLendy} href="/lenderDashboard/ask-lendy" aria-current={pathname.includes("ask-lendy") ? "page" : undefined} className={`${navItemBase} ${pathname.includes("ask-lendy") ? navItemActive : ""}`}>
+              <CircleHelp size={18} aria-hidden className={`shrink-0 ${pathname.includes("ask-lendy") ? "opacity-100" : "opacity-50"}`} />
+              <span className={lbl}>{sb.askLendy}</span>
+            </Link>
           </div>
         </nav>
         {/* MAIN CONTENT */}

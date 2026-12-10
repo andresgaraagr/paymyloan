@@ -59,6 +59,7 @@ export default function EntitiesView() {
       <div className="mb-[16px] text-[20px] font-[800] tracking-[-0.3px] text-ink">
         {title}
       </div>
+      <p className="mb-4 text-[13px] text-ink-3">{t.uiV13.entitiesNote}</p>
 
       {/* Componente para crear nuevas entidades */}
       <EntityCreation onSuccess={fetchEntities} />
