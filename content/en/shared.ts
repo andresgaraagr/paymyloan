@@ -420,6 +420,7 @@ export const shared: typeof Es = {
     LENDER_HAS_ACTIVE_CONTRACTS: "This can't be done while there are active contracts.",
     SELF_LENDING_NOT_ALLOWED: "You can't make an offer on your own request.",
     LOAN_REQUEST_ALREADY_MATCHED: "This request already has a lender.",
+    LOAN_REQUEST_NOT_DELETABLE: "This deal can no longer be deleted.",
     LOAN_REQUEST_NOT_PUBLISHED: "This request is no longer published.",
     QUOTE_NOT_SUBMITTED: "This offer can no longer be changed.",
     AWAITING_LENDER_REPLY: "Wait for the lender to answer your counteroffer.",

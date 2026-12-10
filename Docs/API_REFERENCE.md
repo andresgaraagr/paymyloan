@@ -1728,6 +1728,15 @@ Propios. `PATCH` (incluye `property`) solo mientras `status=DRAFT`.
 - **Errores**: `400 VALIDATION_ERROR`/`INVALID_JSON` · `401`/`403` · `404 NOT_FOUND` · `409 LOAN_REQUEST_NOT_PUBLISHED` (sigue en `DRAFT`).
 - No hay riesgo de validar un monto que luego cambie: `rehabAmount` solo se edita en `DRAFT`.
 
+### `DELETE /api/borrowers/me/loan-requests/:id` (`D-DEL-1`)
+
+**¿Para qué sirve?** Que el Deudor elimine su deal mientras no haya aceptado una oferta.
+
+- **Auth**: Autenticado, rol `BORROWER`, dueño de la solicitud.
+- Solo desde `DRAFT` o `PUBLISHED`. Borrado **lógico** (`deletedAt`, A-5): queda en `WITHDRAWN`, las `LoanQuote` `SUBMITTED` pasan a `DECLINED` y deja de aparecer para el Deudor y el marketplace. Sus documentos ya no son accesibles (salvo para el Admin).
+- **Response `200`**: `data` = `{ "deleted": true }`. Audit log `LOAN_REQUEST_DELETED`.
+- **Errores**: `401`/`403` · `404 NOT_FOUND` (ajena o ya eliminada) · `409 LOAN_REQUEST_NOT_DELETABLE` (oferta ya aceptada, retirada o expirada).
+
 ### `POST /api/borrowers/me/loan-requests/:id/targets` / `DELETE .../targets/:lenderCompanyId`
 
 **¿Para qué sirve?** Invitar puntualmente a Lenders específicos a cotizar una solicitud — útil tanto para una solicitud `PRIVATE` (que si no, nadie la ve) como para "avisarle" a un Lender de confianza sobre una `PUBLIC` que igual es visible para todos.

@@ -137,6 +137,24 @@ export default function DealView() {
     }
   };
 
+  const handleDelete = async () => {
+    const ok = await confirm({
+      title: isEs ? "Eliminar trato" : "Delete deal",
+      message: isEs ? "Se eliminará esta solicitud y se declinarán las ofertas recibidas. No se puede deshacer." : "This request will be deleted and any offers received will be declined. This cannot be undone.",
+      confirmLabel: isEs ? "Eliminar" : "Delete",
+      danger: true,
+    });
+    if (!ok) return;
+    try {
+      await api(`${API_ROUTES.borrowers.meLoanRequests}/${id}`, { method: "DELETE" });
+      notify("success", isEs ? "Trato eliminado" : "Deal deleted");
+      router.push("/borrowerDashboard/deals");
+    } catch (error) {
+      notify("error", apiErrorMessage(t.apiErrors, error));
+      setReloadKey((k) => k + 1); // pudo cambiar de estado
+    }
+  };
+
   const formatCurrency = (val: any) => {
     const num = parseFloat(val);
     if (isNaN(num)) return "$0";
@@ -269,6 +287,12 @@ export default function DealView() {
                     <span className="font-semibold text-ink">{isEs ? "Tu Entidad (Verificada)" : "Your Entity (Verified)"}</span> • LLC • {prop.state || "TN"}
                   </div>
                 </div>
+
+                {(deal.status === "DRAFT" || deal.status === "PUBLISHED") && (
+                  <button type="button" onClick={handleDelete} className="mt-4 rounded-lg border border-crit px-4 py-2 text-[12px] font-bold text-crit transition-colors hover:bg-crit hover:text-white cursor-pointer">
+                    {isEs ? "Eliminar trato" : "Delete deal"}
+                  </button>
+                )}
               </div>
 
             </div>

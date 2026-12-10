@@ -418,6 +418,7 @@ export const shared = {
     LENDER_HAS_ACTIVE_CONTRACTS: "No se puede completar: hay contratos activos.",
     SELF_LENDING_NOT_ALLOWED: "No puedes ofertar en tu propia solicitud.",
     LOAN_REQUEST_ALREADY_MATCHED: "Esta solicitud ya tiene un prestamista asignado.",
+    LOAN_REQUEST_NOT_DELETABLE: "Este trato ya no se puede eliminar.",
     LOAN_REQUEST_NOT_PUBLISHED: "Esta solicitud ya no está publicada.",
     QUOTE_NOT_SUBMITTED: "Esta oferta ya no admite cambios.",
     AWAITING_LENDER_REPLY: "Espera a que el prestamista responda tu contraoferta.",
