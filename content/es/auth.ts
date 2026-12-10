@@ -115,7 +115,7 @@ export const auth = {
     lender: {
       title: "Correo confirmado",
       sub: "Tu cuenta de prestamista esta activa. Explora tratos y pon tu capital a trabajar.",
-      badge: "Prestar en PayMyLoan es siempre gratis.",
+      badge: "Prestar en PayMyLoan no tiene costo mensual actual.",
       nextTitle: "Tus siguientes pasos",
       steps: [
         { title: "Configura tus preferencias", desc: "mercados, tipos de trato, rango de tasas, LTV maximo" },

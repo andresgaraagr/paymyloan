@@ -117,7 +117,7 @@ export const auth: typeof Es = {
     lender: {
       title: "Email confirmed",
       sub: "Your free lender account is active. Browse deals and start putting your capital to work.",
-      badge: "Lending on PayMyLoan is always free.",
+      badge: "Lending on PayMyLoan has No Current Monthly Cost.",
       nextTitle: "Your next steps",
       steps: [
         { title: "Set your lending preferences", desc: "markets, deal types, rate range, max LTV" },

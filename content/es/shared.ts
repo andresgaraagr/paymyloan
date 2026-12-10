@@ -323,7 +323,7 @@ export const shared = {
     footer: { feedback: "Enviar comentarios", shortcuts: "Atajos de teclado", privacy: "Aviso de privacidad", terms: "Términos de servicio" }
   },
 
-  billing: { bannerTitle: "Prueba Gratuita", bannerText: "Te quedan 3 días de tu prueba gratuita de 7 días.", bannerCta: "Activar Suscripción", title: "Suscripción Mensual", subtitle: "Para continuar usando PayMyLoan.ai como prestatario, activa tu suscripción de $9/mes.", planName: "Plan Prestatario Activo", planPrice: "$9.00 / mes", cardLabel: "Información de Tarjeta (Stripe)", payBtn: "Suscribirse por $9/mes", processing: "Procesando...", secureNote: "Pagos procesados de forma segura por Stripe. Puedes cancelar en cualquier momento." },
+  billing: { bannerTitle: "Plan Starter", bannerText: "{starterMonthly}/mes hasta tu primer pitch, luego {subPrice}/mes.", bannerCta: "Activar Suscripción", title: "Suscripción Mensual", subtitle: "Para seguir usando PayMyLoan.ai como prestatario, el plan es {starterMonthly}/mes hasta tu primer pitch y luego {subPrice}/mes.", planName: "Plan Prestatario Activo", planPrice: "{subPrice} / mes", cardLabel: "Información de Tarjeta (Stripe)", payBtn: "Suscribirse", processing: "Procesando...", secureNote: "Pagos procesados de forma segura por Stripe. Puedes cancelar en cualquier momento." },
 
   notifications: { title: "Notificaciones", empty: "No tienes notificaciones nuevas.", markRead: "Marcar todas como leídas" },
 

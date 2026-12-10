@@ -223,7 +223,7 @@ landingNav: { lenders: "For Lenders", borrowers: "For Borrowers", why: "Why PML"
           author: "PayMyLoan.ai — Built for Main Street, Not Wall Street"
         },
         cta: {
-          title: "Lenders are always free on PML.",
+          title: "Lenders have No Current Monthly Cost.",
           subtitle: "No monthly fees. No hidden costs. Just returns — and a platform that works as hard as you do.",
           btnGhost: "Browse open deals",
           btnPrimary: "Create free account →"
@@ -330,7 +330,7 @@ landingNav: { lenders: "For Lenders", borrowers: "For Borrowers", why: "Why PML"
       ],
       cta: {
           title: "Ready to put your capital to work?",
-          sub: "Lender accounts are always free. Browse deals in under 2 minutes.",
+          sub: "Lender accounts have No Current Monthly Cost. Browse deals in under 2 minutes.",
           btn: "Create free lender account"
         }
     },
@@ -360,7 +360,7 @@ landingNav: { lenders: "For Lenders", borrowers: "For Borrowers", why: "Why PML"
         title1: "Deploy your capital ",
         title2: "faster.",
         body: "Get the 7-point checklist every private lender should run before wiring funds — plus a 5-email course on building a system that protects your capital and keeps your money working.",
-        proofs: ["Free. No credit card.", "Lenders are always free on PML", "Unsubscribe anytime"]
+        proofs: ["No credit card for lenders.", "Lenders have No Current Monthly Cost", "Unsubscribe anytime"]
       },
       form: {
         title: "Get the checklist",

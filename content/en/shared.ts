@@ -325,7 +325,7 @@ export const shared: typeof Es = {
     footer: { feedback: "Share feedback", shortcuts: "Keyboard shortcuts", privacy: "Privacy policy", terms: "Terms of service" }
   },
 
-  billing: { bannerTitle: "Free Trial", bannerText: "You have 3 days left on your 7-day free trial.", bannerCta: "Activate Subscription", title: "Monthly Subscription", subtitle: "To continue using PayMyLoan.ai as a borrower, activate your $9/mo subscription.", planName: "Active Borrower Plan", planPrice: "$9.00 / mo", cardLabel: "Card Information (Stripe)", payBtn: "Subscribe for $9/mo", processing: "Processing...", secureNote: "Payments securely processed by Stripe. Cancel anytime." },
+  billing: { bannerTitle: "Starter plan", bannerText: "{starterMonthly}/mo until your first pitch, then {subPrice}/mo.", bannerCta: "Activate Subscription", title: "Monthly Subscription", subtitle: "To keep using PayMyLoan.ai as a borrower, your plan is {starterMonthly}/mo until your first pitch, then {subPrice}/mo.", planName: "Active Borrower Plan", planPrice: "{subPrice} / mo", cardLabel: "Card Information (Stripe)", payBtn: "Subscribe", processing: "Processing...", secureNote: "Payments securely processed by Stripe. Cancel anytime." },
 
   notifications: { title: "Notifications", empty: "No new notifications.", markRead: "Mark all as read" },
 

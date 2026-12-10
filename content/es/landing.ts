@@ -221,7 +221,7 @@ landingNav: { lenders: "Para Prestamistas", borrowers: "Para Prestatarios", why:
           author: "PayMyLoan.ai — Construido para Main Street, no Wall Street"
         },
         cta: {
-          title: "Los prestamistas usan PML gratis siempre.",
+          title: "Los prestamistas no tienen costo mensual actual.",
           subtitle: "Sin tarifas mensuales. Sin costos ocultos. Solo retornos y una plataforma que trabaja tan duro como tú.",
           btnGhost: "Explorar tratos",
           btnPrimary: "Crear cuenta gratis →"
@@ -348,7 +348,7 @@ landingNav: { lenders: "Para Prestamistas", borrowers: "Para Prestatarios", why:
       ],
       cta: { 
         title: "¿Listo para poner tu capital a trabajar?", 
-        sub: "Las cuentas de prestamista siempre son gratis. Explora tratos en menos de 2 minutos.", 
+        sub: "Las cuentas de prestamista no tienen costo mensual actual. Explora tratos en menos de 2 minutos.", 
         btn: "Crear cuenta gratis de prestamista" 
       }
     },
@@ -358,7 +358,7 @@ landingNav: { lenders: "Para Prestamistas", borrowers: "Para Prestatarios", why:
         title1: "Despliega tu capital ",
         title2: "más rápido.",
         body: "Obtén la checklist de 7 puntos que todo prestamista privado debe revisar antes de transferir fondos — además de un curso de 5 correos sobre cómo construir un sistema que proteja tu capital y lo mantenga trabajando.",
-        proofs: ["Gratis. Sin tarjeta de crédito.", "PML siempre es gratis para prestamistas", "Cancela tu suscripción en cualquier momento"]
+        proofs: ["Sin tarjeta para prestamistas.", "Los prestamistas no tienen costo mensual actual", "Cancela tu suscripción en cualquier momento"]
       },
       form: {
         title: "Obtén la checklist",
