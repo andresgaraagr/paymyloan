@@ -223,7 +223,7 @@ export const borrower = {
     selectedBadge: "{type} seleccionado",
     validation: {
       propertyRequired: "Completa dirección, ciudad, estado y código postal para continuar.",
-      loanRequired: "Ingresa un monto de préstamo válido para continuar."
+      loanRequired: "Ingresa el precio de compra o el costo de remodelación para continuar."
     },
     title: "Publicar un trato",
     subtitle: "Publica tu solicitud de préstamo y deja que los prestamistas compitan por tu trato.",
@@ -271,7 +271,7 @@ export const borrower = {
       sub: "Tus números ayudan a los prestamistas a evaluar el trato rápidamente.",
       purchasePrice: "Precio de compra",
       loanAmount: "Monto solicitado",
-      loanHint: "Monto que necesitas del prestamista.",
+      loanHint: "Se calcula solo: precio de compra + remodelación.",
       arv: "Valor estimado (ARV)",
       arvHint: "Valor estimado después de todas las reparaciones.",
       rehab: "Costo estimado de remodelación",

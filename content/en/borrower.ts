@@ -225,7 +225,7 @@ export const borrower: typeof Es = {
     selectedBadge: "{type} selected",
     validation: {
       propertyRequired: "Please complete address, city, state, and ZIP code to continue.",
-      loanRequired: "Please enter a valid loan amount to continue."
+      loanRequired: "Enter the purchase price or the rehab cost to continue."
     },
     title: "Post a Deal",
     subtitle: "Post your loan request and let lenders compete for your deal.",
@@ -273,7 +273,7 @@ export const borrower: typeof Es = {
       sub: "Enter your numbers. We'll estimate your monthly cost.",
       purchasePrice: "Purchase price",
       loanAmount: "Loan amount requested",
-      loanHint: "Amount you need from the lender.",
+      loanHint: "Calculated automatically: purchase price + rehab.",
       arv: "After repair value (ARV)",
       arvHint: "Estimated value after all work is done.",
       rehab: "Estimated rehab cost",

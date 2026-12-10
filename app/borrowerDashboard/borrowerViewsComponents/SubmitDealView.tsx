@@ -44,7 +44,6 @@ export default function SubmitDealView() {
     condition: 1,
     description: "",
     purchasePrice: "",
-    loanAmount: "",
     arv: "",
     rehab: "",
     term: 2,
@@ -294,9 +293,9 @@ export default function SubmitDealView() {
   // Cálculos en vivo (Live Calc y LTV)
   const parseNum = (val: string) => parseFloat(val.replace(/[^0-9.]/g, "")) || 0;
   const numPurchase = parseNum(formData.purchasePrice);
-  const numLoan = parseNum(formData.loanAmount);
   const numArv = parseNum(formData.arv);
   const numRehab = parseNum(formData.rehab);
+  const numLoan = numPurchase + numRehab; // monto solicitado: se autollena, no se edita
 
   const ltv = numArv > 0 ? Math.round((numLoan / numArv) * 100) : 0;
   const selectedRate = RATE_VALUES[formData.rate] ?? 12;
@@ -674,13 +673,12 @@ export default function SubmitDealView() {
                     </div>
                   </div>
                   <div>
-                    <label className={LABEL}>{sd.financials.loanAmount}</label>
-                    <div className={EXAMPLE}>{lang === "es" ? "Ej. 110,000" : "e.g. 110,000"}</div>
+                    <label className={LABEL}>{sd.financials.rehab}</label>
+                    <div className={EXAMPLE}>{lang === "es" ? "Ej. 30,000" : "e.g. 30,000"}</div>
                     <div className="relative">
                       <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[14px] text-ink-3">$</span>
-                      <input type="text" value={formData.loanAmount} onChange={(e) => updateField("loanAmount", e.target.value)} className={`${INPUT} pl-7`} />
+                      <input type="text" value={formData.rehab} onChange={(e) => updateField("rehab", e.target.value)} className={`${INPUT} pl-7`} />
                     </div>
-                    <div className="mt-1 text-[11px] text-ink-3">{sd.financials.loanHint}</div>
                   </div>
                 </div>
 
@@ -695,12 +693,13 @@ export default function SubmitDealView() {
                     <div className="mt-1 text-[11px] text-ink-3">{sd.financials.arvHint}</div>
                   </div>
                   <div>
-                    <label className={LABEL}>{sd.financials.rehab}</label>
-                    <div className={EXAMPLE}>{lang === "es" ? "Ej. 30,000" : "e.g. 30,000"}</div>
+                    <label className={LABEL}>{sd.financials.loanAmount}</label>
+                    <div className={EXAMPLE}>{lang === "es" ? "Ej. 110,000" : "e.g. 110,000"}</div>
                     <div className="relative">
                       <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[14px] text-ink-3">$</span>
-                      <input type="text" value={formData.rehab} onChange={(e) => updateField("rehab", e.target.value)} className={`${INPUT} pl-7`} />
+                      <input type="text" readOnly value={numLoan > 0 ? numLoan.toLocaleString("en-US") : ""} className={`${INPUT} pl-7 cursor-default !bg-surface-2`} />
                     </div>
+                    <div className="mt-1 text-[11px] text-ink-3">{sd.financials.loanHint}</div>
                   </div>
                 </div>
 
