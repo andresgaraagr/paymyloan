@@ -649,6 +649,11 @@ export default function SubmitDealView() {
                 ></textarea>
               </div>
 
+              <div className="mt-4">
+                <label className={LABEL}>{sd.review.photosTitle}</label>
+                <FileDropzone files={files} onChange={setFiles} isEs={lang === "es"} disabled={isSubmitting} />
+              </div>
+
             </div>
           </div>
 
@@ -823,9 +828,13 @@ export default function SubmitDealView() {
                     <span className="text-[13px] text-ink-3">{sd.review.type}</span>
                     <span className="text-[13px] font-semibold text-ink">{sd.property.propTypes[formData.propertyType]}</span>
                   </div>
-                  <div className="flex items-center justify-between py-2">
+                  <div className="flex items-center justify-between border-b border-surface-2 py-2">
                     <span className="text-[13px] text-ink-3">{sd.review.condition}</span>
                     <span className="text-[13px] font-semibold text-ink">{sd.property.conditions[formData.condition]}</span>
+                  </div>
+                  <div className="flex items-center justify-between py-2">
+                    <span className="text-[13px] text-ink-3">{sd.review.photosTitle}</span>
+                    <span className="text-[13px] font-semibold text-ink">{files.length} <span className="ml-2 cursor-pointer text-[11px] font-semibold text-accent hover:underline" onClick={() => setStep(2)}>{sd.review.edit}</span></span>
                   </div>
                 </div>
 
@@ -875,12 +884,6 @@ export default function SubmitDealView() {
                     <span className="text-[13px] text-ink-3">{sd.review.verification}</span>
                     <span className="text-[13px] font-semibold text-amber">{sd.review.unverified}</span>
                   </div>
-                </div>
-                <div className="mb-5">
-                  <div className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.7px] text-ink-3">
-                    {sd.review.photosTitle}
-                  </div>
-                  <FileDropzone files={files} onChange={setFiles} isEs={lang === "es"} disabled={isSubmitting} />
                 </div>
                 {postError && <FormMessage type="error" className="mb-3">{postError}</FormMessage>}
                 <button 
