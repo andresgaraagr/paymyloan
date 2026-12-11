@@ -362,7 +362,12 @@ function ContractDetailContent() {
             <p className="mt-[4px] text-[14px] text-ink-3">{cd.subtitle}</p>
           </div>
           <div className="flex flex-wrap gap-3">
-            {isPendingContract && contract.currentTerms?.status === "DRAFT" && (
+            {/* Un solo boton de carta: emitir mientras los terminos son borrador, luego ver el PDF */}
+            {contract.currentTerms?.status !== "DRAFT" ? (
+            <Link href={`/lenderDashboard/contracts/${contract.id}/commitment-doc`} className="inline-flex items-center justify-center rounded-lg border border-accent bg-accent-soft px-4 py-2 text-sm font-bold text-accent transition-colors hover:opacity-80">
+              {t.commitmentLetter.title}
+            </Link>
+            ) : isPendingContract && (
             <Link href={`/lenderDashboard/contracts/${contract.id}/issue-commitment`} className="inline-flex items-center justify-center rounded-lg border border-accent bg-accent-soft px-4 py-2 text-sm font-bold text-accent transition-colors hover:opacity-80">
               {t.issueCommitment.title}
             </Link>
@@ -372,10 +377,6 @@ function ContractDetailContent() {
                 {lang === "es" ? "Reenviar al borrower" : "Resend to borrower"}
               </button>
             )}
-            {/* Este boton lleva a la vista del PDF */}
-            <Link href={`/lenderDashboard/contracts/${contract.id}/commitment-doc`} className="inline-flex items-center justify-center rounded-lg border border-accent bg-accent-soft px-4 py-2 text-sm font-bold text-accent transition-colors hover:opacity-80">
-              {t.commitmentLetter.title}
-            </Link>
             {!isPendingContract && (
               <>
             <Link href={`/lenderDashboard/contracts/${contract.id}/payoff`} className="inline-flex items-center justify-center rounded-lg bg-accent px-4 py-2 text-sm font-bold text-accent-ink transition-opacity hover:opacity-90">
