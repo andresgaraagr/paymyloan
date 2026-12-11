@@ -182,7 +182,7 @@ export default function BorrowerAchSetupView() {
           {isEs ? "Esto es exactamente qué se cobrará y cuándo" : "Here's exactly what gets pulled and when"}
         </div>
         <div className="mb-[24px] text-[13px] text-ink-3">
-          {isEs ? "Pagos de solo interés. Tu saldo de capital debe pagarse en su totalidad al vencimiento." : "Interest only payments. Your principal balance is due in full at maturity."}
+          {isEs ? "Cada pago incluye el interés más una parte del capital." : "Each payment includes interest plus part of the principal."}
         </div>
 
         <div className="mb-[20px] rounded-[10px] border border-rule bg-surface-2 p-[20px_24px]">
@@ -202,7 +202,7 @@ export default function BorrowerAchSetupView() {
             <span className="font-[700] text-ink">{term} {isEs ? "meses" : "months"}</span>
           </div>
           <div className="flex justify-between py-[6px] text-[13px] font-[800] text-accent">
-            <span className="">{isEs ? "Pago mensual (IO)" : "Monthly IO payment"}</span>
+            <span className="">{isEs ? "Pago mensual" : "Monthly payment"}</span>
             <span className="">{formatCurrency(monthlyPayment)}</span>
           </div>
         </div>

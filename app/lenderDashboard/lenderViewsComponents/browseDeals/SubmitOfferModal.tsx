@@ -129,7 +129,7 @@ export default function SubmitOfferModal({ isOpen, onClose, dealId, requestedAmo
   const monthlyPmt = Math.round(
     structure === "AMORTIZED" && mr > 0
       ? (loanAmountParsed * mr) / (1 - Math.pow(1 + mr, -termMonths))
-      : structure === "AMORTIZED" ? loanAmountParsed / termMonths : loanAmountParsed * mr,
+      : structure === "AMORTIZED" ? loanAmountParsed / termMonths : loanAmountParsed * mr + loanAmountParsed / termMonths,
   );
   const formatCurrency = (val: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 0 }).format(val);
 
@@ -192,7 +192,7 @@ export default function SubmitOfferModal({ isOpen, onClose, dealId, requestedAmo
             <label className="mb-1 block text-[11px] font-bold uppercase tracking-[0.5px] text-ink-2">{isEs ? "Estructura" : "Structure"}</label>
             <select value={structure} onChange={(e) => setStructure(e.target.value as "INTEREST_ONLY" | "AMORTIZED")} className="w-full rounded-md border border-rule px-3 py-2 text-[13px] text-ink outline-none transition-colors focus:border-accent bg-white cursor-pointer">
               <option value="AMORTIZED">{isEs ? "Amortizado (capital + interés)" : "Amortized (principal + interest)"}</option>
-              <option value="INTEREST_ONLY">{isEs ? "Solo interés (capital al final)" : "Interest only (principal at end)"}</option>
+              <option value="INTEREST_ONLY">{isEs ? "Solo interés (+ capital en partes iguales)" : "Interest only (+ equal principal payments)"}</option>
             </select>
           </div>
 

@@ -154,9 +154,9 @@ function MarketplaceDetailContent() {
   const loanAmountForm = parseInt(loanRaw.replace(/[^0-9]/g, "")) || requestedNum;
   const rateForm = parseFloat(rateStr) || 12;
   const mr = rateForm / 100 / 12;
-  const monthlyPmt = Math.round(structure === "AMORTIZED" ? (loanAmountForm * mr) / (1 - Math.pow(1 + mr, -termMonths)) : loanAmountForm * mr);
+  const monthlyPmt = Math.round(structure === "AMORTIZED" ? (loanAmountForm * mr) / (1 - Math.pow(1 + mr, -termMonths)) : loanAmountForm * mr + loanAmountForm / termMonths);
   const pointsCost = Math.round(loanAmountForm * (pointsVal / 100));
-  const totalInterest = (monthlyPmt * termMonths) + pointsCost;
+  const totalInterest = (monthlyPmt * termMonths) - loanAmountForm + pointsCost;
 
   const isAddressHidden = !deal.property?.addressLine1;
   const displayAddress = deal.property?.addressLine1 || (isEs ? "Dirección oculta" : "Address shielded");

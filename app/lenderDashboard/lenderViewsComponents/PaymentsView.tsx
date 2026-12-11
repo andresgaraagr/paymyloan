@@ -242,7 +242,6 @@ export default function PaymentsView() {
             <div className="rounded-[10px] border border-[#e6ebf1] bg-white p-[14px_16px]">
               <div className="mb-[4px] text-[10px] font-[700] uppercase tracking-[0.5px] text-[#aab7c4]">{isEs ? "Pago mensual" : "Monthly payment"}</div>
               <div className="text-[18px] font-[800] text-[#635bff]">{formatCurrency(totalMonthly)}</div>
-              <div className="mt-[2px] text-[10px] text-[#aab7c4]">{isEs ? "Solo interes" : "Interest only"}</div>
             </div>
             <div className="rounded-[10px] border border-[#e6ebf1] bg-white p-[14px_16px]">
               <div className="mb-[4px] text-[10px] font-[700] uppercase tracking-[0.5px] text-[#aab7c4]">Per diem</div>
