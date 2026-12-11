@@ -263,7 +263,7 @@ if (isLoading) {
 
         {contract.status === "PENDING_ACCEPTANCE" && contract.currentTerms?.status === "ACCEPTED" && (
           <p className="mb-6 rounded-xl border border-accent bg-accent-soft p-5 text-sm font-bold text-accent">
-            {lang === "es" ? "Aceptaste los términos. El contrato se activará cuando el lender autorice los documentos." : "You accepted the terms. The contract becomes active once the lender authorizes the documents."}
+            {lang === "es" ? "Aceptaste los términos. El contrato quedará activo cuando los tres documentos estén firmados." : "You accepted the terms. The contract becomes active once all three documents are signed."}
           </p>
         )}
         {contract.status === "PENDING_ACCEPTANCE" && contract.currentTerms?.status !== "ACCEPTED" && (

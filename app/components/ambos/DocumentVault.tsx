@@ -90,7 +90,7 @@ export default function DocumentVault({ contractId, loanRequestId, canConfirm = 
     const question = doc.requiresSignature
       ? es ? `¿Confirmar que "${doc.originalFileName}" ya está firmado?` : `Confirm "${doc.originalFileName}" is signed?`
       : es ? `¿Autorizar "${doc.originalFileName}"?` : `Authorize "${doc.originalFileName}"?`;
-    if (!confirm(`${question} ${es ? "No se podrá reemplazar ni eliminar." : "It can no longer be replaced or deleted."}`)) return;
+    if (!confirm(`${question} ${es ? "No se podrá reemplazar ni eliminar." : "It can no longer be replaced or deleted."} ${es ? "Con los tres documentos firmados el contrato queda activo." : "Once all three documents are signed the contract becomes active."}`)) return;
     run(() => api(API_ROUTES.documents.confirmSignature(doc.id), { method: "POST", body: JSON.stringify({ updatedAt: doc.updatedAt }) }));
   };
 
@@ -163,7 +163,7 @@ export default function DocumentVault({ contractId, loanRequestId, canConfirm = 
                   <td className="px-5 py-4 text-sm">{doc ? new Date(doc.updatedAt).toLocaleDateString(es ? "es-MX" : "en-US") : "—"}</td>
                   <td className="px-5 py-4">
                     {generated ? (
-                      <span className={`${badge} border-amber/30 bg-amber-soft text-amber`}>{dv.status.pending}</span>
+                      <span className={`${badge} border-amber/30 bg-amber-soft text-amber`}>{es ? "Pendiente de firma de ambas partes" : "Pending both signatures"}</span>
                     ) : !doc ? (
                       <span className={`${badge} border-rule text-ink-3`}>{es ? "Sin archivo" : "No file"}</span>
                     ) : doc.signedAt ? (
