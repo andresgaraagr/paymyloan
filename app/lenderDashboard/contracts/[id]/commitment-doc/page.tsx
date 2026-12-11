@@ -2,7 +2,7 @@
 
 import { API_ROUTES } from "@/app/lib/endpoints";
 import { apiFetch } from "@/app/lib/apiFetch";
-import { useParams } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useSite } from "@/app/components/layout/SiteShell";
@@ -77,6 +77,9 @@ function CommitmentLetterDocContent() {
   const contractId = params?.id as string;
   const { t, lang } = useSite();
   const doc = t.commitmentLetterDoc;
+  // El admin ve este mismo documento en su panel.
+  const isAdmin = usePathname().startsWith("/adminDashboard");
+  const contractHref = isAdmin ? `/adminDashboard/deals/${contractId}` : `/lenderDashboard/contracts/${contractId}`;
 
   const [contract, setContract] = useState<ContractData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -198,7 +201,7 @@ function CommitmentLetterDocContent() {
             </div>
           </div>
           <Link 
-            href={contract ? `/lenderDashboard/contracts/${contractId}` : "/lenderDashboard/contracts"} 
+            href={contract ? contractHref : isAdmin ? "/adminDashboard/deals" : "/lenderDashboard/contracts"} 
             className="inline-flex w-full items-center justify-center rounded-lg bg-accent px-5 py-3.5 text-sm font-bold text-accent-ink transition-opacity hover:opacity-90 shadow-sm"
           >
             {contract ? doc.errorState.btnContract : doc.errorState.btnAll}
@@ -244,7 +247,7 @@ function CommitmentLetterDocContent() {
         {/* Top Actions - Ocultos al imprimir */}
       <div className="mb-[16px] flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center print:hidden">
         <div className="flex w-full items-center justify-between sm:w-auto sm:justify-start sm:gap-4">
-            <Link href={`/lenderDashboard/contracts/${contractId}`} className="text-[12px] font-[600] text-[#8898aa] hover:text-[#635bff] transition-colors">
+            <Link href={contractHref} className="text-[12px] font-[600] text-[#8898aa] hover:text-[#635bff] transition-colors">
               &larr; {lang === "es" ? "Volver al contrato" : "Back to contract"}
             </Link>
           </div>

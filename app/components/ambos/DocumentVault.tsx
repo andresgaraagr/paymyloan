@@ -28,11 +28,11 @@ const SLOTS = [
 ];
 
 // onSigned: categorías ya confirmadas (pasar un setter de estado, debe ser estable).
-// canConfirm: solo la vista del lender; el back vuelve a validarlo.
+// canConfirm: vistas del lender y del admin; el back vuelve a validarlo. El admin no manda a firmar (canSend).
 // letterLocked: contrato activo, la carta compromiso ya no se reemplaza ni se elimina.
 // letterHref: vista de la carta compromiso ya generada; esa casilla se firma, no se sube.
 // loanRequestId: si viene, se listan también los documentos subidos al solicitar el préstamo.
-export default function DocumentVault({ contractId, loanRequestId, canConfirm = false, letterLocked = false, letterHref, onSigned }: { contractId: string; loanRequestId?: string; canConfirm?: boolean; letterLocked?: boolean; letterHref?: string; onSigned?: (categories: string[]) => void }) {
+export default function DocumentVault({ contractId, loanRequestId, canConfirm = false, canSend = true, letterLocked = false, letterHref, onSigned }: { contractId: string; loanRequestId?: string; canConfirm?: boolean; canSend?: boolean; letterLocked?: boolean; letterHref?: string; onSigned?: (categories: string[]) => void }) {
   const { t, lang } = useSite();
   const dv = t.documentVault;
   const es = lang === "es";
@@ -186,9 +186,11 @@ export default function DocumentVault({ contractId, loanRequestId, canConfirm = 
                           {canConfirm && (
                             <>
                               {/* Pendiente: firma por GHL (enlace por correo + webhook al firmar). */}
-                              <button disabled className="inline-flex cursor-not-allowed items-center gap-1 text-xs font-bold text-ink-3 opacity-50" title={es ? "Próximamente" : "Coming soon"}>
+                              {canSend && (
+                                <button disabled className="inline-flex cursor-not-allowed items-center gap-1 text-xs font-bold text-ink-3 opacity-50" title={es ? "Próximamente" : "Coming soon"}>
                                 <Send className="h-4 w-4" /> {es ? "Mandar a firmar" : "Send to sign"}
                               </button>
+                              )}
                               {/* Temporal: sin esto no se puede activar el contrato. Quitar cuando exista la firma por GHL. */}
                               {picker(es ? "Subir firmado" : "Upload signed", <UploadCloud className="h-4 w-4" />)}
                             </>
