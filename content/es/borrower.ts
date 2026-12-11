@@ -286,6 +286,26 @@ export const borrower = {
       exitLabel: "Estrategia de salida",
       exits: ["Vender después de rehab", "Refinanciar (BRRRR)", "Rentar y mantener", "Financiamiento de dueño"]
     },
+    exitCosts: {
+      title: "Costos de la estrategia de salida",
+      rentInput: "Renta mensual estimada",
+      missing: {
+        pending: "El cálculo de Refinanciar (BRRRR) todavía está pendiente.",
+        arv: "Ingresa el valor estimado (ARV) para calcular.",
+        rent: "Ingresa la renta mensual estimada para calcular."
+      },
+      rows: {
+        sale: "Venta a valor de mercado (ARV)", purchase: "Precio de compra", rehab: "Remodelación", realtor: "Comisión de agente (6%)", netProfit: "Ganancia neta estimada",
+        rent: "Renta mensual", taxes: "Impuestos mensuales (est.)", insurance: "Seguro mensual (est.)", admin: "Administración", maintenance: "Mantenimiento", netMonthly: "Flujo neto mensual", netAnnual: "Flujo neto anual",
+        downPayment: "Enganche recibido", principalInterest: "Capital e interés mensual", servicing: "Tarifa de servicio", buyerPayment: "Pago mensual del comprador", totalYield: "Rendimiento total"
+      },
+      notes: [
+        "No incluye intereses ni costos de cierre del préstamo.",
+        "",
+        "Impuestos 2% y seguro 0.5% del ARV al año; no incluye el pago del préstamo.",
+        "Venta al ARV con $10,000 de enganche, 12% a 30 años. Impuestos 2% y seguro 0.5% del ARV al año."
+      ]
+    },
     liveCalc: {
       title: "Cálculo en vivo",
       purchase: "Precio de compra",

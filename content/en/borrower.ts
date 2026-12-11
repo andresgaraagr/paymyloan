@@ -288,6 +288,26 @@ export const borrower: typeof Es = {
       exitLabel: "Exit strategy",
       exits: ["Sell after rehab", "Refinance (BRRRR)", "Rent & hold", "Owner finance"]
     },
+    exitCosts: {
+      title: "Exit strategy costs",
+      rentInput: "Estimated monthly rent",
+      missing: {
+        pending: "The Refinance (BRRRR) calculation is still pending.",
+        arv: "Enter the after repair value (ARV) to calculate.",
+        rent: "Enter the estimated monthly rent to calculate."
+      },
+      rows: {
+        sale: "Market sale (ARV)", purchase: "Purchase price", rehab: "Rehab", realtor: "Realtor fee (6%)", netProfit: "Estimated net profit",
+        rent: "Monthly rent", taxes: "Monthly taxes (est.)", insurance: "Monthly insurance (est.)", admin: "Property management", maintenance: "Maintenance", netMonthly: "Monthly net cash flow", netAnnual: "Annual net cash flow",
+        downPayment: "Down payment received", principalInterest: "Monthly principal & interest", servicing: "Servicing fee", buyerPayment: "Buyer's monthly payment", totalYield: "Total yield"
+      },
+      notes: [
+        "Excludes loan interest and closing costs.",
+        "",
+        "Taxes 2% and insurance 0.5% of ARV per year; excludes the loan payment.",
+        "Sale at ARV with $10,000 down, 12% over 30 years. Taxes 2% and insurance 0.5% of ARV per year."
+      ]
+    },
     liveCalc: {
       title: "Live deal snapshot",
       purchase: "Purchase price",

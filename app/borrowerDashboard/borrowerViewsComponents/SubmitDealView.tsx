@@ -9,6 +9,7 @@ import FileDropzone from "@/app/components/ui/FileDropzone";
 import PropertyMap, { loadMaps, type GeocodedAddress } from "@/app/components/ui/PropertyMap";
 import { FormMessage } from "@/app/components/ambos/FormFeedback";
 import { apiErrorMessage, apiErrorFromBody } from "@/app/lib/apiErrors";
+import { exitCosts } from "@/app/lib/exitStrategy";
 
 // Fuera del componente: Date.now() es impuro y react-hooks/purity lo rechaza dentro.
 // Orden = sd.property.propTypes (single, multi 2-4, multi 5+, comercial, terreno).
@@ -48,7 +49,8 @@ export default function SubmitDealView() {
     rehab: "",
     term: 2,
     rate: 1,
-    exitStrategy: 0
+    exitStrategy: 0,
+    rent: ""
   });
 
   // Referencia siempre actualizada para evitar stale closures en llamadas asíncronas
@@ -67,7 +69,7 @@ export default function SubmitDealView() {
   const [lookupTrigger, setLookupTrigger] = useState(0);
   const [fieldStatus, setFieldStatus] = useState<Record<string, "missing" | "filled">>({});
   const MANUAL_FIELDS = ["city", "state", "zip", "beds", "baths", "sqft"] as const;
-  const PROPERTY_RESET_FIELDS = ["city", "state", "zip", "beds", "baths", "sqft", "propertyType", "occupancy", "arv"] as const;
+  const PROPERTY_RESET_FIELDS = ["city", "state", "zip", "beds", "baths", "sqft", "propertyType", "occupancy", "arv", "rent"] as const;
 
   // Funciones de actualización de estado
   const updateField = <K extends keyof typeof formData>(field: K, value: (typeof formData)[K]) => {
@@ -122,6 +124,7 @@ export default function SubmitDealView() {
         ...prev,
         ...nextVals,
         arv: free("arv") ? (d.afterRepairValue ? String(Math.round(d.afterRepairValue)) : "") : prev.arv,
+        rent: free("rent") ? (d.estimatedRent ? String(Math.round(d.estimatedRent)) : "") : prev.rent,
         propertyType: free("propertyType") && d.propertyType ? (PROP_TYPE_IDX[d.propertyType] ?? 0) : prev.propertyType,
         // RentCast solo informa ownerOccupied=true con certeza; false no distingue vacante de inquilino.
         occupancy: free("occupancy") && d.ownerOccupied === true ? 1 : prev.occupancy,
@@ -155,6 +158,7 @@ export default function SubmitDealView() {
         baths: "",
         sqft: "",
         arv: "",
+        rent: "",
         propertyType: 0,
         occupancy: 0,
       }));
@@ -315,6 +319,9 @@ export default function SubmitDealView() {
     return val > 0 ? new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(val) : "—";
   };
 
+  const exit = exitCosts(formData.exitStrategy, { arv: numArv, purchase: numPurchase, rehab: numRehab, rent: parseNum(formData.rent) });
+  const signedCurrency = (val: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(val);
+
   // Navegación con validación por paso
   const handleNext = () => {
     if (step === 2) {
@@ -376,7 +383,11 @@ export default function SubmitDealView() {
 
       // Con archivos: multipart (data + files), todo o nada en el back.
       // Zod rechaza null en opcionales: se omiten las claves vacias
-      const clean = (o: any): any => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== null && v !== "").map(([k, v]) => [k, v && typeof v === "object" ? clean(v) : v]));
+      // Los arreglos (saleComps) se conservan como arreglos.
+      const clean = (o: unknown): unknown =>
+        Array.isArray(o) ? o.map(clean)
+        : o && typeof o === "object" ? Object.fromEntries(Object.entries(o).filter(([, v]) => v !== null && v !== "").map(([k, v]) => [k, clean(v)]))
+        : o;
       const cleanPayload = clean(payload);
       let body: BodyInit = JSON.stringify(cleanPayload);
       if (files.length) {
@@ -747,6 +758,41 @@ export default function SubmitDealView() {
                       </div>
                     ))}
                   </div>
+                </div>
+
+                {/* Costos de la estrategia de salida elegida */}
+                <div className="mb-5 rounded-lg border border-rule bg-surface-2 p-5">
+                  <div className="mb-3 text-[12px] font-bold uppercase tracking-wide text-ink-2">{sd.exitCosts.title}</div>
+                  {formData.exitStrategy === 2 && (
+                    <div className="mb-3">
+                      <label htmlFor="exit-rent" className={LABEL}>{sd.exitCosts.rentInput}</label>
+                      <div className="relative">
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[14px] text-ink-3">$</span>
+                        <input id="exit-rent" type="text" inputMode="decimal" value={formData.rent} onChange={(e) => updateField("rent", e.target.value)} className={`${INPUT} pl-7`} />
+                      </div>
+                    </div>
+                  )}
+                  {exit.missing ? (
+                    <div className="text-[12px] text-ink-3">{sd.exitCosts.missing[exit.missing]}</div>
+                  ) : (
+                    <>
+                      {exit.rows.map(([key, value]) => (
+                        <div key={key} className="flex items-center justify-between py-1.5 text-[13px]">
+                          <span className="text-ink-3">{sd.exitCosts.rows[key]}</span>
+                          <span className="font-semibold text-ink">{signedCurrency(value)}</span>
+                        </div>
+                      ))}
+                      <div className="mt-2 border-t border-rule pt-2">
+                        {exit.totals.map(([key, value]) => (
+                          <div key={key} className="flex items-center justify-between py-1 text-[13px]">
+                            <span className="font-bold text-ink">{sd.exitCosts.rows[key]}</span>
+                            <span className={`text-[15px] font-bold ${value < 0 ? "text-crit" : "text-accent"}`}>{signedCurrency(value)}</span>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="mt-2 text-[11px] text-ink-3">{sd.exitCosts.notes[formData.exitStrategy]}</div>
+                    </>
+                  )}
                 </div>
 
                 {/* LIVE CALC BOX */}

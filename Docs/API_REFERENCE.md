@@ -1639,6 +1639,26 @@ Paso a paso:
 
 En cualquier punto entre el paso 3 y el 7, el Deudor puede arrepentirse y bajar toda la solicitud con [`POST .../withdraw`](#post-apiborrowersmeloan-requestsidpublish--withdraw), lo que además declina cualquier cotización pendiente.
 
+### `GET /api/borrowers/me/property-lookup?address=...`
+
+`BORROWER`. Autollenado de Submit Deal vía RentCast; no persiste nada. `data`: campos de `Property` más `afterRepairValue` y `estimatedRent` (promedio de rentas comparables, o estimación AVM). Errores: `400 VALIDATION_ERROR` · `401`/`403` · `404 PROPERTY_NOT_FOUND` (sin datos) · `502 RENTCAST_ERROR` · `503 RENTCAST_NOT_CONFIGURED`.
+
+### `GET /api/borrowers/me/property-comps?address=...&squareFootage=...`
+
+`BORROWER`. Hasta 4 comps de venta (0.5 mi, últimos 6 meses, sqft ±20%), antes de crear la loan request. `address` es la dirección completa (`calle, ciudad, ST zip`); `squareFootage` es opcional (si falta se usa el que RentCast tenga de la propiedad). `data` es un array; sin resultados es `[]`.
+
+```json
+[{ "id": "…", "formattedAddress": "…", "price": 219999, "squareFootage": 1863, "bedrooms": 3, "bathrooms": 2.5, "distance": 0.19, "status": "Inactive", "listedDate": "…", "removedDate": "…", "daysOnMarket": 24 }]
+```
+
+Son **listados** de RentCast, no ventas registradas: `Inactive` = retirado (probablemente vendido), `Active` = todavía publicado; los `Inactive` van primero.
+
+- **Auth**: Autenticado, rol `BORROWER` (sin 2FA).
+- **Errores**: `400 VALIDATION_ERROR` (`address` < 5 caracteres o `squareFootage` no entero positivo) · `401`/`403` · `502 RENTCAST_ERROR` · `503 RENTCAST_NOT_CONFIGURED`.
+- Variable de entorno: `RENTCAST_API_KEY`. Las respuestas se cachean 10 min en memoria.
+
+**Guardarlos**: `POST /api/borrowers/me/loan-requests` acepta `saleComps` (opcional, máx. 10) al mismo nivel que `property`, con los mismos campos (`formattedAddress` y `price` obligatorios) y `manual: true` en los cargados a mano. Solo al crear: `PATCH` no los modifica. Quedan en `property.saleCompsSnapshot`; si alguno vino de RentCast, además `valuationSource = RENTCAST` y `rentCastFetchedAt`. En el marketplace se ocultan (`null`) junto con la dirección.
+
 ### `POST /api/borrowers/me/loan-requests`
 
 **¿Para qué sirve?** Es el punto de partida del flujo de arriba: el Deudor describe qué proyecto quiere financiar y cuánto necesita, para empezar a recibir cotizaciones de Lenders.
