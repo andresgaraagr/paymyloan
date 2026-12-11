@@ -232,13 +232,6 @@ function CommitmentLetterDocContent() {
   const lateFee = terms.lateFeeType === "PERCENTAGE" ? `${Number(terms.lateFeeAmount)}%` : formatCurrency(terms.lateFeeAmount);
   const marketplaceFee = feeItems.find((fee) => fee.code === "MARKETPLACE_CONNECTION");
   const conditions = doc.conditionsList.filter((c) => arv > 0 || !c.includes("{arv}")).map((c) => c.replace("{arv}", formatCurrency(arv)));
-  // Firma electrónica: el lender al emitir la carta, el borrower al aceptarla.
-  const lenderSigned = terms.status !== "DRAFT";
-  const borrowerSigned = terms.status === "ACCEPTED";
-  const pendingSignature = (
-    <span className="absolute bottom-[4px] left-0 text-[11px] italic text-[#aab7c4]">{es ? "Pendiente de firma" : "Pending signature"}</span>
-  );
-
   return (
     // Agregamos clases de impresion (print:*) para limpiar la vista en papel/PDF nativo
     <div className="min-h-screen bg-bg p-[32px_16px] font-sans print:bg-white print:p-0">
@@ -443,13 +436,7 @@ function CommitmentLetterDocContent() {
                   <div className="mb-[20px] text-[10px] font-[700] uppercase tracking-[0.6px] text-[#aab7c4]">
                     {doc.labels.lenderSigRole}
                   </div>
-                  <div className="relative mb-[6px] h-[40px] border-b-[1.5px] border-[#0a2540]">
-                    {lenderSigned ? (
-                      <span className="absolute bottom-[4px] left-0 text-[11px] font-[700] italic text-[#635bff]">
-                        {doc.values.esignedBy} {lenderName}
-                      </span>
-                    ) : pendingSignature}
-                  </div>
+                  <div className="mb-[6px] h-[40px] border-b-[1.5px] border-[#0a2540]" />
                   <div className="text-[13px] font-[700] text-[#0a2540]">{lenderName}</div>
                   <div className="text-[11px] text-[#8898aa]">{doc.labels.lender}</div>
                 </div>
@@ -457,13 +444,7 @@ function CommitmentLetterDocContent() {
                   <div className="mb-[20px] text-[10px] font-[700] uppercase tracking-[0.6px] text-[#aab7c4]">
                     {doc.labels.borrowerSigRole}
                   </div>
-                  <div className="relative mb-[6px] h-[40px] border-b-[1.5px] border-[#0a2540]">
-                    {borrowerSigned ? (
-                      <span className="absolute bottom-[4px] left-0 text-[11px] font-[700] italic text-[#635bff]">
-                        {doc.values.esignedBy} {borrowerName}
-                      </span>
-                    ) : pendingSignature}
-                  </div>
+                  <div className="mb-[6px] h-[40px] border-b-[1.5px] border-[#0a2540]" />
                   <div className="text-[13px] font-[700] text-[#0a2540]">{borrowerName}</div>
                   <div className="text-[11px] text-[#8898aa]">{es ? "Prestatario principal" : "Primary borrower"}</div>
                 </div>
