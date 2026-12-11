@@ -524,7 +524,7 @@ function ContractDetailContent() {
         </div>
 
         {/* Boveda de Documentos */}
-        <DocumentVault contractId={contract.id} loanRequestId={contract.loanRequest?.id} canConfirm letterLocked={!isPendingContract} onSigned={setSigned} />
+        <DocumentVault contractId={contract.id} loanRequestId={contract.loanRequest?.id} canConfirm letterLocked={!isPendingContract} letterHref={["PENDING_ACCEPTANCE", "ACCEPTED"].includes(contract.currentTerms?.status ?? "") ? `/lenderDashboard/contracts/${contract.id}/commitment-doc` : undefined} onSigned={setSigned} />
 
         <section>
           <div className="mb-4 flex items-center justify-between">

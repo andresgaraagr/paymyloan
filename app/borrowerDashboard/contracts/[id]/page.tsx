@@ -187,6 +187,10 @@ if (isLoading) {
     );
   }
 
+  // Liquidacion, draw y extension solo existen con el contrato activo (en mora sigue activo).
+  const isActive = ["ACTIVE", "DELINQUENT"].includes(contract.status);
+  const inactive = isActive ? "" : " pointer-events-none cursor-not-allowed opacity-60";
+
   // Extraer datos reales usando las APIs del contrato y los diccionarios 
   const primaryBorrower = contract.borrowers?.find(b => b.isPrimary)?.borrowerProfile?.user?.name || cd.borrowerFallback;
   const lenderName = contract.lenderCompany?.companyName || cd.lenderFallback;
@@ -205,15 +209,15 @@ if (isLoading) {
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <Link href={`/borrowerDashboard/contracts/${contract.id}/payoff`} className="inline-flex items-center justify-center rounded-lg bg-accent px-4 py-2 text-sm font-bold text-accent-ink transition-opacity hover:opacity-90">
+            <Link href={isActive ? `/borrowerDashboard/contracts/${contract.id}/payoff` : "#"} aria-disabled={!isActive} tabIndex={isActive ? undefined : -1} className={`inline-flex items-center justify-center rounded-lg bg-accent px-4 py-2 text-sm font-bold text-accent-ink transition-opacity hover:opacity-90${inactive}`}>
               {t.dashboardBorrower.actions.payoff}
             </Link>
             {/* Boton conectado a la pagina existente de draw-request */}
-            <Link href={`/borrowerDashboard/draw-request?contractId=${contract.id}`} className="inline-flex items-center justify-center rounded-lg border border-rule-strong bg-surface px-4 py-2 text-sm font-bold text-ink transition-colors hover:border-accent hover:text-accent shadow-sm">
+            <Link href={isActive ? `/borrowerDashboard/draw-request?contractId=${contract.id}` : "#"} aria-disabled={!isActive} tabIndex={isActive ? undefined : -1} className={`inline-flex items-center justify-center rounded-lg border border-rule-strong bg-surface px-4 py-2 text-sm font-bold text-ink transition-colors hover:border-accent hover:text-accent shadow-sm${inactive}`}>
               {t.dashboardBorrower.actions.drawRequest}
             </Link>
             {/* Boton para solicitar extension */}
-            <Link href={`/borrowerDashboard/extension-request?contractId=${contract.id}`} className="inline-flex items-center justify-center rounded-lg border border-rule-strong bg-surface px-4 py-2 text-sm font-bold text-ink transition-colors hover:border-accent hover:text-accent shadow-sm">
+            <Link href={isActive ? `/borrowerDashboard/extension-request?contractId=${contract.id}` : "#"} aria-disabled={!isActive} tabIndex={isActive ? undefined : -1} className={`inline-flex items-center justify-center rounded-lg border border-rule-strong bg-surface px-4 py-2 text-sm font-bold text-ink transition-colors hover:border-accent hover:text-accent shadow-sm${inactive}`}>
               {t.dashboardBorrower.actions.extensionRequest}
             </Link>
             {/* Boton dinamico para pagos atrasados */}
@@ -323,7 +327,7 @@ if (isLoading) {
         </div>
 
         {/* Boveda de Documentos */}
-        <DocumentVault contractId={contract.id} loanRequestId={contract.loanRequest?.id} letterLocked={!["DRAFT", "PENDING_ACCEPTANCE"].includes(contract.status)} />
+        <DocumentVault contractId={contract.id} loanRequestId={contract.loanRequest?.id} letterLocked={!["DRAFT", "PENDING_ACCEPTANCE"].includes(contract.status)} letterHref={["PENDING_ACCEPTANCE", "ACCEPTED"].includes(contract.currentTerms?.status ?? "") ? `/borrowerDashboard/contracts/${contract.id}/commitment` : undefined} />
 
         <section>
           <div className="mb-4 flex items-center justify-between">
