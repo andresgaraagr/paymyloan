@@ -41,7 +41,7 @@ export const shared = {
     values: [
       { num: "$80B+", label: "Originaciones de préstamos privados al año", desc: "Más de 300,000 préstamos inmobiliarios privados cierran cada año en EE. UU. — construido por un prestatario que ha estado en ambos lados." },
       { num: "10,000+", label: "Prestamistas activos sin software", desc: "Más de 10,000 prestamistas de dinero privado activos en EE. UU. Ninguno tenía un sistema construido para ellos. PML es ese sistema.", highlight: true },
-      { num: "100%", label: "Gratis para prestamistas — siempre", desc: "Sin tarifa de plataforma, sin cargo mensual, sin porcentaje de retornos. Los prestamistas no pagan nada." }
+      { num: "0", label: "Sin costo mensual actual", desc: "Los prestamistas no tienen costo mensual actual. Otras tarifas, si las hay, son las que nombran los Términos." }
     ],
     pain: {
       title: "El problema que resuelve PML",
@@ -100,7 +100,7 @@ export const shared = {
       items: [
         "Hojas de cálculo en Excel para rastrear préstamos, pagos y saldos",
         "Revisar una cuenta bancaria para ver si un prestatario pagó este mes",
-        "Cadenas de correo entrecortadas en lugar de hojas de términos reales",
+        "Cadenas de correo entrecortadas en lugar de ofertas reales",
         "Correos de ida y vuelta para recolectar el seguro antes del cierre",
         "Sin una forma estándar de verificar a un nuevo prestatario — solo referencias e intuición",
         "Prestatarios que no tenían idea de cómo presentar un trato en un formato claro",
@@ -171,7 +171,7 @@ export const shared = {
     errorAuth: "Sesion no valida o no iniciada.", 
     errorFetch: "Error al obtener tratos", 
     errorNetwork: "Error de red desconocido", 
-    dealDetails: { title: "Detalle del Trato", back: "Volver a explorar", overview: "Resumen del Trato", propertyDetails: "Detalles de la Propiedad", borrowerProfile: "Perfil del Prestatario", fundDeal: "Contactar / Enviar Oferta", arv: "Valor Estimado (ARV)", rehab: "Presupuesto de Remodelacion", aiComps: "Comparables (RentCast API)", verifiedInvestor: "Inversor Verificado", identityConfirmed: "Identidad confirmada", pmlRating: "Calificacion PML", history: "Historial", fundingVerification: "Verificacion de Fondeo", completed: "Completada", dealsCompleted: "tratos completados", months: "meses", postedAgo: "Publicado hace {days} dias", loanTypeStr: "Prestamo puente", identityShielded: "Identidad oculta", shieldNote: "Rostro, nombre y entidad estan ocultos hasta que envies una oferta y el prestatario acepte.", score: "Puntaje", goodStanding: "Al Corriente", memberSince: "Miembro desde", identityVerified: "Identidad verificada", stats: { propsOwned: "Propiedades", activePurchases: "Compras/Ano", currentLoans: "Prestamos PML", totalBorrowed: "Total Pedido PML", onTime: "Pagos a Tiempo", dealsClosed: "Tratos Cerrados PML" }, dealDocs: "Documentos del trato:", docPurchase: "Contrato de compra", docTitleMiss: "Falta info de titulo", docInsMiss: "Falta seguro", unlockBar: "Envia una oferta para desbloquear la identidad completa.", unlockSub: "Nombre, rostro, entidad y contacto visibles despues de que el prestatario acepte.", requestDocs: "Solicitar docs", dealNumbers: "Numeros del Trato", loanRequested: "Monto Solicitado", rateTerm: "Tasa / Plazo", ltvLabel: "Loan-to-Value", ltvCap: "dentro del limite de 75%", purchasePrice: "Precio de Compra", rehabBudget: "Ppto. Remodelacion", allInCost: "Costo Total", profitArv: "Ganancia al ARV", titleCompany: "Compania de Titulos", insuranceCo: "Aseguradora", mapTitle: "Ubicacion + Comparables", mapSubj: "Propiedad", mapSales: "Comps Venta", mapRental: "Comps Renta", salesComps: "Comps Venta", rentalComps: "Comps Renta", sold: "Vendido", activeListing: "Listado activo", leased: "Rentado", submitOffer: "Enviar una Oferta", formLoanAmount: "Monto del Prestamo", formRate: "Tasa de Interes (%)", formTerm: "Plazo", formPoints: "Puntos", formDraw: "Estructura de Retiros", formDrawFull: "Todo al cierre", formDraws: "En partes", formMsg: "Mensaje al prestatario (opcional)", formMsgPh: "Presentate o anota alguna condicion...", calcMoInt: "Pago mensual", calcTotalInt: "Interes total ganado", btnSubmit: "Enviar oferta", btnDraft: "Guardar borrador", offerNote: "Enviar una oferta desbloquea la identidad completa del prestatario y abre el canal de mensajes para este trato. El prestatario no vera tu informacion de contacto hasta que acepte." } 
+    dealDetails: { title: "Detalle del Trato", back: "Volver a explorar", overview: "Resumen del Trato", propertyDetails: "Detalles de la Propiedad", borrowerProfile: "Perfil del Prestatario", fundDeal: "Contactar / Enviar Oferta", arv: "Valor Estimado (ARV)", rehab: "Presupuesto de Remodelacion", aiComps: "Comparables (RentCast API)", verifiedInvestor: "Inversor Verificado", identityConfirmed: "Identidad confirmada", pmlRating: "Calificacion PML", history: "Historial", fundingVerification: "Verificacion de Fondeo", completed: "Completada", dealsCompleted: "tratos completados", months: "meses", postedAgo: "Publicado hace {days} dias", loanTypeStr: "Prestamo puente", identityShielded: "Identidad oculta", shieldNote: "Rostro, nombre y calle permanecen ocultos hasta que ambas partes firmen.", score: "Puntaje", goodStanding: "Al Corriente", memberSince: "Miembro desde", identityVerified: "Identidad verificada", stats: { propsOwned: "Propiedades", activePurchases: "Compras/Ano", currentLoans: "Prestamos PML", totalBorrowed: "Total Pedido PML", onTime: "Pagos a Tiempo", dealsClosed: "Tratos Cerrados PML" }, dealDocs: "Documentos del trato:", docPurchase: "Contrato de compra", docTitleMiss: "Falta info de titulo", docInsMiss: "Falta seguro", unlockBar: "Envia una oferta para desbloquear la identidad completa.", unlockSub: "Nombre, rostro, entidad y contacto visibles despues de que el prestatario acepte.", requestDocs: "Solicitar docs", dealNumbers: "Numeros del Trato", loanRequested: "Monto Solicitado", rateTerm: "Tasa / Plazo", ltvLabel: "Loan-to-Value", ltvCap: "dentro del limite de 75%", purchasePrice: "Precio de Compra", rehabBudget: "Ppto. Remodelacion", allInCost: "Costo Total", profitArv: "Ganancia al ARV", titleCompany: "Compania de Titulos", insuranceCo: "Aseguradora", mapTitle: "Ubicacion + Comparables", mapSubj: "Propiedad", mapSales: "Comps Venta", mapRental: "Comps Renta", salesComps: "Comps Venta", rentalComps: "Comps Renta", sold: "Vendido", activeListing: "Listado activo", leased: "Rentado", submitOffer: "Enviar una Oferta", formLoanAmount: "Monto del Prestamo", formRate: "Tasa de Interes (%)", formTerm: "Plazo", formPoints: "Puntos", formDraw: "Estructura de Retiros", formDrawFull: "Todo al cierre", formDraws: "En partes", formMsg: "Mensaje al prestatario (opcional)", formMsgPh: "Presentate o anota alguna condicion...", calcMoInt: "Pago mensual", calcTotalInt: "Interes total ganado", btnSubmit: "Enviar oferta", btnDraft: "Guardar borrador", offerNote: "Enviar una oferta desbloquea la identidad completa del prestatario y abre el canal de mensajes para este trato. El prestatario no vera tu informacion de contacto hasta que acepte." } 
   },
 
   affiliates: {
@@ -274,14 +274,19 @@ export const shared = {
       referrals: "Mis Referidos",
       shareTools: "Compartir",
       account: "Cuenta",
-      payouts: "Pagos"
+      payouts: "Pagos",
+      tabLabel: "Abrir menú",
+      openAria: "Abrir el menú de navegación",
+      closeAria: "Cerrar el menú de navegación",
+      drawerTitle: "Menú",
+      navAria: "Navegación del portal de afiliados"
     },
     comingSoon: "Esta sección estará disponible próximamente."
   },
 
   profile: { title: "Perfil PML", borrower: "Prestatario", lender: "Prestamista", stats: { totalLoans: "Préstamos Totales", onTime: "Tasa de Pago a Tiempo", totalVolume: "Volumen Total", rating: "Calificación PML" }, history: "Historial de Proyectos", emptyHistory: "No hay proyectos completados aún.", mapHistory: "Mapear historial aquí..." },
 
-  inviteModal: { title: "Invitar al Portal", subtitle: "Comparte este enlace para un trato directo. Los tratos privados (sin marketplace) tienen $0 de tarifa de conexión.", copyLink: "Copiar enlace", linkCopied: "¡Copiado!", emailLabel: "O envía una invitación por correo:", emailPh: "correo@ejemplo.com", sendBtn: "Enviar Invitación", sending: "Enviando...", successMsg: "Invitación enviada exitosamente.", close: "Cerrar" },
+  inviteModal: { title: "Invitar al Portal", subtitle: "Comparte este enlace para un trato directo.", copyLink: "Copiar enlace", linkCopied: "¡Copiado!", emailLabel: "O envía una invitación por correo:", emailPh: "correo@ejemplo.com", sendBtn: "Enviar Invitación", sending: "Enviando...", successMsg: "Invitación enviada exitosamente.", close: "Cerrar" },
 
   documentVault: { title: "Bóveda de Documentos", subtitle: "Sube, revisa o descarga documentos legales asociados a este trato.", uploadBtn: "Subir Documento", uploading: "Subiendo...", empty: "No hay documentos en esta bóveda.", table: { name: "Nombre del Documento", date: "Fecha de Subida", status: "Estado", action: "Acción" }, actions: { download: "Descargar", sign: "Firmar" }, status: { signed: "Firmado", pending: "Firma Pendiente", file: "Archivo" } },
 
@@ -318,7 +323,7 @@ export const shared = {
     footer: { feedback: "Enviar comentarios", shortcuts: "Atajos de teclado", privacy: "Aviso de privacidad", terms: "Términos de servicio" }
   },
 
-  billing: { bannerTitle: "Prueba Gratuita", bannerText: "Te quedan 3 días de tu prueba gratuita de 7 días.", bannerCta: "Activar Suscripción", title: "Suscripción Mensual", subtitle: "Para continuar usando PayMyLoan.ai como prestatario, activa tu suscripción de $9/mes.", planName: "Plan Prestatario Activo", planPrice: "$9.00 / mes", cardLabel: "Información de Tarjeta (Stripe)", payBtn: "Suscribirse por $9/mes", processing: "Procesando...", secureNote: "Pagos procesados de forma segura por Stripe. Puedes cancelar en cualquier momento." },
+  billing: { bannerTitle: "Plan Starter", bannerText: "{starterMonthly}/mes hasta tu primer pitch, luego {subPrice}/mes.", bannerCta: "Activar Suscripción", title: "Suscripción Mensual", subtitle: "Para seguir usando PayMyLoan.ai como prestatario, el plan es {starterMonthly}/mes hasta tu primer pitch y luego {subPrice}/mes.", planName: "Plan Prestatario Activo", planPrice: "{subPrice} / mes", cardLabel: "Información de Tarjeta (Stripe)", payBtn: "Suscribirse", processing: "Procesando...", secureNote: "Pagos procesados de forma segura por Stripe. Puedes cancelar en cualquier momento." },
 
   notifications: { title: "Notificaciones", empty: "No tienes notificaciones nuevas.", markRead: "Marcar todas como leídas" },
 
@@ -526,7 +531,7 @@ export const shared = {
       cancel: "Cancelar",
       send: "Enviar condiciones",
     },
-    optin: { sent: "Te enviamos la checklist. Revisa tu correo." },
+    optin: { sent: "Te enviamos la checklist. Revisa tu correo.", failed: "No se pudo enviar. Intenta de nuevo." },
     draw: { logged: "Retiro registrado." },
     bookkeeper: { exporting: "Estamos generando el reporte de fin de año (CSV)." },
     review: {
@@ -553,7 +558,7 @@ export const shared = {
       deleteError: "No se pudo eliminar el documento. Intenta de nuevo.",
       openError: "No se pudo abrir el documento. Intenta de nuevo.",
     },
-    preQualification: { errorSubmit: "No pudimos enviar tu pre-calificación. Intenta de nuevo." },
+    preQualification: { errorSubmit: "No pudimos enviar tu pre-calificación. Intenta de nuevo.", notSavedTitle: "Esto no se guardó", notSaved: "El formulario no tiene nombre de entidad, EIN ni estado, y no hay endpoint de pre-calificación. No se creó una verificación." },
     toasts: {
       extensionRequested: "Solicitud de extensión enviada.",
       agreementSigned: "Acuerdo firmado. Tu operación ya está publicada.",

@@ -76,8 +76,8 @@ export default function WhyPml() {
           <div
             className={`mb-4 inline-block rounded-[20px] px-[14px] py-1 text-[12px] font-bold border ${
               role === "lender"
-                ? "border-[#c7c4ff] bg-[#f0efff] text-accent"
-                : "border-[#a5d6a7] bg-[#e8f5e9] text-[#2e7d32]"
+                ? "border-[#c7c4ff] bg-accent-soft text-accent"
+                : "border-success bg-success-soft text-success"
             }`}
           >
             {data.hero.badge}
@@ -146,7 +146,7 @@ export default function WhyPml() {
             </Link>
             <Link
               href="/register"
-              className="whitespace-nowrap rounded-[7px] bg-accent px-7 py-[13px] text-center text-[14px] font-bold text-white transition-colors hover:bg-[#524ddb]"
+              className="whitespace-nowrap rounded-[7px] bg-accent px-7 py-[13px] text-center text-[14px] font-bold text-white transition-colors hover:opacity-90"
             >
               {data.cta.btnPrimary}
             </Link>

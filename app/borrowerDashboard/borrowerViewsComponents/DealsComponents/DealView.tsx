@@ -24,6 +24,7 @@ export default function DealView() {
   const isEs = lang === "es";
   
   const [deal, setDeal] = useState<any>(null);
+  const [entity, setEntity] = useState<{ entityName?: string; entityType?: string; status?: string } | null>(null);
   const [quotes, setQuotes] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSelecting, setIsSelecting] = useState(false);
@@ -58,10 +59,15 @@ export default function DealView() {
         const dealUrl = `${API_ROUTES.borrowers.meLoanRequests}/${id}`;
         const quotesUrl = `${API_ROUTES.borrowers.meLoanRequests}/${id}/quotes`;
 
-        const [dealRes, quotesRes] = await Promise.all([
+        const [dealRes, quotesRes, verRes] = await Promise.all([
           apiFetch(dealUrl),
-          apiFetch(quotesUrl)
+          apiFetch(quotesUrl),
+          apiFetch(API_ROUTES.borrowers.meVerification).catch(() => null),
         ]);
+        if (verRes && verRes.ok) {
+          const vJson = await verRes.json().catch(() => null);
+          if (vJson?.data) setEntity(vJson.data);
+        }
 
         if (dealRes.ok) {
           const dJson = await dealRes.json();
@@ -289,7 +295,7 @@ export default function DealView() {
                 <div className="flex flex-col gap-1 text-[13px] text-ink-2">
                   <div>
                     <span className="font-[700] text-ink uppercase tracking-[0.5px] text-[11px] mr-2">{isEs ? "Prestatario:" : "Borrower:"}</span> 
-                    <span className="font-semibold text-ink">{isEs ? "Tu Entidad (Verificada)" : "Your Entity (Verified)"}</span> • LLC • {prop.state || "TN"}
+                    <span className="font-semibold text-ink">{entity?.entityName || "—"}</span> • {entity?.entityType || "—"} • {entity?.status || "—"}
                   </div>
                 </div>
               </div>
@@ -372,13 +378,20 @@ export default function DealView() {
                 </div>
               ) : (
                 quotes.map((quote) => (
-                  <div key={quote.id} className="bg-white rounded-[10px] p-[16px] border border-accent/20 shadow-sm relative overflow-hidden">
+                  <div key={quote.id} className="bg-surface rounded-[10px] p-[16px] border border-accent/20 shadow-sm relative overflow-hidden">
                     {quote.status === 'SELECTED' && (
                       <div className="absolute top-0 left-0 w-full h-1 bg-success"></div>
                     )}
                     <div className="mb-3">
                       <div className="text-[10px] font-[700] uppercase tracking-[0.5px] text-ink-3">{isEs ? "Prestamista" : "Lender"}</div>
                       <div className="text-[13px] font-[800] text-ink">{quote.lenderCompany?.companyName || (isEs ? "Inversor Privado" : "Private Investor")}</div>
+                      {(() => {
+                        const status = String(quote.lenderCompany?.verificationStatus ?? quote.verificationStatus ?? "");
+                        const badge = t.uiV14.verify;
+                        if (status === "APPROVED") return <span className="mt-1 inline-block rounded-full bg-success-soft px-2 py-0.5 text-[11px] font-bold text-success">✓ {badge.verifiedBadge}</span>;
+                        if (status === "PENDING" || status === "IN_REVIEW" || status === "SUBMITTED") return <span className="mt-1 inline-block rounded-full bg-amber-soft px-2 py-0.5 text-[11px] font-bold text-amber">{badge.pendingBadge}</span>;
+                        return <span className="mt-1 block text-[11px] text-ink-3">{badge.statusUnknown}</span>;
+                      })()}
                     </div>
                     
                     <div className="grid grid-cols-2 gap-3 mb-4">
@@ -410,7 +423,7 @@ export default function DealView() {
                       ) : (
                         <button
                           onClick={() => setNegotiatingId(quote.id)}
-                          className="mb-2 w-full py-[8px] border border-accent bg-white text-accent text-[12px] font-[700] rounded-[6px] hover:bg-accent-soft transition-colors"
+                          className="mb-2 w-full py-[8px] border border-accent bg-surface text-accent text-[12px] font-[700] rounded-[6px] hover:bg-accent-soft transition-colors"
                         >
                           {isEs ? "Negociar" : "Negotiate"}
                         </button>

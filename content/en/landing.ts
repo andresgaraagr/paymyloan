@@ -6,11 +6,12 @@ export const landing: typeof Es = {
     lenderLanding: {
       hero: {
         badge: "For Private Lenders",
-        title1: "Become a",
-        title2: " Deal Magnet.",
-        sub: "Scan for deals in your market, deploy your capital, and let us handle everything else. Borrower vetting, deal underwriting, payment tracking, payoff letters — all done. You just say yes.",
+        // v1.2 handoff (landing-lender, 6-nov round 52d). LEGAL-FLAG(v1.2): "Passive" in the subhead is still open with legal.
+        title1: "Stop Babysitting Borrowers",
+        title2: "",
+        sub: "It's Time for Private Money Lending to be Passive, Seamless and Easy. You Lend Money. We Run Your Desk.",
         btn1: "Browse open deals",
-        btn2: "Create free account",
+        btn2: "Join as a lender",
         demoBtn: "Take the Interactive Demo Tour"
       },
       ribbon: {
@@ -42,7 +43,7 @@ export const landing: typeof Es = {
         sub: "You bring the capital. PML does the rest.",
         steps: [
           { title: "Set your criteria once", desc: "Tell PML your lending preferences — states, loan sizes, max LTV, property types, minimum rate. Takes 5 minutes. Your feed automatically surfaces matching deals from verified borrowers." },
-          { title: "Browse deals and make offers", desc: "Every deal shows full financials — purchase price, ARV, LTV, rehab budget, borrower score. Click in, set your terms, send a term sheet. Borrower accepts, counters, or declines. All in the platform." },
+          { title: "Browse deals and make offers", desc: "Every deal shows full financials — purchase price, ARV, LTV, rehab budget, borrower score. Click in, set your terms, Make an Offer. Borrower accepts, counters, or declines. All in the platform." },
           { title: "Get paid. PML handles the rest.", desc: "Once funded, PML tracks every payment, sends borrower reminders, handles draw approvals, generates payoff letters, and notifies you of every activity. You review and approve. That's it." }
         ]
       },
@@ -61,9 +62,10 @@ export const landing: typeof Es = {
         loansSuffix: "loans"
       },
       cta: {
-        title: "Become a Deal Magnet.",
-        sub: "Scan for deals. Deploy your capital. We handle the rest. Lenders are always free on PayMyLoan.ai.",
-        btn1: "Create free lender account",
+        // v1.2 says "We Run Your Desk for Free" (LEGAL-FLAG). v1.14 (later) names lender access "No Current Monthly Cost", so that wording wins.
+        title: "We Run Your Desk",
+        sub: "You Lend Money. We Run Your Desk. Lenders have No Current Monthly Cost on PayMyLoan.ai.",
+        btn1: "Lenders Sign Up Here 👊",
         btn2: "Browse open deals"
       }
     },
@@ -72,11 +74,12 @@ export const landing: typeof Es = {
     borrowerLanding: {
       hero: {
         badge: "For Real Estate Borrowers",
-        title1: "You bring the deal.",
-        title2: " We do the rest.",
-        sub: "Show lenders who you are, what the deal is, and why it pencils — in minutes. Get funded, keep your lender happy, and move on to the next deal. PML handles everything in between.",
-        btn1: "Post your deal free",
-        btn2: "See how it works"
+        // v1.2 handoff (landing-borrower, 6-nov round 52d). LEGAL-FLAG(v1.2): "Making Money" in the subhead is a possible earnings claim.
+        title1: "Stop Begging for Money.",
+        title2: " Start Borrowing Like a Pro",
+        sub: "Use PML to Take your Private Money Lending Game to the next level. Let us Clear your Desk. Get back to Making Money.",
+        btn1: "Start your 1st Deal 👊",
+        btn2: "Live demo"
       },
       proof: {
         items: [
@@ -89,9 +92,9 @@ export const landing: typeof Es = {
       features: {
         label: "What you get",
         title: "Become a Borrowing Pro.",
-        sub: "Everything you need to find money fast, close clean, and keep coming back.",
+        sub: "Analyze your deal, pitch to your lenders, set up autopay, order payoff. Your All in One PML payment platform.",
         cards: [
-          { title: "No more clerical errors or disorganization", desc: "Every document, deal, and payment lives in one place. Term sheets, draw requests, extensions, payoff letters — organized automatically. No more digging through emails or losing paperwork." },
+          { title: "No more clerical errors or disorganization", desc: "Every document, deal, and payment lives in one place. Offers, draw requests, extensions, payoff letters — organized automatically. No more digging through emails or losing paperwork." },
           { title: "No more missed payments", desc: "Automated reminders before every due date. Your dashboard shows exactly what is owed and when. Pay on time, every time — protect your lender relationship and your borrower score." },
           { title: "Payoffs in minutes", desc: "Pick your payoff date and PML generates the exact amount instantly — calculated at your original contract rate on a 360-day year. Official payoff letter PDF ready in seconds. No calls, no waiting, no math." },
           { title: "Build your PML Credit Score", desc: "Every on-time payment, clean payoff, and completed draw builds your PML borrower score. Lenders see it before they fund. A higher score means faster approvals, better rates, and more lenders competing for your deals." },
@@ -105,15 +108,16 @@ export const landing: typeof Es = {
         sub: "No banks. No brokers. No runaround.",
         steps: [
           { title: "Post your deal in 5 minutes", desc: "Enter your property address, loan amount, ARV, and rehab budget. Your deal goes live immediately — verified private lenders in your market see it and can send you offers." },
-          { title: "Lenders compete. You pick the best offer.", desc: "Multiple lenders can send you term sheets. Compare rate, term, points, and fees side by side. Accept, counter, or decline with one click. No broker in the middle." },
+          { title: "Lenders compete. You pick the best offer.", desc: "Multiple lenders can send you offers. Compare rate, term, points, and fees side by side. Accept, counter, or decline with one click. No broker in the middle." },
           { title: "PML handles everything after closing.", desc: "Payment reminders, draw requests, payoff letters, extensions — all in one dashboard. Keep your lender happy, build your score, and come back for your next deal with a stronger track record." }
         ]
       },
       cta: {
-        title1: "You bring the deal.",
-        title2: "We do the rest.",
-        sub: "Post free with a referral code, or {subPrice}/month. No banks, no credit checks, no runaround. Lenders in your market are ready right now.",
-        btn1: "Post your deal free",
+        title1: "Ready to Get Fired?",
+        title2: "Step out of the back office today",
+        // "$1/mo" comes from the handoff (Starter plan, v1.14 catalog). The $99 is {subPrice}, which the back sends (SUBSCRIPTION_PRICE_CENTS).
+        sub: "You didn't get into the business to sit in an office. Let PML take your Desk. Get back to doing more deals. $1/mo until your first loan pitch, then {subPrice}/mo. Card required on the next step. Cancel anytime before your charge date.",
+        btn1: "Start your 1st Deal 👊",
         btn2: "See a live demo"
       }
     },
@@ -124,9 +128,9 @@ export const landing: typeof Es = {
       borrower: ["Info", "Find Lenders", "Demo", "Problems We Solve", "Who Is This For", "What Makes Us Different"]
     },
     sidebar: {
-      title: "Start for Free", subLender: "Free forever for lenders.", subBorrower: "Post your first deal free.",
-      emailPh: "Email address", passPh: "Password", btnCreate: "Create Free Account →", or: "or", btnSignIn: "Sign In",
-      noteLender: "Free forever for lenders. No credit card.", noteBorrower: "Free for 7 days. Credit card required to activate.",
+      title: "Get started", subLender: "No Current Monthly Cost.", subBorrower: "{starterMonthly}/mo until your first pitch, then {subPrice}/mo.",
+      emailPh: "Email address", passPh: "Password", btnCreate: "Create account →", or: "or", btnSignIn: "Sign In",
+      noteLender: "No Current Monthly Cost. No credit card.", noteBorrower: "{starterMonthly}/mo until your first pitch, then {subPrice}/mo. Card required to activate.",
       postLenderQ: "Looking to fund a deal?", postLenderA: "→ Browse All Deals", postBorrowerQ: "Already have an account?", postBorrowerA: "→ Post a Deal"
     },
   },
@@ -147,7 +151,7 @@ landingNav: { lenders: "For Lenders", borrowers: "For Borrowers", why: "Why PML"
 
   liveActivity: { eyebrow: "Live Activity", title1: "The private money market,", title2: "in real time.", desc: "Every loan request, every active deal, every closed transaction — tracked on PML.", stats: { requested: { label: "Loans Requested", value: "47", desc: "Active loan requests in marketplace", live: "LIVE" }, current: { label: "Loans Current", value: "312", desc: "Loans actively being serviced", metric: "$48.2M total outstanding" }, closed: { label: "Loans Closed", value: "1,204", desc: "Total deals completed on PML", metric: "$187.4M total funded ✓" } }, map: { title: "Deal Activity — United States", legendRequested: "Requested", legendCurrent: "Current", legendClosed: "Closed" } },
 
-  comingSoon: { eyebrow: "Coming Soon", title1: "The Private Money ", title2: "Marketplace.", desc: "Where borrowers with deals connect directly with lenders who have capital ready to deploy. Inside PML, borrowers can generate a pitch deck, create a commitment letter, and get funded — all in one place.", card1: { eyebrow: "For Lenders", title: "Browse Borrowers Looking for Capital", desc: "See a live feed of borrowers actively seeking funds. View each borrower's PML profile — loans history, payment track record, total borrowed — before committing a dollar.", points: [ "Browse active loan requests with full deal details", "View each borrower's PML Rating + full profile before committing", "Send term sheets directly inside the platform", "Build your lender profile — deals funded, capital deployed, response time, rating" ] }, card2: { eyebrow: "PML Profiles", title: "Both Sides Build Credibility.", desc: "Borrowers and lenders each earn a public PML profile based on their real track record on the platform.", borrowerLabel: "Borrower Profile", borrowerStats: [ { label: "Total Loans", value: "14" }, { label: "On-Time Payment Rate", value: "97%" }, { label: "Total Borrowed", value: "$2.4M" }, { label: "PML Borrower Rating", value: "A+" } ], lenderLabel: "Lender Profile", lenderStats: [ { label: "Deals Funded", value: "31" }, { label: "Total Capital Deployed", value: "$4.1M" }, { label: "Avg. Response Time", value: "< 24hrs" }, { label: "PML Lender Rating", value: "A+" } ] } },
+  comingSoon: { eyebrow: "Coming Soon", title1: "The Private Money ", title2: "Marketplace.", desc: "Where borrowers with deals connect directly with lenders who have capital ready to deploy. Inside PML, borrowers can generate a pitch deck, create a commitment letter, and get funded — all in one place.", card1: { eyebrow: "For Lenders", title: "Browse Borrowers Looking for Capital", desc: "See a live feed of borrowers actively seeking funds. View each borrower's PML profile — loans history, payment track record, total borrowed — before committing a dollar.", points: [ "Browse active loan requests with full deal details", "View each borrower's PML Rating + full profile before committing", "Make an Offer directly inside the platform", "Build your lender profile — deals funded, capital deployed, response time, rating" ] }, card2: { eyebrow: "PML Profiles", title: "Both Sides Build Credibility.", desc: "Borrowers and lenders each earn a public PML profile based on their real track record on the platform.", borrowerLabel: "Borrower Profile", borrowerStats: [ { label: "Total Loans", value: "14" }, { label: "On-Time Payment Rate", value: "97%" }, { label: "Total Borrowed", value: "$2.4M" }, { label: "PML Borrower Rating", value: "A+" } ], lenderLabel: "Lender Profile", lenderStats: [ { label: "Deals Funded", value: "31" }, { label: "Total Capital Deployed", value: "$4.1M" }, { label: "Avg. Response Time", value: "< 24hrs" }, { label: "PML Lender Rating", value: "A+" } ] } },
 
   featuresGrid: { eyebrow: "What you get", title: "Everything to run private loans cleanly.", items: [ { label: "01 — BORROWER", title: "All Loans in One Place", desc: "Every private loan, every property, every balance — one dashboard. No more hunting across emails and spreadsheets." }, { label: "02 — BORROWER", title: "Instant Payoff Statements", desc: "Generate a payoff accurate to the day in seconds. Send it straight to title. No waiting on your lender." }, { label: "03 — BORROWER", title: "Pitch Deck Generator", desc: "Fill out your deal inside PML and instantly generate a professional pitch to send to lenders — property details, loan request, terms, and financials all formatted automatically." }, { label: "04 — LENDER", title: "Payment Tracking", desc: "Know exactly who paid, how much, and when. Every borrower. Every loan. Always current." }, { label: "05 — LENDER", title: "Interest Tracking for Bookkeepers", desc: "Principal vs. interest split on every payment — clean, exportable, and ready for your bookkeeper or CPA." }, { label: "06 — BOTH", title: "Same Numbers, Both Sides", desc: "Borrower and lender log in and see the same live data. No disputes. No surprises at closing. Ever." } ] },
 
@@ -163,7 +167,7 @@ landingNav: { lenders: "For Lenders", borrowers: "For Borrowers", why: "Why PML"
 
   security: { eyebrow: "Security", title: "Third-party money moves here. Access is treated accordingly.", items: [ { title: "Two-factor authentication required", body: "For lenders it is not optional: they control where the money goes.", }, { title: "Permissions per loan, not per global role", body: "Every query is filtered by your participation in that loan. No role opens everything.", }, { title: "We never store bank account numbers", body: "Stripe holds the payment method. We hold its identifier and the last four digits.", }, { title: "An audit log of the events that matter", body: "Term changes, acceptances, payoff approvals, bank account changes and document downloads are all recorded.", }, { title: "Alerts on any banking change", body: "Both parties are notified. It is the classic fraud vector in servicing and it is treated as one.", }, { title: "Documents private per loan", body: "Promissory note, deed of trust and settlement statement are served with short-lived links, never a public URL.", }, ], },
 
-  footer: { tagline: "Servicing for private real-estate-secured loans.", entity: "A subsidiary of Dueño a Dueño LLC", links: [ { href: "#", label: "Terms of service" }, { href: "/aviso-de-privacidad", label: "Privacy notice" }, ], linksNote: "Terms of service: [COPY PENDING]", rights: "All rights reserved.", },
+  footer: { tagline: "Servicing for private real-estate-secured loans.", entity: "A subsidiary of Dueño a Dueño LLC", links: [ { href: "/terms", label: "Terms of service" }, { href: "/aviso-de-privacidad", label: "Privacy notice" }, ], linksNote: "", rights: "All rights reserved.", },
 
   whyPml: {
       hero: {
@@ -219,7 +223,7 @@ landingNav: { lenders: "For Lenders", borrowers: "For Borrowers", why: "Why PML"
           author: "PayMyLoan.ai — Built for Main Street, Not Wall Street"
         },
         cta: {
-          title: "Lenders are always free on PML.",
+          title: "Lenders have No Current Monthly Cost.",
           subtitle: "No monthly fees. No hidden costs. Just returns — and a platform that works as hard as you do.",
           btnGhost: "Browse open deals",
           btnPrimary: "Create free account →"
@@ -230,7 +234,7 @@ landingNav: { lenders: "For Lenders", borrowers: "For Borrowers", why: "Why PML"
           badge: "For Real Estate Borrowers",
           title1: "Stop chasing lenders.",
           title2: "Let them come to you.",
-          subtitle: "Every other way to find private money puts you in the cold seat — cold calls, broker fees, waiting weeks for a term sheet. PML flips it. Post once and verified lenders in your market find you."
+          subtitle: "Every other way to find private money puts you in the cold seat — cold calls, broker fees, waiting weeks for an offer. PML flips it. Post once and verified lenders in your market find you."
         },
         cards: [
           {
@@ -240,7 +244,7 @@ landingNav: { lenders: "For Lenders", borrowers: "For Borrowers", why: "Why PML"
           },
           {
             title: "Multiple lenders compete — you pick the best offer",
-            desc: "Post once and let the market work for you. Verified private lenders see your deal and send term sheets. You compare them side by side — rate, term, points, fees — and accept, counter, or decline with one click. No broker taking a cut.",
+            desc: "Post once and let the market work for you. Verified private lenders see your deal and send offers. You compare them side by side — rate, term, points, fees — and accept, counter, or decline with one click. No broker taking a cut.",
             points: ["See all offers side by side — rate, term, points, fees", "Counter-offer or negotiate directly in the platform", "No broker fees, no middlemen", "First offers typically arrive within 24–72 hours"]
           },
           {
@@ -294,7 +298,7 @@ landingNav: { lenders: "For Lenders", borrowers: "For Borrowers", why: "Why PML"
           title: "About PayMyLoan",
           items: [
             { q: "What is PayMyLoan and who built it?", a: "PayMyLoan was built by a real estate investor who has borrowed approximately $100 million from private lenders across 15,000 closings. After watching every single one of those lenders manage their loans on spreadsheets — with no software, no automation, no standardized process — we built the infrastructure they should have had all along.<br><br>PayMyLoan is not a fund. We don't hold your money. We are the operating system between borrowers and lenders." },
-            { q: "Does PayMyLoan hold or touch my money?", a: "No. PayMyLoan is a platform — not a fund or a custodian. You wire your capital directly to the title company at closing. Monthly payments ACH directly from the borrower's bank account to yours. PML never holds your principal.<br><br><strong>The only money PML collects</strong> is its platform fees from borrowers (subscription + connection fee on settlement statement). Your capital goes direct." },
+            { q: "Does PayMyLoan hold or touch my money?", a: "No. PayMyLoan is a platform — not a fund or a custodian. You wire your capital directly to the title company at closing. Monthly payments ACH directly from the borrower's bank account to yours. PML never holds your principal.<br><br><strong>The only money PML collects</strong> is its platform fees from borrowers (subscription and the fees listed in the Borrower Fee Agreement and the Terms). Your capital goes direct." },
             { q: "Is PayMyLoan a licensed lender or broker?", a: "PayMyLoan is a technology platform that facilitates connections between private lenders and borrowers. We are not a mortgage broker, licensed lender, or securities dealer. All lending decisions are made directly between the lender and borrower. You should consult a licensed attorney in your state before making private loans if you have questions about licensing requirements." }
           ]
         },
@@ -320,13 +324,13 @@ landingNav: { lenders: "For Lenders", borrowers: "For Borrowers", why: "Why PML"
           items: [
             { q: "How does ACH work — when does money hit my account?", a: "Monthly interest payments pull from the borrower's bank account on the 1st of each month via Stripe ACH Debit + Plaid bank verification. Settlement to your account typically takes 2–3 business days.<br><br>The <strong>stub period</strong> (partial first month from closing date to month end) is collected on the settlement statement at closing as cash — not via ACH. Your first ACH pull is the 1st of the month after the month following closing.<br><br>Example: Close September 15 → first ACH November 1." },
             { q: "How do payoffs work?", a: "When a borrower requests a payoff, PML generates a payoff letter automatically using the original contract interest rate (not a default rate). You receive:<ul><li>Payoff amount good through a specific date</li><li>Per diem for each additional day</li><li>Signed payoff letter PDF</li><li>SMS alert immediately</li></ul><br><strong>Wire fraud protection:</strong> Full wire instructions are never sent via email. The payoff letter shows only the last 4 digits of your account. Borrowers and title companies must call you directly to receive complete wire details.", highlight: "Always verify wire instruction changes by calling — never based on email alone." },
-            { q: "What are the fees? Am I charged anything as a lender?", a: "<strong>Lenders pay nothing. Ever.</strong><br><br>PML charges borrowers:<ul><li>{subPrice}/month subscription (starts when deal is posted)</li><li>{verifyFee} one-time identity verification fee</li><li>10% of monthly interest — only when PML connected the deal</li><li>1% lender connection fee — collected at closing on the settlement statement when PML connected the deal</li></ul><br>Direct invite deals (you invited the borrower or they invited you) — the 10% monthly interest share and 1% connection fee are both waived for the borrower." }
+            { q: "What are the fees? Am I charged anything as a lender?", a: "<strong>Lenders have No Current Monthly Cost.</strong><br><br>PML charges borrowers:<ul><li>$1/mo until your first loan pitch, then {subPrice}/month (card required, cancel anytime before your charge date)</li><li>{verifyFee} one-time Borrower profile report fee</li><li>10% of monthly interest — only when PML connected the deal</li></ul><br>Direct invite deals (you invited the borrower or they invited you) — the 10% monthly interest share is waived for the borrower." }
           ]
         }
       ],
       cta: {
           title: "Ready to put your capital to work?",
-          sub: "Lender accounts are always free. Browse deals in under 2 minutes.",
+          sub: "Lender accounts have No Current Monthly Cost. Browse deals in under 2 minutes.",
           btn: "Create free lender account"
         }
     },
@@ -356,7 +360,7 @@ landingNav: { lenders: "For Lenders", borrowers: "For Borrowers", why: "Why PML"
         title1: "Deploy your capital ",
         title2: "faster.",
         body: "Get the 7-point checklist every private lender should run before wiring funds — plus a 5-email course on building a system that protects your capital and keeps your money working.",
-        proofs: ["Free. No credit card.", "Lenders are always free on PML", "Unsubscribe anytime"]
+        proofs: ["No credit card for lenders.", "Lenders have No Current Monthly Cost", "Unsubscribe anytime"]
       },
       form: {
         title: "Get the checklist",
@@ -481,9 +485,9 @@ landingNav: { lenders: "For Lenders", borrowers: "For Borrowers", why: "Why PML"
                 feeTitle: "How fees work for invited deals",
                 feeBody1: "When you bring your own borrower, ",
                 feeBody1Highlight: "PML didn't make the introduction",
-                feeBody1Cont: " — so the connection fee doesn't apply.",
+                feeBody1Cont: " — so PML's share of monthly interest doesn't apply.",
                 feeBody2Highlight: "What still applies:",
-                feeBody2Cont: " Borrower pays the {subPrice}/month subscription. That's it. No 1% lender connection fee. No 10% of monthly interest.",
+                feeBody2Cont: " Borrower pays the {subPrice}/month subscription. That's it. No 10% of monthly interest.",
                 feeBody3Highlight: "The deal is tagged",
                 borrowerReceivesTitle: "What your borrower receives",
                 borrowerReceivesBody: "An email from PayMyLoan.ai:\n\nSubject: John Smith is waiting to fund your next deal\n\n\"Hi — John Smith, a private lender on PayMyLoan, has a deal reserved for you. Post your property in under 10 minutes and John can fund it without competing with anyone else.\"\n\nCTA: Post my deal → lands on co-branded signup page pre-tagged to John's account"
@@ -504,8 +508,8 @@ landingNav: { lenders: "For Lenders", borrowers: "For Borrowers", why: "Why PML"
                 removeBtn: "Remove",
                 feeTitle: "Bringing your own lender saves money",
                 feeBody1: "Since PML isn't making the introduction, ",
-                feeBody1Highlight: "no connection fee applies",
-                feeBody1Cont: ". You pay the {subPrice}/month subscription only. The 10% of monthly interest and 1% lender fee are waived for invited deals.",
+                feeBody1Highlight: "no share of monthly interest applies",
+                feeBody1Cont: ". You pay the {subPrice}/month subscription only. The 10% of monthly interest is waived for invited deals.",
                 lenderReceivesTitle: "What your lender receives",
                 lenderReceivesBody: "An email from PayMyLoan.ai:\n\nSubject: Marcus Johnson has a deal ready for you\n\n\"Hi — Marcus Johnson, a borrower you know, has posted a deal on PayMyLoan and wants you to fund it. You can review the full deal, make an offer, and close — all in one place.\"\n\nCTA: View Marcus's deal → lender lands directly on the deal card, pre-tagged to Marcus's account",
                 noFundTitle: "What happens if the lender doesn't fund?",
@@ -539,8 +543,8 @@ landingNav: { lenders: "For Lenders", borrowers: "For Borrowers", why: "Why PML"
                 headers: ["Fee", "Platform Match", "PML introduced them", "Direct Invite", "They knew each other", "Notes"],
                 rows: [
                   { fee: "{subPrice}/month subscription", match: "Yes", invite: "Yes", notes: "Always — borrower pays for infrastructure regardless" },
-                  { fee: "{verifyFee} identity verification", match: "If lender requires", invite: "If lender requires", notes: "Lender decides whether to require it — their choice on both flows" },
-                  { fee: "1% lender connection fee", match: "Yes — at closing", invite: "Waived", notes: "PML only earns this when PML made the introduction" },
+                  { fee: "{verifyFee} Borrower profile report", match: "If lender requires", invite: "If lender requires", notes: "Lender decides whether to require it — their choice on both flows" },
+                  // TODO(v1.14): the 1% lender connection fee row was removed (no closing fee). Platform fee ($999) wording pending Bossman / Brenda.
                   { fee: "10% of monthly interest", match: "Yes — ongoing", invite: "Waived", notes: "Same logic — no matchmaking, no matchmaking fee" }
                 ],
                 specTitle: "Developer Spec — Deal Source Tag",
@@ -592,7 +596,7 @@ landingNav: { lenders: "For Lenders", borrowers: "For Borrowers", why: "Why PML"
                 extFeeBox: {
                   sectionTitle: "Extension fees — due at extension closing",
                   title: "Fee breakdown",
-                  pmlFee: "PML platform fee (1% of loan balance)",
+                  pmlFee: "PML platform fee ({extFeePercent}% of loan balance)",
                   pmlFeeNote: "Collected via settlement statement at extension closing",
                   lenderFee: "Lender extension fee (set by lender)",
                   lenderFeeNote: "1 pt suggested · negotiated with lender · paid at extension closing",
@@ -600,12 +604,12 @@ landingNav: { lenders: "For Lenders", borrowers: "For Borrowers", why: "Why PML"
                   achFeeNote: "Paid by borrower",
                   totalLabel: "Total estimated fees at extension closing"
                 },
-                feeNoteBox: "All extension fees are paid by the borrower. PML's 1% fee is collected via the settlement statement at extension closing — same process as the original loan. Lender extension fees are set by the lender and may vary. Final amounts confirmed when lender approves the extension.",
+                feeNoteBox: "All extension fees are paid by the borrower. PML's {extFeePercent}% fee is collected via the settlement statement at extension closing — same process as the original loan. Lender extension fees are set by the lender and may vary. Final amounts confirmed when lender approves the extension.",
                 esign: {
                   title: "Authorization + e-signature required",
                   checks: [
                     "I request a 12-month extension of my loan at the same rate (11.5%), same monthly payment ($1,104.17), and same terms as the original agreement.",
-                    "I authorize PayMyLoan, LLC to collect the PML platform fee of $1,150.00 via ACH automatically upon lender approval — no further action required from me.",
+                    "I authorize PayMyLoan, LLC to collect the PML platform fee of {extFeePercent}% of the outstanding balance via ACH automatically upon lender approval — no further action required from me.",
                     "I understand the lender extension fee of $1,150.00 (1 pt) and ACH fee of $25.00 will also be collected at extension closing via settlement statement or ACH as applicable.",
                     "I understand that once the lender approves this request, a new 12-month payment schedule will be automatically generated starting from the new maturity date of September 22, 2028.",
                     "I agree that failure to pay under the extended term will be recorded on my PML borrower score."

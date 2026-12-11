@@ -11,9 +11,36 @@ import LangToggle from "@/app/components/ambos/LangToggle";
 import SiteShell from "@/app/components/layout/SiteShell";
 import { FieldError } from "@/app/components/ambos/FormFeedback";
 import { apiErrorMessage, throwIfNotOk } from "@/app/lib/apiErrors";
+import WhatYouHave from "@/app/components/landing/WhatYouHave";
 
 type Campo = "intent" | "firstName" | "lastName" | "correo" | "telefono" | "password";
 type Errores = Partial<Record<Campo, string>>;
+
+function ExistingRelationshipsNote({ line, info, aria }: { line: string; info: string; aria: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="relative mt-4 text-center text-[12px] text-ink-2">
+      <span>{line}</span>{" "}
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-label={aria}
+        onClick={() => setOpen((v) => !v)}
+        className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-accent text-[11px] font-bold text-accent"
+      >
+        i
+      </button>
+      {open && (
+        <div className="mt-2 rounded-lg border border-rule bg-surface-2 p-3 text-left text-[12px] leading-relaxed text-ink-2">
+          {info}{" "}
+          <Link href="/terms" className="font-semibold text-accent">
+            /terms
+          </Link>
+        </div>
+      )}
+    </div>
+  );
+}
 
 const LABEL = "mb-[5px] block text-[12px] font-semibold text-ink-2";
 const INPUT = "w-full rounded-[6px] border border-rule bg-bg px-[12px] py-[10px] text-[14px] text-ink outline-none transition-colors placeholder:text-ink-3 focus:border-accent focus:ring-[3px] focus:ring-accent/10";
@@ -38,7 +65,11 @@ function RegisterContent() {
   // ?ref=CODIGO de un afiliado: se valida para avisar; un codigo invalido se ignora (igual que en el back).
   const [refCode, setRefCode] = useState<string | null>(null);
   useEffect(() => {
-    const code = new URLSearchParams(window.location.search).get("ref")?.trim();
+    const params = new URLSearchParams(window.location.search);
+    // /signup?role=lender abre en modo prestamista (handoff v1.2, NB-36); ?role=borrower, en modo prestatario.
+    const role = params.get("role");
+    if (role === "lender" || role === "borrower") setIntent(role);
+    const code = params.get("ref")?.trim();
     if (!code) return;
     fetch(API_ROUTES.affiliates.validate(code))
       .then((r) => r.json())
@@ -111,9 +142,8 @@ function RegisterContent() {
   }
 
   function handleResend() {
-    setIsResent(true);
-    // TODO: Falta API para reenviar correo de confirmacion
-    setTimeout(() => setIsResent(false), 3000);
+    setIsResent(false);
+    setErrorEnvio(t.messages.comingSoon);
   }
 
   return (
@@ -135,8 +165,15 @@ function RegisterContent() {
       </nav>
 
       {/* MAIN */}
-      <main className="flex flex-1 items-center justify-center p-6 md:p-12">
-        <div className="w-full max-w-[420px] rounded-[10px] border border-rule bg-surface px-9 pb-8 pt-9 shadow-sm">
+      <main className="flex flex-1 items-start justify-center p-6 md:p-12">
+        <div className="grid w-full max-w-[980px] items-start gap-8 lg:grid-cols-[1fr_420px]">
+        {intent !== "lender" && (
+          <WhatYouHave title={t.uiV12.vs.title} have={t.uiV12.vs.have} get={t.uiV12.vs.get} rows={t.uiV12.vs.borrower} />
+        )}
+        {intent === "lender" && (
+          <WhatYouHave title={t.uiV12.vs.title} have={t.uiV12.vs.have} get={t.uiV12.vs.get} rows={t.uiV12.vs.lender} />
+        )}
+        <div className="w-full rounded-[10px] border border-rule bg-surface px-9 pb-8 pt-9 shadow-sm">
           
           {estado === "listo" ? (
             /* PANEL 2: SUCCESS */
@@ -217,6 +254,11 @@ function RegisterContent() {
                 })}
               </div>
               <div className="-mt-3 mb-4"><FieldError id="register-intent-error" message={errores.intent} /></div>
+              {intent && (
+                <p className="-mt-2 mb-4 rounded-[7px] bg-surface-2 px-3 py-2 text-[12px] leading-[1.6] text-ink-2" data-testid="register-price-note">
+                  {intent === "borrower" ? f.priceBorrower : f.priceLender}
+                </p>
+              )}
 
               <div className="mb-3.5 grid grid-cols-2 gap-3">
                 <div>
@@ -255,7 +297,7 @@ function RegisterContent() {
               )}
 
               <button type="submit" disabled={estado === "enviando"} className="mt-1 w-full rounded-[6px] bg-accent px-3 py-[11px] text-[14px] font-bold text-white transition-colors hover:bg-blue-700 disabled:opacity-50">
-                {estado === "enviando" ? f.submitting : f.submit}
+                {estado === "enviando" ? f.submitting : intent === "borrower" ? f.submitBorrower : intent === "lender" ? f.submitLender : f.submit}
               </button>
 
               <div className="my-[18px] flex items-center gap-3">
@@ -270,14 +312,17 @@ function RegisterContent() {
               </button>
 
               <div className="mt-[14px] text-center text-[11px] leading-[1.6] text-ink-3">
-                {f.termsPre}<a href="#" className="text-accent no-underline hover:underline">{f.termsLink}</a>{f.termsAnd}<a href="/aviso-de-privacidad" className="text-accent no-underline hover:underline">{f.privacyLink}</a>{f.termsPost}
+                {f.termsPre}<Link href="/terms" className="text-accent no-underline hover:underline">{f.termsLink}</Link>{f.termsAnd}<Link href="/aviso-de-privacidad" className="text-accent no-underline hover:underline">{f.privacyLink}</Link>{f.termsPost}
               </div>
+
+              {intent === "lender" && <ExistingRelationshipsNote line={f.existingLine} info={f.existingInfo} aria={f.existingAria} />}
 
               <div className="mt-[18px] text-center text-[13px] text-ink-3">
                 {f.haveAccount} <Link href="/login" className="font-semibold text-accent no-underline hover:underline">{f.login}</Link>
               </div>
             </form>
           )}
+        </div>
         </div>
       </main>
     </div>

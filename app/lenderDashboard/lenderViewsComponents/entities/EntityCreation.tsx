@@ -158,8 +158,8 @@ export default function EntityCreation({ onSuccess }: EntityCreationProps) {
     }
   };
 
-  const inputClass = "w-full rounded-[6px] border border-[#e6ebf1] bg-white px-[12px] py-[9px] font-sans text-[13px] text-[#0a2540] outline-none transition-colors focus:border-[#635bff]";
-  const labelClass = "mb-[5px] block text-[11px] font-[700] uppercase tracking-[0.4px] text-[#8898aa]";
+  const inputClass = "w-full rounded-[6px] border border-rule bg-surface px-[12px] py-[9px] font-sans text-[13px] text-ink outline-none transition-colors focus:border-accent";
+  const labelClass = "mb-[5px] block text-[11px] font-[700] uppercase tracking-[0.4px] text-ink-3";
 
   if (!isOpen) {
     return (
@@ -167,7 +167,7 @@ export default function EntityCreation({ onSuccess }: EntityCreationProps) {
       {notice && <FormMessage type={notice.type} className="mb-[12px]">{notice.text}</FormMessage>}
       <button 
         onClick={() => { setIsOpen(true); setNotice(null); }}
-        className="mb-[20px] cursor-pointer rounded-[6px] border border-[#635bff] bg-[#f0efff] px-[16px] py-[8px] font-sans text-[13px] font-[700] text-[#635bff] transition-colors hover:bg-[#e0deff]"
+        className="mb-[20px] cursor-pointer rounded-[6px] border border-accent bg-accent-soft px-[16px] py-[8px] font-sans text-[13px] font-[700] text-accent transition-colors hover:bg-[#e0deff]"
       >
         + {m.openButton}
       </button>
@@ -176,8 +176,8 @@ export default function EntityCreation({ onSuccess }: EntityCreationProps) {
   }
 
   return (
-    <div className="mb-[24px] rounded-[10px] border border-[#e6ebf1] bg-white p-[20px] shadow-sm">
-      <div className="mb-[16px] text-[15px] font-[700] text-[#0a2540]">
+    <div className="mb-[24px] rounded-[10px] border border-rule bg-surface p-[20px] shadow-sm">
+      <div className="mb-[16px] text-[15px] font-[700] text-ink">
         {m.title}
       </div>
       
@@ -260,18 +260,18 @@ export default function EntityCreation({ onSuccess }: EntityCreationProps) {
           <FileDropzone files={files} onChange={setFiles} isEs={isEs} disabled={isSubmitting} maxBytes={ENTITY_MAX_BYTES} />
         </div>
 
-        <div className="mt-[8px] flex justify-end gap-[10px] border-t border-[#f0f4f8] pt-[16px]">
+        <div className="mt-[8px] flex justify-end gap-[10px] border-t border-rule pt-[16px]">
           <button 
             type="button"
             onClick={() => setIsOpen(false)}
-            className="cursor-pointer rounded-[6px] border border-[#e6ebf1] bg-white px-[16px] py-[8px] font-sans text-[13px] font-[600] text-[#425466] transition-colors hover:bg-[#f6f9fc]"
+            className="cursor-pointer rounded-[6px] border border-rule bg-surface px-[16px] py-[8px] font-sans text-[13px] font-[600] text-ink-2 transition-colors hover:bg-bg"
           >
             {m.cancel}
           </button>
           <button 
             type="submit"
             disabled={isSubmitting}
-            className="cursor-pointer rounded-[6px] border-none bg-[#635bff] px-[16px] py-[8px] font-sans text-[13px] font-[700] text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+            className="cursor-pointer rounded-[6px] border-none bg-accent px-[16px] py-[8px] font-sans text-[13px] font-[700] text-white transition-opacity hover:opacity-90 disabled:opacity-50"
           >
             {isSubmitting ? m.saving : m.save}
           </button>

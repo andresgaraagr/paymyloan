@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import SiteShell, { useSite } from "@/app/components/layout/SiteShell";
 import { MetricCard } from "@/app/components/ui";
 import LandingHeader from "@/app/components/landing/LandingHeader";
+import { fmtCents, useAffiliate } from "@/app/lib/affiliates";
 
 export default function AffiliatesPage() {
   return (
@@ -18,10 +20,9 @@ function AffiliatesContent() {
   const a = t.affiliates;
 
   const [copied, setCopied] = useState(false);
-
-  // Mock data para UI
-  const refCode = "PML-AFF-0091";
-  const refUrl = `https://paymyloan.ai/portal/?ref=${refCode}`;
+  const { me, error } = useAffiliate();
+  const refCode = me?.isAffiliate ? (me.code || "—") : "—";
+  const refUrl = me?.link || "";
 
   const handleCopy = () => {
     navigator.clipboard.writeText(refUrl);
@@ -44,25 +45,20 @@ function AffiliatesContent() {
       <div className="mb-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
         <MetricCard 
           label={a.metrics.totalEarned} 
-          value="$795.58" 
-          trendText={a.metrics.earnedSub} 
-          trendUp={true} 
+          value={me?.paidCents == null ? "—" : fmtCents(me.paidCents)} 
           accent 
         />
         <MetricCard 
           label={a.metrics.activeRef} 
-          value="3" 
-          subtext={a.metrics.refSub} 
+          value={me?.referralsCount == null ? "—" : String(me.referralsCount)} 
         />
         <MetricCard 
           label={a.metrics.monthlyRes} 
-          value="$91.16" 
-          subtext={a.metrics.resSub} 
+          value="—" 
         />
         <MetricCard 
           label={a.metrics.nextPayout} 
-          value="Oct 1" 
-          subtext={a.metrics.payoutSub} 
+          value={me?.pendingCents == null ? "—" : fmtCents(me.pendingCents)} 
         />
       </div>
 
@@ -134,15 +130,13 @@ function AffiliatesContent() {
                   <td className="py-3">{row[3]}</td>
                 </tr>
               ))}
-              <tr className="border-t border-rule bg-surface-2/50">
-                <td className="py-3 font-bold text-ink">{a.table.totalRow}</td>
-                <td className="py-3 font-bold text-ink">$182.33 / mes</td>
-                <td className="py-3 text-[14px] font-bold text-accent">$45.58 / mes</td>
-                <td className="py-3">Mensual</td>
-              </tr>
+              {error && (
+                <tr><td colSpan={4} className="pt-3 text-[13px] text-crit">{error}</td></tr>
+              )}
               <tr>
-                <td colSpan={2} className="pt-3 font-bold text-ink">{a.table.totalYear}</td>
-                <td colSpan={2} className="pt-3 text-[14px] font-bold text-accent">~$797.00</td>
+                <td colSpan={4} className="pt-3 text-[13px] text-ink-3">
+                  <Link href="/affiliate-dashboard" className="font-bold text-accent">{a.title}</Link>
+                </td>
               </tr>
             </tbody>
           </table>
