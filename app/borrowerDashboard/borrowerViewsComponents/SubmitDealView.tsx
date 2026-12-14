@@ -99,7 +99,7 @@ export default function SubmitDealView() {
     setD((prev) => ({ ...prev, [k]: v }));
   };
 
-  // ---- Autollenado RentCast (vía back), igual que antes; ahora también año y lote. ----
+  // ---- Autollenado RentCast (vía back): datos de la propiedad, ARV o valor de mercado, renta y costo de remodelación. ----
   const [isLookingUp, setIsLookingUp] = useState(false);
   const [submittedAddress, setSubmittedAddress] = useState("");
   const [lookupTrigger, setLookupTrigger] = useState(0);
@@ -120,6 +120,13 @@ export default function SubmitDealView() {
       const str = (v: unknown) => (v == null ? "" : String(v));
       rcType.current = r.propertyType ?? null;
       const typeIdx = r.propertyType ? PROP_TYPE_ENUM.indexOf(r.propertyType as PropTypeEnum) : -1;
+      const moneyOrEmpty = (v: unknown) => {
+        if (v == null || v === "") return "";
+        const n = typeof v === "number" ? v : Number(v);
+        return Number.isFinite(n) && n >= 0 ? String(Math.round(n)) : "";
+      };
+      const arv = moneyOrEmpty(r.afterRepairValue);
+      const market = moneyOrEmpty(r.estimatedMarketValue);
       // Los campos que el usuario no editó se reemplazan siempre (incluso por vacío): son de la propiedad anterior.
       setD((prev) => ({
         ...prev,
@@ -131,11 +138,12 @@ export default function SubmitDealView() {
         sqft: free("sqft") ? str(r.squareFootage) : prev.sqft,
         yearBuilt: free("yearBuilt") ? str(r.yearBuilt) : prev.yearBuilt,
         lotSize: free("lotSize") ? str(r.lotSize) : prev.lotSize,
-        sale: free("sale") ? (r.afterRepairValue ? String(Math.round(r.afterRepairValue)) : "") : prev.sale,
-        rent: free("rent") ? (r.estimatedRent ? String(Math.round(r.estimatedRent)) : "") : prev.rent,
+        sale: free("sale") ? (arv || market) : prev.sale,
+        rehab: free("rehab") ? moneyOrEmpty(r.estimatedRepairCost) : prev.rehab,
+        rent: free("rent") ? moneyOrEmpty(r.estimatedRent) : prev.rent,
         propertyType: free("propertyType") && typeIdx >= 0 ? typeIdx : prev.propertyType,
       }));
-      setLookupFilled([r.bedrooms, r.bathrooms, r.squareFootage, r.yearBuilt, r.lotSize].some((v) => v != null));
+      setLookupFilled([r.bedrooms, r.bathrooms, r.squareFootage, r.yearBuilt, r.lotSize, r.estimatedRepairCost, r.afterRepairValue, r.estimatedMarketValue, r.estimatedRent].some((v) => v != null && v !== ""));
     } catch (err) {
       console.warn("propertyLookup error:", err);
       lastQuery.current = ""; // permite reintentar si falla
