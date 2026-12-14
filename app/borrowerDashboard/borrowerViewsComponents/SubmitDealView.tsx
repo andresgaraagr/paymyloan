@@ -19,7 +19,7 @@ import { AddressStep, PropertyStep, CompsStep, ProfitStep, ProfileStep, type Set
 import PhotoPicker from "./submitDeal/PhotoPicker";
 import { clearGuestAddress, readGuestAddress } from "@/app/components/landing/TryItNow";
 import LenderPreview from "./submitDeal/LenderPreview";
-import { fetchSuggestedComps, type SuggestedCompsResult } from "./submitDeal/suggestedComps";
+import { compsQueryAddress, compsQuerySqft, fetchSuggestedComps, mergeSuggestedComps, type SuggestedCompsResult } from "./submitDeal/suggestedComps";
 import { INPUT, fill } from "./submitDeal/fields";
 import {
   emptyDraft, validateStep, stepsDone, toLoanRequestPayload, PROP_TYPE_ENUM,
@@ -32,7 +32,8 @@ const POSE_BY_STEP = [0, 1, 2, 4, 5, 3];
 const PROPERTY_RESET_FIELDS = ["beds", "baths", "sqft", "yearBuilt", "lotSize", "sale", "propertyType"] as const;
 
 export default function SubmitDealView() {
-  const { t, lang } = useSite();
+  const { t, lang, userRoles } = useSite();
+  const canFetchComps = userRoles.includes("BORROWER");
   const sd = t.submitDeal;
   const c = t.dealAnalyzer;
   const router = useRouter();
@@ -237,22 +238,43 @@ export default function SubmitDealView() {
   };
   /* eslint-enable @typescript-eslint/no-explicit-any */
 
-  // ---- Comps sugeridos por Scout (PB-016). Hoy el adaptador responde "no disponible todavía". ----
+  // ---- Comps sugeridos (GET /api/borrowers/me/property-comps). Solo rol BORROWER. ----
   const [suggested, setSuggested] = useState<SuggestedCompsResult | "loading" | null>(null);
+  const [compsTry, setCompsTry] = useState(0);
   const suggestKey = useRef("");
-  const loadSuggested = async () => {
-    const cur = dRef.current;
-    const key = [cur.address, cur.city, cur.state, cur.zip].join("|").toLowerCase();
+  const retryComps = () => setCompsTry((n) => n + 1);
+  const compAddress = d.address;
+  const compCity = d.city;
+  const compState = d.state;
+  const compZip = d.zip;
+  const compSqft = d.sqft;
+  useEffect(() => {
+    if (step !== 3) return;
+    const address = compsQueryAddress({ address: compAddress, city: compCity, state: compState, zip: compZip });
+    const squareFootage = compsQuerySqft(compSqft);
+    const key = `${canFetchComps ? 1 : 0}|${address.toLowerCase()}|${squareFootage ?? ""}|${compsTry}`;
     if (key === suggestKey.current) return;
-    suggestKey.current = key;
+    let cancelled = false;
+    const previous = dRef.current.comps;
     setSuggested("loading");
-    // propertyId: la Property del back se crea junto con el LoanRequest, al publicar o guardar borrador.
-    const res = await fetchSuggestedComps({ propertyId: null, address: cur.address, city: cur.city, state: cur.state, zip: cur.zip });
-    if (suggestKey.current !== key) return;
-    setSuggested(res);
-    // Sugeridos nuevos reemplazan a los anteriores; los manuales se quedan.
-    if (res.status === "ok") setD((prev) => ({ ...prev, comps: [...res.comps, ...prev.comps.filter((x) => x.source === "manual")] }));
-  };
+    // No dejar listados de la consulta anterior mientras llega la nueva. Los manuales se quedan.
+    setD((prev) => ({ ...prev, comps: prev.comps.filter((c) => c.source === "manual") }));
+    (async () => {
+      const res = await fetchSuggestedComps({ address, squareFootage, canFetch: canFetchComps });
+      if (cancelled) return;
+      suggestKey.current = key;
+      setSuggested(res);
+      const incoming = res.status === "ok" ? res.comps : [];
+      setD((prev) => ({
+        ...prev,
+        comps: mergeSuggestedComps(
+          [...previous.filter((c) => c.source === "suggested"), ...prev.comps.filter((c) => c.source === "manual")],
+          incoming,
+        ),
+      }));
+    })();
+    return () => { cancelled = true; };
+  }, [step, canFetchComps, compsTry, compAddress, compCity, compState, compZip, compSqft]);
 
   // ---- Navegación con validación por paso (errores en línea) ----
   const focusFirstError = () => {
@@ -270,7 +292,6 @@ export default function SubmitDealView() {
     setTopError("");
     setStep(n);
     scrollTop();
-    if (n === 3) loadSuggested();
   };
   const handleNext = () => {
     if (step >= REVIEW) return;
@@ -432,7 +453,7 @@ export default function SubmitDealView() {
               } />
             </form>
           )}
-          {!showDeck && step === 3 && <CompsStep {...stepProps} lang={lang} suggested={suggested} />}
+          {!showDeck && step === 3 && <CompsStep {...stepProps} lang={lang} suggested={suggested} onRetry={retryComps} />}
           {!showDeck && step === 4 && (
             <form noValidate onSubmit={prevent}>
               <ProfitStep {...stepProps} />

@@ -8,7 +8,7 @@ import type { dealAnalyzer } from "@/content/es/dealAnalyzer";
 import { BandCard, PlainCard } from "./AnalyzerChrome";
 import { Field, FieldError, MoneyInput, ChoiceButton, INPUT, SELECT, HELP, LABEL, SMALL_BTN, fmtMoney, fmtNum, fill } from "./fields";
 import {
-  STATUSES, PLANS, SLIDERS, BIO_MAX, num, known, compPricePerSqft, selectedCompsMedian, appeal, coverageAmount, funding,
+  STATUSES, PLANS, SLIDERS, BIO_MAX, MAX_SELECTED_COMPS, num, known, compPricePerSqft, selectedCompsMedian, appeal, coverageAmount, funding,
   type DealDraft, type Comp, type StepErrors, type SliderKey, type Coverage, type FundingMode,
 } from "./analyzerModel";
 
@@ -134,15 +134,66 @@ export const fmtDate = (iso: string, lang: string) => {
   return new Intl.DateTimeFormat(lang === "es" ? "es-MX" : "en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).format(Date.UTC(y, m - 1, dd));
 };
 
-const blankComp = { address: "", beds: "", baths: "", sqft: "", miles: "", dom: "", soldDate: "", price: "" };
+const dayOf = (v: string) => v.trim().match(/^(\d{4}-\d{2}-\d{2})/)?.[1] ?? "";
 
-export function CompsStep({ d, set, c, lang, suggested }: StepProps & { lang: string; suggested: SuggestedCompsResult | "loading" | null }) {
+/** Fecha que sí tenemos: la que escribió el usuario, o la de retiro / publicación del listado. */
+export function compWhen(x: Pick<Comp, "soldDate" | "listedDate" | "removedDate">, k: DA["comps"], lang: string): string | null {
+  const sold = dayOf(x.soldDate);
+  if (sold) return fill(k.dates.supplied, { date: fmtDate(sold, lang) });
+  const removed = dayOf(x.removedDate);
+  if (removed) return fill(k.dates.removed, { date: fmtDate(removed, lang) });
+  const listed = dayOf(x.listedDate);
+  if (listed) return fill(k.dates.listed, { date: fmtDate(listed, lang) });
+  return null;
+}
+
+export function StatusBadge({ status, c }: { status: Comp["status"]; c: DA }) {
+  if (status !== "Active" && status !== "Inactive") return <span className="text-[12px] text-ink-2">—</span>;
+  const active = status === "Active";
+  const meaning = active ? c.comps.status.activeMeaning : c.comps.status.inactiveMeaning;
+  return (
+    <span className={`inline-flex max-w-[11rem] flex-col items-start rounded-md px-2 py-1 text-[11px] font-bold leading-snug ${active ? "bg-amber-soft text-ink" : "border border-rule-strong bg-surface-2 text-ink"}`}>
+      <span>{c.comps.status[status]}</span>
+      <span className="font-semibold text-ink-2">{meaning}</span>
+    </span>
+  );
+}
+
+const blankComp = { address: "", beds: "", baths: "", sqft: "", miles: "", dom: "", soldDate: "", listedDate: "", removedDate: "", status: "" as const, price: "" };
+
+type ScoutNotice = { text: string; tone: "neutral" | "error"; retry: boolean };
+
+function scoutNotice(k: DA["comps"], suggested: SuggestedCompsResult | "loading" | null): ScoutNotice | null {
+  if (suggested === null) return null;
+  if (suggested === "loading") return { text: k.suggested.loading, tone: "neutral", retry: false };
+  if (suggested.status === "ok") return suggested.comps.length === 0 ? { text: k.suggested.none, tone: "neutral", retry: false } : null;
+  const text = {
+    not_configured: k.suggested.notConfigured,
+    rentcast_error: k.suggested.rentcastError,
+    validation: k.suggested.validation,
+    forbidden: k.suggested.forbidden,
+    not_borrower: k.suggested.notBorrower,
+    request_failed: k.suggested.requestFailed,
+  }[suggested.reason];
+  const retry = suggested.reason === "not_configured" || suggested.reason === "rentcast_error" || suggested.reason === "forbidden" || suggested.reason === "request_failed";
+  const neutral = suggested.reason === "not_borrower" || suggested.reason === "not_configured";
+  return { text, tone: neutral ? "neutral" : "error", retry };
+}
+
+export function CompsStep({ d, set, c, lang, suggested, onRetry }: StepProps & { lang: string; suggested: SuggestedCompsResult | "loading" | null; onRetry?: () => void }) {
   const k = c.comps;
   const [form, setForm] = useState(blankComp);
   const [err, setErr] = useState<{ address?: string; price?: string; number?: string }>({});
   const med = selectedCompsMedian(d.comps);
   const selected = d.comps.filter((x) => x.use).length;
+  const notice = scoutNotice(k, suggested);
+  const atMax = selected >= MAX_SELECTED_COMPS;
   const update = (id: string, patch: Partial<Comp>) => set("comps", d.comps.map((x) => (x.id === id ? { ...x, ...patch } : x)));
+  const toggle = (x: Comp, checked: boolean) => {
+    if (checked && !x.use && atMax) return;
+    update(x.id, { use: checked });
+  };
+  const remove = (x: Comp) => set("comps", d.comps.filter((y) => y.id !== x.id));
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const next: typeof err = {};
@@ -153,13 +204,13 @@ export function CompsStep({ d, set, c, lang, suggested }: StepProps & { lang: st
     if (bad) next.number = c.errors.number;
     setErr(next);
     if (Object.keys(next).length) return;
-    set("comps", [...d.comps, { ...form, address: form.address.trim(), id: `c${Date.now().toString(36)}${d.comps.length}`, source: "manual", use: true }]);
+    set("comps", [...d.comps, { ...form, address: form.address.trim(), id: `c${Date.now().toString(36)}${d.comps.length}`, source: "manual", use: !atMax }]);
     setForm(blankComp);
   };
   const th = "whitespace-nowrap px-3 py-2.5 text-left text-[11px] font-bold uppercase tracking-[0.5px] text-ink-2";
-  const td = "whitespace-nowrap px-3 py-2.5 text-[13px] text-ink";
-  const addField = (f: keyof typeof blankComp, label: string, error?: string, opts: { type?: string; mode?: "numeric" | "decimal"; wide?: boolean } = {}) => (
-    <Field label={label} error={error} className={opts.wide ? "col-span-2" : ""}>
+  const td = "whitespace-nowrap px-3 py-2.5 text-[13px] text-ink align-middle";
+  const addField = (f: "address" | "beds" | "baths" | "sqft" | "miles" | "dom" | "soldDate" | "price", label: string, error?: string, opts: { type?: string; mode?: "numeric" | "decimal"; wide?: boolean; help?: string } = {}) => (
+    <Field label={label} error={error} help={opts.help} className={opts.wide ? "col-span-2" : ""}>
       {(a) => (
         f === "price"
           ? <MoneyInput id={a.id} value={form.price} onChange={(v) => setForm({ ...form, price: v })} describedBy={a.describedBy} invalid={a.invalid} />
@@ -167,26 +218,79 @@ export function CompsStep({ d, set, c, lang, suggested }: StepProps & { lang: st
       )}
     </Field>
   );
+  const checkbox = (x: Comp) => {
+    const blocked = !x.use && atMax;
+    return (
+      <input
+        type="checkbox"
+        checked={x.use}
+        disabled={blocked}
+        onChange={(e) => toggle(x, e.target.checked)}
+        aria-label={fill(k.selectAria, { address: x.address })}
+        aria-describedby={blocked ? "comp-max" : undefined}
+        className="h-4 w-4 shrink-0 cursor-pointer accent-[#635bff] disabled:cursor-not-allowed"
+      />
+    );
+  };
+  const removeBtn = (x: Comp) => (
+    <button type="button" onClick={() => remove(x)} aria-label={fill(k.removeAria, { address: x.address })} className="rounded-md px-2 py-1 text-[16px] leading-none text-ink-2 hover:bg-crit-soft hover:text-crit">×</button>
+  );
+  const sourceBadge = (x: Comp) => (
+    <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${x.source === "suggested" ? "bg-accent-soft text-ink" : "border border-rule-strong text-ink-2"}`}>{k.source[x.source]}</span>
+  );
+  const meta = (x: Comp) => [`${x.beds || "—"}/${x.baths || "—"}`, x.sqft ? `${fmtNum(num(x.sqft))} ${k.cols.sqft}` : null, x.miles ? `${fmtNum(num(x.miles), 2)} ${k.cols.miles}` : null, x.dom ? `${fmtNum(num(x.dom))} ${k.cols.dom}` : null, compWhen(x, k, lang)].filter(Boolean).join(" · ");
   return (
     <BandCard title={k.title} aside={<span className="shrink-0 rounded-full bg-white/15 px-3 py-1 text-[12px] font-bold text-white">{fill(k.selectedCount, { n: selected })}</span>}>
-      <p className="mb-4 text-[13px] text-ink-2">{k.sub}</p>
+      <p className="mb-3 text-[13px] text-ink-2">{k.sub}</p>
+      <p className="mb-3 text-[13px] text-ink-2">{k.listingsNote}</p>
+      <p className="mb-4 rounded-lg border border-accent/30 bg-accent-soft px-3 py-2 text-[12.5px] font-semibold text-ink">{k.locked}</p>
       {d.plan === "rent" && (
         <p className="mb-4 rounded-lg border border-dashed border-rule-strong bg-surface-2 px-4 py-3 text-[13px] text-ink-2">{k.suggested.rental}</p>
       )}
-      {/* Comps sugeridos por Scout (PB-016). Mientras no exista el endpoint, solo este aviso. */}
-      {suggested !== null && (suggested === "loading" || suggested.status === "unavailable" || suggested.comps.length === 0) && (
-        <div role="status" className="mb-4 flex items-center gap-3 rounded-lg border border-dashed border-rule-strong bg-surface-2 px-4 py-3">
-          <span aria-hidden="true" className="text-[20px]">🐾</span>
-          <p className="text-[13px] font-semibold text-ink">
-            {suggested === "loading" ? k.suggested.loading : suggested.status === "unavailable" ? k.suggested.unavailable : k.suggested.none}
-          </p>
+      {notice && (
+        <div role={notice.tone === "error" ? "alert" : "status"} className={`mb-4 rounded-lg border px-4 py-3 ${notice.tone === "error" ? "border-crit/30 bg-crit-soft" : "border-dashed border-rule-strong bg-surface-2"}`}>
+          <div className="flex items-start gap-3">
+            <span aria-hidden="true" className="text-[20px]">🐾</span>
+            <div className="min-w-0">
+              <p className="text-[13px] font-semibold text-ink">{notice.text}</p>
+              {notice.retry && onRetry && (
+                <button type="button" onClick={onRetry} className={`${SMALL_BTN} mt-2`}>{k.suggested.retry}</button>
+              )}
+            </div>
+          </div>
         </div>
       )}
+      {atMax && <p id="comp-max" role="status" className="mb-3 text-[13px] font-semibold text-ink">{k.maxSelected}</p>}
       {d.comps.length === 0 && suggested === null && <p className="mb-4 text-[13px] text-ink-2">{k.empty}</p>}
-      {/* Sin comps no se muestra la tabla vacía: el aviso de arriba ya lo explica (y en móvil no queda fuera de vista). */}
       {d.comps.length > 0 && (
-      <div className="relative max-w-full overflow-x-auto rounded-lg border border-rule" tabIndex={0} role="region" aria-label={k.title}>
-        <table className="w-full min-w-[900px] border-collapse">
+        <ul className="space-y-2 md:hidden">
+          {d.comps.map((x) => (
+            <li key={x.id} className={`rounded-lg border px-3 py-2.5 ${x.use ? "border-accent bg-accent-soft" : "border-rule bg-surface"}`}>
+              <div className="flex items-start gap-2.5">
+                {checkbox(x)}
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="min-w-0 text-[13px] font-semibold text-ink">{x.address}</span>
+                    <span className="shrink-0 text-[13px] font-bold text-ink">{fmtMoney(num(x.price))}</span>
+                  </div>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                    <StatusBadge status={x.status} c={c} />
+                    {sourceBadge(x)}
+                  </div>
+                  {meta(x) && <p className="mt-1 text-[12px] text-ink-2">{meta(x)}</p>}
+                </div>
+                {removeBtn(x)}
+              </div>
+            </li>
+          ))}
+          <li className="flex items-baseline justify-between gap-3 border-t-2 border-rule-strong pt-2 text-[13px] font-bold text-ink">
+            <span>{k.median}</span><span className="font-extrabold">{fmtMoney(med)}</span>
+          </li>
+        </ul>
+      )}
+      {d.comps.length > 0 && (
+      <div className="relative hidden max-w-full overflow-x-auto rounded-lg border border-rule md:block" tabIndex={0} role="region" aria-label={k.title}>
+        <table className="w-full border-collapse">
           <thead className="bg-surface-2">
             <tr>
               <th scope="col" className={th}>{k.cols.use}</th>
@@ -196,7 +300,7 @@ export function CompsStep({ d, set, c, lang, suggested }: StepProps & { lang: st
               <th scope="col" className={th}>{k.cols.sqft}</th>
               <th scope="col" className={th}>{k.cols.miles}</th>
               <th scope="col" className={th}>{k.cols.dom}</th>
-              <th scope="col" className={th}>{k.cols.soldDate}</th>
+              <th scope="col" className={th}>{k.cols.status}</th>
               <th scope="col" className={th}>{k.cols.ppsf}</th>
               <th scope="col" className={`${th} text-right`}>{k.cols.price}</th>
               <th scope="col" className={th}><span className="sr-only">{c.photos.remove}</span></th>
@@ -205,23 +309,20 @@ export function CompsStep({ d, set, c, lang, suggested }: StepProps & { lang: st
           <tbody>
             {d.comps.map((x) => (
               <tr key={x.id} className={`border-t border-rule ${x.use ? "" : "opacity-70"}`}>
-                <td className={td}>
-                  <input type="checkbox" checked={x.use} onChange={(e) => update(x.id, { use: e.target.checked })} aria-label={fill(k.selectAria, { address: x.address })} className="h-4 w-4 cursor-pointer accent-[#635bff]" />
-                </td>
-                <td className={td}><span className="flex items-center gap-2.5"><HouseThumb /><span className="font-semibold">{x.address}</span></span></td>
-                <td className={td}>
-                  <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${x.source === "suggested" ? "bg-accent-soft text-ink" : "border border-rule-strong text-ink-2"}`}>{k.source[x.source]}</span>
-                </td>
+                <td className={td}>{checkbox(x)}</td>
+                <td className={`${td} whitespace-normal`}><span className="flex items-center gap-2.5"><HouseThumb /><span className="font-semibold">{x.address}</span></span></td>
+                <td className={td}>{sourceBadge(x)}</td>
                 <td className={td}>{x.beds || "—"}/{x.baths || "—"}</td>
                 <td className={td}>{fmtNum(num(x.sqft))}</td>
                 <td className={td}>{x.miles ? fmtNum(num(x.miles), 2) : "—"}</td>
                 <td className={td}>{x.dom ? fmtNum(num(x.dom)) : "—"}</td>
-                <td className={td}>{fmtDate(x.soldDate, lang)}</td>
+                <td className={`${td} min-w-[11rem] whitespace-normal`}>
+                  <StatusBadge status={x.status} c={c} />
+                  {compWhen(x, k, lang) && <div className="mt-1 text-[11px] font-medium text-ink-2">{compWhen(x, k, lang)}</div>}
+                </td>
                 <td className={td}>{fmtMoney(compPricePerSqft(x))}</td>
                 <td className={`${td} text-right font-bold`}>{fmtMoney(num(x.price))}</td>
-                <td className={td}>
-                  <button type="button" onClick={() => set("comps", d.comps.filter((y) => y.id !== x.id))} aria-label={fill(k.removeAria, { address: x.address })} className="rounded-md px-2 py-1 text-[16px] leading-none text-ink-2 hover:bg-crit-soft hover:text-crit">×</button>
-                </td>
+                <td className={td}>{removeBtn(x)}</td>
               </tr>
             ))}
           </tbody>
@@ -249,7 +350,7 @@ export function CompsStep({ d, set, c, lang, suggested }: StepProps & { lang: st
             {addField("sqft", k.add.sqft, undefined, { mode: "numeric" })}
             {addField("miles", k.add.miles, undefined, { mode: "decimal" })}
             {addField("dom", k.add.dom, undefined, { mode: "numeric" })}
-            {addField("soldDate", k.add.soldDate, undefined, { type: "date" })}
+            {addField("soldDate", k.add.soldDate, undefined, { type: "date", wide: true, help: k.add.soldDateHelp })}
             {addField("price", k.add.price, err.price, { wide: true })}
           </div>
           <FieldError id="comp-num-err">{err.number}</FieldError>
