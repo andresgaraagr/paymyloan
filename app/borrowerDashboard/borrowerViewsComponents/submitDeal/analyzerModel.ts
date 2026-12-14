@@ -380,6 +380,8 @@ export function toLoanRequestPayload(d: DealDraft, opts: { lookupPropertyType: s
     lotSize: known(lot) ? lot : undefined,
     yearBuilt: year !== undefined && year >= 1800 ? year : undefined,
     afterRepairValue: dec(d.sale),
+    // El mismo presupuesto de remodelación que rehabAmount. La propiedad lo acepta aparte.
+    estimatedRepairCost: dec(d.rehab),
   };
   const saleComps = selectedSaleComps(d.comps);
   return {
