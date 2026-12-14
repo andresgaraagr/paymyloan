@@ -5,7 +5,7 @@
 // la revisión con el Pitch Deck que verán los prestamistas antes de publicar.
 // Se publica con la API de siempre (POST /api/borrowers/me/loan-requests + publish);
 // lo que la API aún no acepta queda solo en el estado del cliente (README: "Necesita backend").
-import { apiFetch } from "@/app/lib/apiFetch";
+import { ApiError, apiFetch } from "@/app/lib/apiFetch";
 import { useState, useRef, useEffect, useMemo, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useSite } from "@/app/components/layout/SiteShell";
@@ -27,6 +27,24 @@ import {
 } from "./submitDeal/analyzerModel";
 
 const REVIEW = 6;
+
+/** El mensaje traducido más el código y el texto en inglés que manda el back. */
+function dealErrorText(prefix: string, dict: Parameters<typeof apiErrorMessage>[0], err: unknown): string {
+  const translated = apiErrorMessage(dict, err);
+  let detail = "";
+  if (err instanceof ApiError) {
+    const code = err.code && err.code !== "UNKNOWN" ? err.code : "";
+    const msg = err.message.trim();
+    detail = [code, msg].filter(Boolean).join(": ");
+  }
+  const body = detail ? `${translated} (${detail})` : translated;
+  return `${prefix} ${body}`.trim();
+}
+
+function fileFromPhoto(p: Photo): File {
+  const type = p.blob.type || (/\.png$/i.test(p.name) ? "image/png" : /\.webp$/i.test(p.name) ? "image/webp" : "image/jpeg");
+  return new File([p.blob], p.name, { type });
+}
 // Pose de Lendy por paso (índices de POSES en AnalyzerChrome): 5 variaciones apuntando y Scout en la revisión.
 const POSE_BY_STEP = [0, 1, 2, 4, 5, 3];
 const PROPERTY_RESET_FIELDS = ["beds", "baths", "sqft", "yearBuilt", "lotSize", "sale", "rent", "propertyType"] as const;
@@ -331,39 +349,51 @@ export default function SubmitDealView() {
       }
     }
     setIsSubmitting(true);
+    let createdId: string | null = null;
     try {
       const payload = toLoanRequestPayload(d, { lookupPropertyType: rcType.current, propertyTypeTouched: touched.current.has("propertyType"), now: Date.now() });
       // Fotos del wizard + documentos: el back acepta hasta 10 archivos por solicitud.
-      const upload = [...photos.map((p) => new File([p.blob], p.name, { type: p.blob.type })), ...files];
+      const upload = [...photos.map(fileFromPhoto), ...files];
       if (upload.length > 10) {
-        setPostError(lang === "es" ? `Máximo 10 archivos entre fotos y documentos (tienes ${upload.length}).` : `Up to 10 files in total between photos and documents (you have ${upload.length}).`);
+        setPostError(fill(sd.review.tooManyFiles, { n: upload.length }));
         return;
       }
-      let body: BodyInit = JSON.stringify(payload);
-      if (upload.length) {
-        const fd = new FormData();
-        fd.append("data", JSON.stringify(payload));
-        upload.forEach((f) => fd.append("files", f));
-        body = fd;
-      }
-      const createRes = await apiFetch(API_ROUTES.borrowers.meLoanRequests, { method: "POST", body });
+      // 1) Alta en JSON. 2) Archivos aparte. 3) Publicar. Así un archivo inválido no tumba el alta,
+      // y el usuario ve el código y el mensaje del back.
+      const createRes = await apiFetch(API_ROUTES.borrowers.meLoanRequests, { method: "POST", body: JSON.stringify(payload) });
       const createJson = await createRes.json().catch(() => ({}));
       if (!createRes.ok) {
         console.error("Crear loan request:", createRes.status, createJson);
         throw apiErrorFromBody(createJson, createRes.status);
       }
-      const dealId = createJson.data?.id;
-      if (dealId && !isDraft) {
+      const dealId = createJson.data?.id as string | undefined;
+      if (!dealId) throw apiErrorFromBody(createJson, createRes.status, sd.review.publishError);
+      createdId = dealId;
+      if (upload.length) {
+        const fd = new FormData();
+        upload.forEach((f) => fd.append("files", f));
+        const docRes = await apiFetch(API_ROUTES.documents.byLoanRequest(dealId), { method: "POST", body: fd });
+        if (!docRes.ok) {
+          const docJson = await docRes.json().catch(() => ({}));
+          console.error("Subir documentos:", docRes.status, docJson);
+          const err = apiErrorFromBody(docJson, docRes.status);
+          setPostError(dealErrorText(isDraft ? sd.review.draftSavedFilesFailed : sd.review.createdNotPublished, t.apiErrors, err));
+          return;
+        }
+      }
+      if (!isDraft) {
         const pubRes = await apiFetch(API_ROUTES.borrowers.publishLoanRequest(dealId), { method: "POST" });
         if (!pubRes.ok) {
           const pubJson = await pubRes.json().catch(() => ({}));
+          console.error("Publicar loan request:", pubRes.status, pubJson);
           throw apiErrorFromBody(pubJson, pubRes.status, sd.review.publishError);
         }
       }
-      router.push(dealId ? `/borrowerDashboard/deals/${dealId}` : "/borrowerDashboard");
+      router.push(`/borrowerDashboard/deals/${dealId}`);
     } catch (error) {
       console.error(error);
-      setPostError(`${sd.review.postError} ${apiErrorMessage(t.apiErrors, error)}`);
+      const prefix = createdId && !isDraft ? sd.review.createdNotPublished : sd.review.postError;
+      setPostError(dealErrorText(prefix, t.apiErrors, error));
     } finally {
       setIsSubmitting(false);
     }

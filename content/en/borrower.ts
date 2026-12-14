@@ -369,6 +369,9 @@ export const borrower: typeof Es = {
       btnDraft: "Save as Draft",
       postError: "Error posting deal:",
       publishError: "Error publishing",
+      tooManyFiles: "Up to 10 files in total between photos and documents (you have {n}).",
+      createdNotPublished: "The request was created, but it was not posted.",
+      draftSavedFilesFailed: "The draft was created, but the files were not uploaded.",
       postNote: "Your deal goes live immediately. Lenders will be notified.\nYou can edit or remove it at any time from your dashboard."
     },
     ui: {

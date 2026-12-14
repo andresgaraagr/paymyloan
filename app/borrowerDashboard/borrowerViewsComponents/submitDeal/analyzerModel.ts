@@ -46,13 +46,8 @@ export type SaleCompInput = {
   formattedAddress: string;
   price: number;
   squareFootage?: number;
-  bedrooms?: number;
-  bathrooms?: number;
   distance?: number;
-  daysOnMarket?: number;
   status?: "Active" | "Inactive";
-  listedDate?: string;
-  removedDate?: string;
   manual?: true;
 };
 
@@ -172,7 +167,11 @@ export function selectedCompsMedian(comps: Comp[]): number | null {
   return median(comps.filter((c) => c.use).map((c) => num(c.price)).filter(known));
 }
 
-/** Fila del analyzer → item de `saleComps`. Null si falta dirección o un precio mayor que 0. */
+/**
+ * Fila del analyzer → item de `saleComps`.
+ * El ejemplo de alta solo garantiza formattedAddress, price y, si vienen, squareFootage, distance, status y manual.
+ * Recámaras, baños, días y fechas se quedan en la pantalla: un validador estricto rechazaría el alta entera.
+ */
 export function saleCompFromRow(c: Comp): SaleCompInput | null {
   const formattedAddress = c.address.trim();
   const price = num(c.price);
@@ -180,19 +179,9 @@ export function saleCompFromRow(c: Comp): SaleCompInput | null {
   const out: SaleCompInput = { formattedAddress, price };
   const sqft = num(c.sqft);
   if (known(sqft) && Number.isInteger(sqft) && sqft > 0) out.squareFootage = sqft;
-  const beds = num(c.beds);
-  if (known(beds) && beds >= 0) out.bedrooms = beds;
-  const baths = num(c.baths);
-  if (known(baths) && baths >= 0) out.bathrooms = baths;
   const miles = num(c.miles);
   if (known(miles) && miles >= 0) out.distance = miles;
-  const dom = num(c.dom);
-  if (known(dom) && Number.isInteger(dom) && dom >= 0) out.daysOnMarket = dom;
   if (c.status === "Active" || c.status === "Inactive") out.status = c.status;
-  const listed = c.listedDate.trim();
-  const removed = c.removedDate.trim();
-  if (listed) out.listedDate = listed;
-  if (removed) out.removedDate = removed;
   if (c.source === "manual") out.manual = true;
   return out;
 }

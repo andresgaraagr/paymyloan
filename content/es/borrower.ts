@@ -367,6 +367,9 @@ export const borrower = {
       btnDraft: "Guardar borrador",
       postError: "Error al publicar el trato:",
       publishError: "Error al publicar",
+      tooManyFiles: "Máximo 10 archivos entre fotos y documentos (tienes {n}).",
+      createdNotPublished: "La solicitud se creó, pero no se publicó.",
+      draftSavedFilesFailed: "El borrador se creó, pero los archivos no se subieron.",
       postNote: "Tu trato se publicará de inmediato. Los prestamistas serán notificados.\nPuedes editarlo o eliminarlo en cualquier momento desde tu panel."
     },
     ui: {
