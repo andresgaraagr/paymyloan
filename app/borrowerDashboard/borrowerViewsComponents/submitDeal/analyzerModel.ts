@@ -17,8 +17,12 @@ export const PLAN_TO_PROJECT: Record<ExitPlan, ProjectType> = { flip: "FIX_AND_F
 export const PROP_TYPE_ENUM = ["SINGLE_FAMILY", "MULTI_FAMILY", "CONDO", "TOWNHOUSE", "COMMERCIAL", "LAND", "OTHER"] as const;
 export type PropTypeEnum = (typeof PROP_TYPE_ENUM)[number];
 
-/** `suggested` = de Scout (PB-016, aún sin back); `manual` = agregado por el usuario. */
+/** `suggested` = listado de GET /api/borrowers/me/property-comps; `manual` = lo cargó el usuario. */
 export type CompSource = "suggested" | "manual";
+export type ListingStatus = "" | "Active" | "Inactive";
+
+/** Tope de `saleComps` en POST /api/borrowers/me/loan-requests. */
+export const MAX_SELECTED_COMPS = 10;
 
 export type Comp = {
   id: string;
@@ -29,9 +33,27 @@ export type Comp = {
   sqft: string;
   miles: string;
   dom: string;
-  soldDate: string; // YYYY-MM-DD o ""
+  soldDate: string; // YYYY-MM-DD o "". Solo el Pitch Deck: el back no tiene fecha de venta.
+  listedDate: string;
+  removedDate: string;
+  status: ListingStatus;
   price: string;
   use: boolean;
+};
+
+/** Cuerpo de cada item de `saleComps`. Sin `id` y sin campos que el back no documenta. */
+export type SaleCompInput = {
+  formattedAddress: string;
+  price: number;
+  squareFootage?: number;
+  bedrooms?: number;
+  bathrooms?: number;
+  distance?: number;
+  daysOnMarket?: number;
+  status?: "Active" | "Inactive";
+  listedDate?: string;
+  removedDate?: string;
+  manual?: true;
 };
 
 export type Photo = { id: string; name: string; url: string; size: number; blob: Blob };
@@ -148,6 +170,44 @@ export function median(values: number[]): number | null {
 
 export function selectedCompsMedian(comps: Comp[]): number | null {
   return median(comps.filter((c) => c.use).map((c) => num(c.price)).filter(known));
+}
+
+/** Fila del analyzer → item de `saleComps`. Null si falta dirección o un precio mayor que 0. */
+export function saleCompFromRow(c: Comp): SaleCompInput | null {
+  const formattedAddress = c.address.trim();
+  const price = num(c.price);
+  if (!formattedAddress || !known(price) || price <= 0) return null;
+  const out: SaleCompInput = { formattedAddress, price };
+  const sqft = num(c.sqft);
+  if (known(sqft) && Number.isInteger(sqft) && sqft > 0) out.squareFootage = sqft;
+  const beds = num(c.beds);
+  if (known(beds) && beds >= 0) out.bedrooms = beds;
+  const baths = num(c.baths);
+  if (known(baths) && baths >= 0) out.bathrooms = baths;
+  const miles = num(c.miles);
+  if (known(miles) && miles >= 0) out.distance = miles;
+  const dom = num(c.dom);
+  if (known(dom) && Number.isInteger(dom) && dom >= 0) out.daysOnMarket = dom;
+  if (c.status === "Active" || c.status === "Inactive") out.status = c.status;
+  const listed = c.listedDate.trim();
+  const removed = c.removedDate.trim();
+  if (listed) out.listedDate = listed;
+  if (removed) out.removedDate = removed;
+  if (c.source === "manual") out.manual = true;
+  return out;
+}
+
+/** Solo los marcados, en el orden de la lista, como máximo 10. */
+export function selectedSaleComps(comps: Comp[]): SaleCompInput[] {
+  const out: SaleCompInput[] = [];
+  for (const c of comps) {
+    if (!c.use) continue;
+    const row = saleCompFromRow(c);
+    if (!row) continue;
+    out.push(row);
+    if (out.length >= MAX_SELECTED_COMPS) break;
+  }
+  return out;
 }
 
 /** Sliders: mismos límites, pasos y reglas de "atractivo" que el handoff. */
@@ -332,6 +392,7 @@ export function toLoanRequestPayload(d: DealDraft, opts: { lookupPropertyType: s
     yearBuilt: year !== undefined && year >= 1800 ? year : undefined,
     afterRepairValue: dec(d.sale),
   };
+  const saleComps = selectedSaleComps(d.comps);
   return {
     property: Object.fromEntries(Object.entries(property).filter(([, v]) => v !== undefined && v !== "")),
     projectType: d.plan ? PLAN_TO_PROJECT[d.plan] : undefined, // el paso 1 exige el plan
@@ -340,5 +401,7 @@ export function toLoanRequestPayload(d: DealDraft, opts: { lookupPropertyType: s
     totalLoanAmountRequested: dec(d.loan),
     requestedClosingDate: ISO_DAY(30, opts.now), // igual que antes: 30 días, la API espera YYYY-MM-DD
     visibility: "PUBLIC" as const,
+    // Opcional y solo al crear: PATCH no modifica saleComps.
+    ...(saleComps.length ? { saleComps } : {}),
   };
 }

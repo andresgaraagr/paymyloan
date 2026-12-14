@@ -7,7 +7,7 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 import type { DA } from "./steps";
-import { HouseThumb, fmtDate } from "./steps";
+import { HouseThumb, StatusBadge, compWhen } from "./steps";
 import { fmtMoney, fmtNum, fill } from "./fields";
 import { num, known, compPricePerSqft, selectedCompsMedian, funding, projection, lotSizeToSqft, type DealDraft, type Photo } from "./analyzerModel";
 
@@ -99,8 +99,11 @@ export default function LenderPreview({ d, photos, c, lang, note }: { d: DealDra
                 <span className="min-w-0 text-[13px] font-semibold text-ink">{i + 1}. {x.address}</span>
                 <span className="shrink-0 text-[13px] font-bold text-ink">{fmtMoney(num(x.price))}</span>
               </div>
-              <p className="text-[11.5px] text-ink-2">
-                {[`${x.beds || "—"}/${x.baths || "—"}`, x.sqft && `${fmtNum(num(x.sqft))} ${c.comps.cols.sqft}`, x.soldDate && fmtDate(x.soldDate, lang), compPricePerSqft(x) !== null && `${fmtMoney(compPricePerSqft(x))}/${c.comps.cols.sqft.toLowerCase()}`].filter(Boolean).join(" · ")}
+              <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                <StatusBadge status={x.status} c={c} />
+              </div>
+              <p className="mt-1 text-[11.5px] text-ink-2">
+                {[`${x.beds || "—"}/${x.baths || "—"}`, x.sqft && `${fmtNum(num(x.sqft))} ${c.comps.cols.sqft}`, x.miles && `${fmtNum(num(x.miles), 2)} ${c.comps.cols.miles}`, x.dom && `${fmtNum(num(x.dom))} ${c.comps.cols.dom}`, compWhen(x, c.comps, lang), compPricePerSqft(x) !== null && `${fmtMoney(compPricePerSqft(x))}/${c.comps.cols.sqft.toLowerCase()}`].filter(Boolean).join(" · ")}
               </p>
             </li>
           ))}
@@ -116,7 +119,7 @@ export default function LenderPreview({ d, photos, c, lang, note }: { d: DealDra
                 <th scope="col" className="py-1.5 pr-2">{c.comps.cols.address}</th>
                 <th scope="col" className="py-1.5 pr-2">{c.comps.cols.bedBath}</th>
                 <th scope="col" className="py-1.5 pr-2">{c.comps.cols.sqft}</th>
-                <th scope="col" className="py-1.5 pr-2">{c.comps.cols.soldDate}</th>
+                <th scope="col" className="py-1.5 pr-2">{c.comps.cols.status}</th>
                 <th scope="col" className="py-1.5 pr-2">{c.comps.cols.ppsf}</th>
                 <th scope="col" className="py-1.5 text-right">{c.comps.cols.price}</th>
               </tr>
@@ -128,7 +131,7 @@ export default function LenderPreview({ d, photos, c, lang, note }: { d: DealDra
                   <td className="py-2 pr-2"><span className="flex items-center gap-2"><span className="hidden sm:inline-flex"><HouseThumb /></span><span className="font-semibold">{x.address}</span></span></td>
                   <td className="whitespace-nowrap py-2 pr-2">{x.beds || "—"}/{x.baths || "—"}</td>
                   <td className="whitespace-nowrap py-2 pr-2">{fmtNum(num(x.sqft))}</td>
-                  <td className="whitespace-nowrap py-2 pr-2">{fmtDate(x.soldDate, lang)}</td>
+                  <td className="py-2 pr-2"><StatusBadge status={x.status} c={c} />{compWhen(x, c.comps, lang) && <div className="mt-1 text-[11px] font-medium text-ink-2">{compWhen(x, c.comps, lang)}</div>}</td>
                   <td className="whitespace-nowrap py-2 pr-2">{fmtMoney(compPricePerSqft(x))}</td>
                   <td className="whitespace-nowrap py-2 text-right font-bold">{fmtMoney(num(x.price))}</td>
                 </tr>
