@@ -229,6 +229,12 @@ export const borrower = {
     cta: "Ir al panel principal"
   },
 
+  loanRequestActions: {
+    publish: "Publicar",
+    publishing: "Publicando...",
+    published: "Trato publicado.",
+  },
+
   submitDeal: {
     addressGuide: "Ej. 123 Main St, Springfield, IL. Incluye calle, número, ciudad y estado para mayor precisión.",
     mapAdjustTitle: "Ajuste de Mapa",

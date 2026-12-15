@@ -231,6 +231,12 @@ export const borrower: typeof Es = {
     cta: "Continue to dashboard"
   },
 
+  loanRequestActions: {
+    publish: "Publish",
+    publishing: "Publishing...",
+    published: "Deal posted.",
+  },
+
   submitDeal: {
     addressGuide: "E.g., 123 Main St, Springfield, IL. Include street, number, city, and state for better accuracy.",
     mapAdjustTitle: "Map Adjustment",

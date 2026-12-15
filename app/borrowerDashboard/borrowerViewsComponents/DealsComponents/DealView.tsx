@@ -10,7 +10,7 @@ import { API_ROUTES } from "@/app/lib/endpoints";
 import QuoteHistory from "@/app/components/ambos/QuoteHistory";
 import PropertyGallery from "@/app/components/ambos/PropertyGallery";
 import NegotiateForm from "./NegotiateForm";
-import { apiErrorMessage, apiErrorFromBody } from "@/app/lib/apiErrors";
+import { apiErrorMessage, apiErrorDetail, apiErrorFromBody } from "@/app/lib/apiErrors";
 import { notify } from "@/app/components/ambos/Toast";
 import { useConfirm } from "@/app/components/ambos/ConfirmDialog";
 import { apiErrorText } from "@/app/lib/liveCopy";
@@ -28,6 +28,8 @@ export default function DealView() {
   const [quotes, setQuotes] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSelecting, setIsSelecting] = useState(false);
+  const [isPublishing, setIsPublishing] = useState(false);
+  const [publishError, setPublishError] = useState<string | null>(null);
   const [negotiatingId, setNegotiatingId] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
   // Contrato del trato y sus documentos por casilla (COMMITMENT_LETTER, PROPERTY_INSURANCE)
@@ -140,6 +142,27 @@ export default function DealView() {
       notify("error", apiErrorMessage(t.apiErrors, error));
     } finally {
       setIsSelecting(false);
+    }
+  };
+
+  const handlePublish = async () => {
+    if (isPublishing || deal?.status !== "DRAFT") return;
+    setIsPublishing(true);
+    setPublishError(null);
+    try {
+      const res = await apiFetch(API_ROUTES.borrowers.publishLoanRequest(id), { method: "POST" });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setPublishError(apiErrorDetail(t.apiErrors, apiErrorFromBody(json, res.status)));
+        return;
+      }
+      setDeal((prev: { status?: string } | null) => (prev ? { ...prev, status: "PUBLISHED" } : prev));
+      notify("success", t.loanRequestActions.published);
+      setReloadKey((k) => k + 1);
+    } catch (error) {
+      setPublishError(apiErrorDetail(t.apiErrors, error));
+    } finally {
+      setIsPublishing(false);
     }
   };
 
@@ -280,6 +303,11 @@ export default function DealView() {
                     <span className="rounded-[10px] bg-surface-2 border border-rule px-[12px] py-[4px] text-[11px] font-[700] text-ink-2">
                       {deal.visibility}
                     </span>
+                    {deal.status === "DRAFT" && (
+                      <button type="button" onClick={handlePublish} disabled={isPublishing} className="rounded-[10px] bg-accent px-[12px] py-[4px] text-[11px] font-[700] text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer">
+                        {isPublishing ? t.loanRequestActions.publishing : t.loanRequestActions.publish}
+                      </button>
+                    )}
                     {(deal.status === "DRAFT" || deal.status === "PUBLISHED") && (
                       <button type="button" onClick={handleDelete} className="rounded-[10px] border border-crit px-[12px] py-[4px] text-[11px] font-[700] text-crit transition-colors hover:bg-crit hover:text-white cursor-pointer">
                         {isEs ? "Eliminar trato" : "Delete deal"}
@@ -290,6 +318,7 @@ export default function DealView() {
                 <div className="text-[14px] text-ink-3 mb-4">
                   {prop.city}, {prop.state} {prop.postalCode} • {deal.projectType}
                 </div>
+                {publishError && <p role="alert" className="mb-3 text-[13px] font-semibold text-crit">{publishError}</p>}
                 
                 {/* Entity Details (Solo Borrower) */}
                 <div className="flex flex-col gap-1 text-[13px] text-ink-2">
