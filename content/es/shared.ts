@@ -404,6 +404,10 @@ export const shared = {
   apiErrors: {
     VALIDATION_ERROR: "Algunos datos no son válidos. Revísalos e intenta de nuevo.",
     INVALID_JSON: "No pudimos procesar la solicitud. Intenta de nuevo.",
+    INVALID_FORM_DATA: "Los archivos no llegaron bien. Vuelve a elegirlos e intenta de nuevo.",
+    FILE_TOO_LARGE: "Un archivo está vacío o pesa más de 10 MB.",
+    UNSUPPORTED_FILE_TYPE: "Solo se aceptan PDF, JPEG, PNG, WEBP o HEIC.",
+    STORAGE_ERROR: "No pudimos guardar los archivos. Intenta de nuevo en unos minutos.",
     INVALID_CREDENTIALS: "El correo o la contraseña no son correctos.",
     INVALID_2FA_CODE: "El código no es válido o ya venció.",
     INVALID_TOKEN: "Tu sesión venció. Vuelve a iniciar sesión.",
@@ -424,6 +428,7 @@ export const shared = {
     SELF_LENDING_NOT_ALLOWED: "No puedes ofertar en tu propia solicitud.",
     LOAN_REQUEST_ALREADY_MATCHED: "Esta solicitud ya tiene un prestamista asignado.",
     LOAN_REQUEST_NOT_DELETABLE: "Este trato ya no se puede eliminar.",
+    LOAN_REQUEST_NOT_DRAFT: "Esta solicitud ya no es un borrador, así que no se puede publicar.",
     LOAN_REQUEST_NOT_PUBLISHED: "Esta solicitud ya no está publicada.",
     QUOTE_NOT_SUBMITTED: "Esta oferta ya no admite cambios.",
     AWAITING_LENDER_REPLY: "Espera a que el prestamista responda tu contraoferta.",

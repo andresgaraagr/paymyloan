@@ -406,6 +406,10 @@ export const shared: typeof Es = {
   apiErrors: {
     VALIDATION_ERROR: "Some details aren't valid. Check them and try again.",
     INVALID_JSON: "We couldn't process the request. Try again.",
+    INVALID_FORM_DATA: "The files didn't upload correctly. Choose them again and retry.",
+    FILE_TOO_LARGE: "A file is empty or larger than 10 MB.",
+    UNSUPPORTED_FILE_TYPE: "Only PDF, JPEG, PNG, WEBP or HEIC files are accepted.",
+    STORAGE_ERROR: "We couldn't store the files. Try again in a few minutes.",
     INVALID_CREDENTIALS: "The email or password is incorrect.",
     INVALID_2FA_CODE: "The code is invalid or has expired.",
     INVALID_TOKEN: "Your session expired. Please sign in again.",
@@ -426,6 +430,7 @@ export const shared: typeof Es = {
     SELF_LENDING_NOT_ALLOWED: "You can't make an offer on your own request.",
     LOAN_REQUEST_ALREADY_MATCHED: "This request already has a lender.",
     LOAN_REQUEST_NOT_DELETABLE: "This deal can no longer be deleted.",
+    LOAN_REQUEST_NOT_DRAFT: "This request is no longer a draft, so it can't be posted.",
     LOAN_REQUEST_NOT_PUBLISHED: "This request is no longer published.",
     QUOTE_NOT_SUBMITTED: "This offer can no longer be changed.",
     AWAITING_LENDER_REPLY: "Wait for the lender to answer your counteroffer.",
