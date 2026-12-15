@@ -9,7 +9,7 @@ import type { ReactNode } from "react";
 import type { DA } from "./steps";
 import { HouseThumb, StatusBadge, compWhen } from "./steps";
 import { fmtMoney, fmtNum, fill } from "./fields";
-import { num, known, compPricePerSqft, selectedCompsMedian, funding, projection, lotSizeToSqft, type DealDraft, type Photo } from "./analyzerModel";
+import { num, known, compPricePerSqft, selectedCompsMedian, funding, projection, lotSizeToSqft, purchaseAmount, type DealDraft, type Photo } from "./analyzerModel";
 
 function Card({ title, aside, children, className = "" }: { title: string; aside?: ReactNode; children: ReactNode; className?: string }) {
   return (
@@ -50,7 +50,7 @@ export default function LenderPreview({ d, photos, c, lang, note }: { d: DealDra
   const f = funding(d);
   const comps = d.comps.filter((x) => x.use);
   const med = selectedCompsMedian(d.comps);
-  const P = num(d.purchase), R = num(d.rehab), S = num(d.sale), L = num(d.loan);
+  const P = purchaseAmount(d), R = num(d.rehab), S = num(d.sale), L = num(d.loan);
   const lot = lotSizeToSqft(d.lotSize);
   const money = (n: number | null) => (n === null || Number.isNaN(n) ? k.notSupplied : fmtMoney(n));
   const hasProfile = Boolean(d.market.trim() || d.bio.trim() || Object.values(d.strategies).some(Boolean));

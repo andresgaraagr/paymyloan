@@ -69,6 +69,18 @@ export function apiErrorKey(err: unknown): ApiErrorKey {
   return "generic";
 }
 
+/** Texto traducido y, si el back lo mandó, el código y el mensaje en inglés. */
+export function apiErrorDetail(dict: Record<ApiErrorKey, string>, err: unknown): string {
+  const translated = apiErrorMessage(dict, err);
+  if (err instanceof ApiError) {
+    const code = err.code && err.code !== "UNKNOWN" ? err.code : "";
+    const msg = err.message.trim();
+    const detail = [code, msg].filter(Boolean).join(": ");
+    return detail ? `${translated} (${detail})` : translated;
+  }
+  return translated;
+}
+
 // Texto final. `overrides` permite que una pantalla use un texto propio para un codigo.
 export function apiErrorMessage(
   dict: Record<ApiErrorKey, string>,
