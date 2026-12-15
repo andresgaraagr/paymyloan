@@ -150,6 +150,7 @@ export const dealAnalyzer: typeof Es = {
       title: "Profit Projections",
       sub: "Your assumptions feed the Pitch Deck. Loan inputs are grouped here too.",
       purchase: "Purchase price ($)",
+      purchaseOwned: "You already own it: leave this blank or enter 0. A purchase price is not required.",
       rehab: "Rehab budget ($)",
       rehabHint: "Enter 0 if there's no rehab.",
       sale: "Projected sale price ($)",

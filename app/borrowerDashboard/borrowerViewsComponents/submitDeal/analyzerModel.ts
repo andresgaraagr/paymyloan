@@ -145,10 +145,19 @@ export function lotSizeToSqft(v: string): number | null {
   return Math.round(m[2]?.startsWith("ac") ? n * ACRE_SQFT : n);
 }
 
-/** Monto solicitado = compra + remodelación (remodelación en blanco cuenta 0). Vacío si falta la compra. */
-export function loanFromParts(d: Pick<DealDraft, "purchase" | "rehab">): string {
-  const p = num(d.purchase), r = num(d.rehab);
-  return known(p) ? String(p + (known(r) ? r : 0)) : "";
+/** Precio de compra. Si ya es dueño, en blanco cuenta como 0. */
+export function purchaseAmount(d: Pick<DealDraft, "purchase" | "status">): number | null {
+  const p = num(d.purchase);
+  if (known(p)) return p;
+  return d.status === "owned" ? 0 : null;
+}
+
+/** Monto solicitado = compra + remodelación (remodelación en blanco cuenta 0). Vacío si falta la compra, salvo que ya sea dueño. */
+export function loanFromParts(d: Pick<DealDraft, "purchase" | "rehab" | "status">): string {
+  const purchase = purchaseAmount(d);
+  if (purchase === null) return "";
+  const r = num(d.rehab);
+  return String(purchase + (known(r) ? r : 0));
 }
 
 export function compPricePerSqft(c: Comp): number | null {
@@ -223,8 +232,8 @@ export function appeal(key: SliderKey, raw: string, plan: ExitPlan | ""): Appeal
 
 /** Préstamo que correspondería a la cobertura elegida (para la sugerencia "Use $X loan request"). */
 export function coverageAmount(d: DealDraft): number | null {
-  const p = num(d.purchase), r = num(d.rehab), c = num(d.closingCosts);
-  if (!known(p)) return null;
+  const p = purchaseAmount(d), r = num(d.rehab), c = num(d.closingCosts);
+  if (p === null) return null;
   if (d.coverage === "purchase") return p;
   if (d.coverage === "rehab") return known(r) ? p + r : null;
   if (d.coverage === "all") return known(r) && known(c) ? p + r + c : null;
@@ -248,12 +257,12 @@ export type Funding = {
 
 /** Reparto del préstamo pedido y efectivo estimado al cierre (estimación limitada del handoff). */
 export function funding(d: DealDraft): Funding {
-  const L = num(d.loan), P = num(d.purchase), R = num(d.rehab), C = num(d.closingCosts), pts = num(d.points);
+  const L = num(d.loan), P = purchaseAmount(d), R = num(d.rehab), C = num(d.closingCosts), pts = num(d.points);
   const commitment = known(L) ? L : null;
   const ex = (v: string) => (known(num(v)) ? (num(v) as number) : null);
   let pf = ex(d.fundPurchase), rf = ex(d.fundRehab), of = ex(d.fundOther);
   if (commitment !== null) {
-    if (pf === null) pf = known(P) ? Math.min(P, commitment) : null;
+    if (pf === null) pf = P !== null ? Math.min(P, commitment) : null;
     if (rf === null) rf = pf !== null && known(R) ? Math.max(0, Math.min(R, commitment - pf)) : null;
     if (of === null) of = pf !== null && rf !== null ? Math.max(0, commitment - pf - rf) : null;
   }
@@ -266,7 +275,7 @@ export function funding(d: DealDraft): Funding {
   const missing: ("closingCosts" | "points")[] = [];
   if (!known(C)) missing.push("closingCosts");
   if (!known(pts)) missing.push("points");
-  const cashToClose = known(P) && applied !== null ? Math.max(0, P + (known(C) ? C : 0) + (pointsAmount ?? 0) - applied) : null;
+  const cashToClose = P !== null && applied !== null ? Math.max(0, P + (known(C) ? C : 0) + (pointsAmount ?? 0) - applied) : null;
   const remainingRehab = known(R) && rf !== null ? Math.max(0, R - rf) : null;
   return { commitment, purchaseFunding: pf, rehabFunding: rf, otherFunding: of, appliedAtClosing: applied, rehabAtClosing, totalAtClosing, holdback, cashToClose, cashToCloseMissing: missing, remainingRehab, pointsAmount };
 }
@@ -287,7 +296,7 @@ export type Projection = {
 
 /** Proyección del prestatario y lo que gana el prestamista (interés solo, sin comisiones inventadas). */
 export function projection(d: DealDraft): Projection {
-  const L = num(d.loan), rate = num(d.rate), m = num(d.months), S = num(d.sale), P = num(d.purchase), R = num(d.rehab);
+  const L = num(d.loan), rate = num(d.rate), m = num(d.months), S = num(d.sale), P = purchaseAmount(d), R = num(d.rehab);
   const C = num(d.closingCosts), H = num(d.holdingMonthly), sell = num(d.sellingPct), pts = num(d.points);
   const payment = known(L) && known(rate) ? Math.round((L * rate) / 100 / 12) : null;
   const interest = payment !== null && known(m) ? payment * m : null;
@@ -296,7 +305,7 @@ export function projection(d: DealDraft): Projection {
   const parts = [known(C) ? C : null, known(H) && known(m) ? H * m : null, known(sell) && known(S) ? (sell / 100) * S : null, pointsAmount, interest];
   const otherCostsComplete = parts.every((x) => x !== null);
   const otherCosts = parts.some((x) => x !== null) ? parts.reduce<number>((a, x) => a + (x ?? 0), 0) : null;
-  const netProfit = known(S) && known(P) && known(R) ? S - P - R - (otherCosts ?? 0) : null;
+  const netProfit = known(S) && P !== null && known(R) ? S - P - R - (otherCosts ?? 0) : null;
   const ltv = known(L) && known(S) && S > 0 ? (L / S) * 100 : null;
   const ltvTone = ltv === null ? null : ltv < 70 ? "green" : ltv < 80 ? "yellow" : "red";
   const margin = netProfit !== null && known(S) && S > 0 ? (netProfit / S) * 100 : null;
@@ -333,7 +342,9 @@ export function validateStep(step: number, d: DealDraft, e: ErrCopy): StepErrors
   }
   if (step === 4) {
     const p = num(d.purchase), r = num(d.rehab), l = num(d.loan), pts = num(d.points), m = num(d.months);
-    if (!known(p) || p <= 0) out.purchase = e.purchase;
+    if (d.status === "owned") {
+      if (p !== null && (!known(p) || p < 0)) out.purchase = e.number;
+    } else if (!known(p) || p <= 0) out.purchase = e.purchase;
     if (!known(r) || r < 0) out.rehab = e.rehab;
     if (!known(l) || l <= 0) out.loan = e.loan;
     (["sale", "rate", "closingCosts", "holdingMonthly", "sellingPct", "fundPurchase", "fundRehab", "fundOther", "initialRelease"] as const).forEach(badNum);
@@ -396,7 +407,7 @@ export function toLoanRequestPayload(d: DealDraft, opts: { lookupPropertyType: s
   return {
     property: Object.fromEntries(Object.entries(property).filter(([, v]) => v !== undefined && v !== "")),
     projectType: d.plan ? PLAN_TO_PROJECT[d.plan] : undefined, // el paso 1 exige el plan
-    purchasePrice: dec(d.purchase),
+    purchasePrice: purchaseAmount(d) ?? undefined,
     rehabAmount: dec(d.rehab),
     totalLoanAmountRequested: dec(d.loan),
     requestedClosingDate: ISO_DAY(30, opts.now), // igual que antes: 30 días, la API espera YYYY-MM-DD

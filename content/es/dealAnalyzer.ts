@@ -148,6 +148,7 @@ export const dealAnalyzer = {
       title: "Proyección de ganancias",
       sub: "Tus supuestos alimentan el Pitch Deck. Aquí también van los datos del préstamo.",
       purchase: "Precio de compra ($)",
+      purchaseOwned: "Ya eres dueño: déjalo en blanco o escribe 0. No hace falta un precio de compra.",
       rehab: "Presupuesto de remodelación ($)",
       rehabHint: "Escribe 0 si no hay remodelación.",
       sale: "Precio de venta proyectado ($)",
