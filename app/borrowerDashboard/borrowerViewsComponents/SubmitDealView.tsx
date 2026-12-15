@@ -420,7 +420,7 @@ export default function SubmitDealView() {
         const docRes = await apiFetch(API_ROUTES.documents.byLoanRequest(dealId), { method: "POST", body: fd });
         if (!docRes.ok) {
           const docJson = await docRes.json().catch(() => ({}));
-          console.error("Subir documentos:", docRes.status, docJson);
+          console.warn("Subir documentos:", docRes.status, docJson);
           fileWarningText = dealErrorText(isDraft ? sd.review.filesLaterDraft : sd.review.filesLaterPublished, t.apiErrors, apiErrorFromBody(docJson, docRes.status));
         } else {
           filesUploaded = true;
