@@ -10,7 +10,7 @@ import LangToggle from "@/app/components/ambos/LangToggle";
 import ThemeToggle from "@/app/components/ambos/ThemeToggle";
 import { useUnreadMessages } from "@/app/lib/useUnreadMessages";
 import { useUnreadNotifications } from "@/app/lib/useUnreadNotifications";
-import { Building2, CreditCard, FolderOpen, Handshake, LayoutDashboard, LifeBuoy, CircleHelp, Settings, Share2, Users, UserPlus, ChevronRight, X } from "lucide-react";
+import { BookOpen, Building2, CreditCard, FolderOpen, Package, Handshake, LayoutDashboard, LifeBuoy, CircleHelp, Settings, Share2, Users, UserPlus, ChevronRight, X } from "lucide-react";
 
 // Menu lateral en telefono (< md): cajon fuera de pantalla con una pestana en el borde.
 // Mismo patron que el menu del borrower (feat-borrower-sidebar).
@@ -251,7 +251,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
         {/* Fondo oscuro del cajon (solo telefono) */}
         {open && <div aria-hidden onClick={closeDrawer} className="fixed inset-0 z-[60] bg-black/40 md:hidden" />}
 
-        {/* SIDEBAR: menu del portal lender v1.13 (6 entradas, CTA, pie).
+        {/* SIDEBAR: menu del portal lender v1.13 (7 entradas, CTA, pie).
             Cajon en telefono (< md), riel de iconos de 64px en tableta (md a < lg), completo en escritorio (lg+). */}
         <nav
           id="lender-sidebar"
@@ -290,7 +290,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
             </Link>
           )}
 
-          {/* 6 entradas principales */}
+          {/* 7 entradas principales */}
           <Link title={sb.dashboard} href="/lenderDashboard" aria-current={pathname === "/lenderDashboard" ? "page" : undefined} className={`${navItemBase} ${pathname === "/lenderDashboard" ? navItemActive : ""}`}>
             <LayoutDashboard size={18} aria-hidden className={`shrink-0 ${pathname === "/lenderDashboard" ? "opacity-100" : "opacity-50"}`} />
             <span className={lbl}>{sb.dashboard}</span>
@@ -313,6 +313,10 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
           <Link title={sb.documents} href="/lenderDashboard/documents" aria-current={pathname.includes("documents") ? "page" : undefined} className={`${navItemBase} ${pathname.includes("documents") ? navItemActive : ""}`}>
             <FolderOpen size={18} aria-hidden className={`shrink-0 ${pathname.includes("documents") ? "opacity-100" : "opacity-50"}`} />
             <span className={lbl}>{sb.documents}</span>
+          </Link>
+          <Link title={sb.lendingBox} href="/lenderDashboard/preferences" aria-current={pathname.includes("preferences") ? "page" : undefined} className={`${navItemBase} ${pathname.includes("preferences") ? navItemActive : ""}`}>
+            <Package size={18} aria-hidden className={`shrink-0 ${pathname.includes("preferences") ? "opacity-100" : "opacity-50"}`} />
+            <span className={lbl}>{sb.lendingBox}</span>
           </Link>
           <Link title={sb.settings} href="/lenderDashboard/settings" aria-current={pathname.includes("settings") ? "page" : undefined} className={`${navItemBase} ${pathname.includes("settings") ? navItemActive : ""}`}>
             <Settings size={18} aria-hidden className={`shrink-0 ${pathname.includes("settings") ? "opacity-100" : "opacity-50"}`} />
@@ -342,6 +346,10 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
             <Link title={sb.support} href="/lenderDashboard/support" aria-current={pathname.includes("support") ? "page" : undefined} className={`${navItemBase} ${pathname.includes("support") ? navItemActive : ""}`}>
               <LifeBuoy size={18} aria-hidden className={`shrink-0 ${pathname.includes("support") ? "opacity-100" : "opacity-50"}`} />
               <span className={lbl}>{sb.support}</span>
+            </Link>
+            <Link title={sb.faq} href="/lenderDashboard/faq" aria-current={pathname.startsWith("/lenderDashboard/faq") ? "page" : undefined} className={`${navItemBase} ${pathname.startsWith("/lenderDashboard/faq") ? navItemActive : ""}`}>
+              <BookOpen size={18} aria-hidden className={`shrink-0 ${pathname.startsWith("/lenderDashboard/faq") ? "opacity-100" : "opacity-50"}`} />
+              <span className={lbl}>{sb.faq}</span>
             </Link>
             <Link title={sb.askLendy} href="/lenderDashboard/ask-lendy" aria-current={pathname.includes("ask-lendy") ? "page" : undefined} className={`${navItemBase} ${pathname.includes("ask-lendy") ? navItemActive : ""}`}>
               <CircleHelp size={18} aria-hidden className={`shrink-0 ${pathname.includes("ask-lendy") ? "opacity-100" : "opacity-50"}`} />
