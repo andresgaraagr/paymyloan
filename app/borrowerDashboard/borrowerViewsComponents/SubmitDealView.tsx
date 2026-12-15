@@ -7,7 +7,7 @@
 // lo que la API aún no acepta queda solo en el estado del cliente (README: "Necesita backend").
 import { ApiError, apiFetch } from "@/app/lib/apiFetch";
 import { useState, useRef, useEffect, useMemo, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useSite } from "@/app/components/layout/SiteShell";
 import { API_ROUTES } from "@/app/lib/endpoints";
 import FileDropzone from "@/app/components/ui/FileDropzone";
@@ -22,7 +22,7 @@ import LenderPreview from "./submitDeal/LenderPreview";
 import { compsQueryAddress, compsQuerySqft, fetchSuggestedComps, mergeSuggestedComps, type SuggestedCompsResult } from "./submitDeal/suggestedComps";
 import { INPUT, fill } from "./submitDeal/fields";
 import {
-  emptyDraft, validateStep, stepsDone, loanFromParts, toLoanRequestPayload, PROP_TYPE_ENUM,
+  emptyDraft, validateStep, stepsDone, loanFromParts, toLoanRequestPayload, dealFingerprint, PROP_TYPE_ENUM,
   type DealDraft, type Photo, type StepErrors, type PropTypeEnum,
 } from "./submitDeal/analyzerModel";
 
@@ -54,7 +54,6 @@ export default function SubmitDealView() {
   const canFetchComps = userRoles.includes("BORROWER");
   const sd = t.submitDeal;
   const c = t.dealAnalyzer;
-  const router = useRouter();
 
   const [step, setStep] = useState(1);
   const [view, setView] = useState<"borrower" | "lender">("borrower");
@@ -74,6 +73,9 @@ export default function SubmitDealView() {
   const [topError, setTopError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [postError, setPostError] = useState<string | null>(null);
+  const [fileWarning, setFileWarning] = useState<string | null>(null);
+  const [submission, setSubmission] = useState<{ id: string; fingerprint: string; published: boolean; filesUploaded: boolean } | null>(null);
+  const submitLock = useRef(false);
   const [files, setFiles] = useState<File[]>([]);
   const [lookupFilled, setLookupFilled] = useState(false);
 
@@ -342,8 +344,38 @@ export default function SubmitDealView() {
   const prevent = (e: FormEvent) => e.preventDefault();
 
   // ---- Envío al back: mismos endpoints y flujo (multipart si hay archivos, luego publish) ----
-  const handlePostDeal = async (isDraft = false) => {
+  const formFingerprint = dealFingerprint(
+    d,
+    photos.map((p) => ({ id: p.id, name: p.name, size: p.size })),
+    files.map((f) => ({ name: f.name, size: f.size, lastModified: f.lastModified })),
+  );
+  const matched = submission?.fingerprint === formFingerprint ? submission : null;
+
+  const resetDeal = () => {
+    photosRef.current.forEach((p) => URL.revokeObjectURL(p.url));
+    setSubmission(null);
+    setD(emptyDraft());
+    setPhotos([]);
+    setFiles([]);
     setPostError(null);
+    setFileWarning(null);
+    setErrors({});
+    setTopError("");
+    setLookupFilled(false);
+    setStep(1);
+    setView("borrower");
+    touched.current.clear();
+    rcType.current = null;
+    lastQuery.current = "";
+    suggestKey.current = "";
+  };
+
+  const handlePostDeal = async (isDraft = false) => {
+    if (submitLock.current) return;
+    if (matched?.published) return;
+    if (isDraft && matched) return;
+    setPostError(null);
+    setFileWarning(null);
     for (const n of [1, 2, 4, 5]) {
       const errs = validateStep(n, d, c.errors);
       if (n === 2 && photos.length === 0) errs.photo = c.errors.photo;
@@ -356,37 +388,42 @@ export default function SubmitDealView() {
         return;
       }
     }
+    const upload = [...photos.map(fileFromPhoto), ...files];
+    if (upload.length > 10) {
+      setPostError(fill(sd.review.tooManyFiles, { n: upload.length }));
+      return;
+    }
+    submitLock.current = true;
     setIsSubmitting(true);
-    let createdId: string | null = null;
+    let record = matched;
     try {
       const payload = toLoanRequestPayload(d, { lookupPropertyType: rcType.current, propertyTypeTouched: touched.current.has("propertyType"), now: Date.now() });
-      // Fotos del wizard + documentos: el back acepta hasta 10 archivos por solicitud.
-      const upload = [...photos.map(fileFromPhoto), ...files];
-      if (upload.length > 10) {
-        setPostError(fill(sd.review.tooManyFiles, { n: upload.length }));
-        return;
+      let dealId = record?.id;
+      if (!dealId) {
+        const createRes = await apiFetch(API_ROUTES.borrowers.meLoanRequests, { method: "POST", body: JSON.stringify(payload) });
+        const createJson = await createRes.json().catch(() => ({}));
+        if (!createRes.ok) {
+          console.error("Crear loan request:", createRes.status, createJson);
+          throw apiErrorFromBody(createJson, createRes.status);
+        }
+        dealId = createJson.data?.id as string | undefined;
+        if (!dealId) throw apiErrorFromBody(createJson, createRes.status, sd.review.publishError);
+        record = { id: dealId, fingerprint: formFingerprint, published: false, filesUploaded: upload.length === 0 };
+        setSubmission(record);
       }
-      // 1) Alta en JSON. 2) Archivos aparte. 3) Publicar. Así un archivo inválido no tumba el alta,
-      // y el usuario ve el código y el mensaje del back.
-      const createRes = await apiFetch(API_ROUTES.borrowers.meLoanRequests, { method: "POST", body: JSON.stringify(payload) });
-      const createJson = await createRes.json().catch(() => ({}));
-      if (!createRes.ok) {
-        console.error("Crear loan request:", createRes.status, createJson);
-        throw apiErrorFromBody(createJson, createRes.status);
-      }
-      const dealId = createJson.data?.id as string | undefined;
-      if (!dealId) throw apiErrorFromBody(createJson, createRes.status, sd.review.publishError);
-      createdId = dealId;
-      if (upload.length) {
+      if (!dealId || !record) throw apiErrorFromBody({}, 0, sd.review.publishError);
+      let filesUploaded = record.filesUploaded || upload.length === 0;
+      let fileWarningText: string | null = null;
+      if (upload.length && !filesUploaded) {
         const fd = new FormData();
         upload.forEach((f) => fd.append("files", f));
         const docRes = await apiFetch(API_ROUTES.documents.byLoanRequest(dealId), { method: "POST", body: fd });
         if (!docRes.ok) {
           const docJson = await docRes.json().catch(() => ({}));
           console.error("Subir documentos:", docRes.status, docJson);
-          const err = apiErrorFromBody(docJson, docRes.status);
-          setPostError(dealErrorText(isDraft ? sd.review.draftSavedFilesFailed : sd.review.createdNotPublished, t.apiErrors, err));
-          return;
+          fileWarningText = dealErrorText(isDraft ? sd.review.filesLaterDraft : sd.review.filesLaterPublished, t.apiErrors, apiErrorFromBody(docJson, docRes.status));
+        } else {
+          filesUploaded = true;
         }
       }
       if (!isDraft) {
@@ -394,19 +431,25 @@ export default function SubmitDealView() {
         if (!pubRes.ok) {
           const pubJson = await pubRes.json().catch(() => ({}));
           console.error("Publicar loan request:", pubRes.status, pubJson);
+          setSubmission({ ...record, filesUploaded, published: false });
           throw apiErrorFromBody(pubJson, pubRes.status, sd.review.publishError);
         }
+        setSubmission({ ...record, filesUploaded, published: true });
+      } else {
+        setSubmission({ ...record, filesUploaded, published: false });
       }
-      router.push(`/borrowerDashboard/deals/${dealId}`);
+      setFileWarning(fileWarningText);
     } catch (error) {
       console.error(error);
-      const prefix = createdId && !isDraft ? sd.review.createdNotPublished : sd.review.postError;
+      const prefix = record && !isDraft ? sd.review.createdNotPublished : sd.review.postError;
       setPostError(dealErrorText(prefix, t.apiErrors, error));
     } finally {
+      submitLock.current = false;
       setIsSubmitting(false);
     }
   };
 
+  const shownFileWarning = !submission || submission.fingerprint === formFingerprint ? fileWarning : null;
   const done = stepsDone(d, photos.length);
   const isReview = step === REVIEW;
   const stepName = isReview ? c.reviewStepName : c.steps[step - 1];
@@ -559,22 +602,33 @@ export default function SubmitDealView() {
 
               <PlainCard title={sd.review.title}>
                 {postError && <FormMessage type="error" className="mb-3">{postError}</FormMessage>}
+                {shownFileWarning && <FormMessage type="warning" className="mb-3">{shownFileWarning}</FormMessage>}
                 <button
                   type="button"
                   onClick={() => handlePostDeal(false)}
-                  disabled={isSubmitting}
-                  className="w-full cursor-pointer rounded-lg bg-accent p-3.5 text-[15px] font-extrabold tracking-tight text-white transition-colors hover:opacity-90 disabled:opacity-50"
+                  disabled={isSubmitting || Boolean(matched?.published)}
+                  className="w-full cursor-pointer rounded-lg bg-accent p-3.5 text-[15px] font-extrabold tracking-tight text-white transition-colors hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {isSubmitting ? sd.review.processing : sd.review.btnPost}
+                  {isSubmitting ? sd.review.processing : matched?.published ? sd.review.publishedState : sd.review.btnPost}
                 </button>
                 <button
                   type="button"
                   onClick={() => handlePostDeal(true)}
-                  disabled={isSubmitting}
-                  className="mt-3 w-full cursor-pointer rounded-lg border border-rule-strong bg-surface-2 p-3.5 text-[15px] font-extrabold tracking-tight text-ink-2 transition-colors hover:bg-rule disabled:opacity-50"
+                  disabled={isSubmitting || Boolean(matched)}
+                  className="mt-3 w-full cursor-pointer rounded-lg border border-rule-strong bg-surface-2 p-3.5 text-[15px] font-extrabold tracking-tight text-ink-2 transition-colors hover:bg-rule disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {isSubmitting ? sd.review.processing : sd.review.btnDraft}
+                  {isSubmitting ? sd.review.processing : matched?.published ? sd.review.publishedState : matched ? sd.review.savedState : sd.review.btnDraft}
                 </button>
+                {submission && (
+                  <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                    <Link href={`/borrowerDashboard/deals/${submission.id}`} className="flex-1 rounded-lg border border-rule-strong bg-surface px-4 py-2.5 text-center text-[13px] font-bold text-ink no-underline hover:border-accent">
+                      {sd.review.viewDeal}
+                    </Link>
+                    <button type="button" onClick={resetDeal} className="flex-1 rounded-lg border border-rule-strong bg-surface px-4 py-2.5 text-[13px] font-bold text-ink hover:border-accent">
+                      {sd.review.anotherDeal}
+                    </button>
+                  </div>
+                )}
                 <div className="mt-2.5 whitespace-pre-line text-center text-[11px] leading-[1.6] text-ink-2">{sd.review.postNote}</div>
               </PlainCard>
             </div>

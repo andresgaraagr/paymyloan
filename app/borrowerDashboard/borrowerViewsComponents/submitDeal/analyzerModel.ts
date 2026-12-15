@@ -358,6 +358,15 @@ export function stepsDone(d: DealDraft, photos: number): boolean[] {
 
 const ISO_DAY = (offsetDays: number, now: number) => new Date(now + offsetDays * 86400000).toISOString().slice(0, 10);
 
+/** Misma foto o archivo = mismos datos. Si cambia el formulario, la huella cambia y se puede crear otro trato. */
+export function dealFingerprint(
+  d: DealDraft,
+  photos: { id: string; name: string; size: number }[],
+  files: { name: string; size: number; lastModified: number }[],
+): string {
+  return JSON.stringify({ d, photos, files });
+}
+
 /**
  * Cuerpo del POST /api/borrowers/me/loan-requests (createLoanRequestSchema del back).
  * Solo lleva campos que la API acepta hoy; lo demás queda en el estado del cliente (ver README "Necesita backend").
