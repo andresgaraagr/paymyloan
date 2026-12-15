@@ -438,7 +438,7 @@ export function ProfitStep({ d, set, errors, c, x }: StepProps & { x: ExitCopy }
   return (
     <PlainCard title={p.title} sub={p.sub}>
       <div className="grid gap-3 sm:grid-cols-3 sm:gap-4">
-        <Money k="purchase" label={p.purchase} d={d} set={set} error={errors.purchase} help={d.status === "owned" ? p.purchaseOwned : undefined} />
+        <Money k="purchase" label={d.status === "owned" ? p.purchaseOwnedLabel : p.purchase} d={d} set={set} error={errors.purchase} help={d.status === "owned" ? p.purchaseOwned : undefined} />
         <Money k="rehab" label={p.rehab} d={d} set={set} error={errors.rehab} help={p.rehabHint} />
         <Money k="sale" label={p.sale} d={d} set={set} error={errors.sale} help={med !== null ? fill(p.saleHint, { value: fmtMoney(med) }) : undefined} />
       </div>

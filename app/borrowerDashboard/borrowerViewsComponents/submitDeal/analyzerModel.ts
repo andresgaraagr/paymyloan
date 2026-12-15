@@ -145,15 +145,14 @@ export function lotSizeToSqft(v: string): number | null {
   return Math.round(m[2]?.startsWith("ac") ? n * ACRE_SQFT : n);
 }
 
-/** Precio de compra. Si ya es dueño, en blanco cuenta como 0. */
-export function purchaseAmount(d: Pick<DealDraft, "purchase" | "status">): number | null {
+/** Precio de compra. Vacío o inválido → null. 0 no se usa: el back exige un número mayor que 0. */
+export function purchaseAmount(d: Pick<DealDraft, "purchase">): number | null {
   const p = num(d.purchase);
-  if (known(p)) return p;
-  return d.status === "owned" ? 0 : null;
+  return known(p) && p > 0 ? p : null;
 }
 
-/** Monto solicitado = compra + remodelación (remodelación en blanco cuenta 0). Vacío si falta la compra, salvo que ya sea dueño. */
-export function loanFromParts(d: Pick<DealDraft, "purchase" | "rehab" | "status">): string {
+/** Monto solicitado = compra + remodelación (remodelación en blanco cuenta 0). Vacío si falta una compra mayor que 0. */
+export function loanFromParts(d: Pick<DealDraft, "purchase" | "rehab">): string {
   const purchase = purchaseAmount(d);
   if (purchase === null) return "";
   const r = num(d.rehab);
@@ -342,9 +341,7 @@ export function validateStep(step: number, d: DealDraft, e: ErrCopy): StepErrors
   }
   if (step === 4) {
     const p = num(d.purchase), r = num(d.rehab), l = num(d.loan), pts = num(d.points), m = num(d.months);
-    if (d.status === "owned") {
-      if (p !== null && (!known(p) || p < 0)) out.purchase = e.number;
-    } else if (!known(p) || p <= 0) out.purchase = e.purchase;
+    if (!known(p) || p <= 0) out.purchase = e.purchase;
     if (!known(r) || r < 0) out.rehab = e.rehab;
     if (!known(l) || l <= 0) out.loan = e.loan;
     (["sale", "rate", "closingCosts", "holdingMonthly", "sellingPct", "fundPurchase", "fundRehab", "fundOther", "initialRelease"] as const).forEach(badNum);
