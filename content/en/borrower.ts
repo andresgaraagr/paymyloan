@@ -372,6 +372,12 @@ export const borrower: typeof Es = {
       tooManyFiles: "Up to 10 files in total between photos and documents (you have {n}).",
       createdNotPublished: "The request was created, but it was not posted.",
       draftSavedFilesFailed: "The draft was created, but the files were not uploaded.",
+      filesLaterPublished: "The deal was posted, but the photos and documents could not be uploaded. You can upload them later.",
+      filesLaterDraft: "The draft was saved, but the photos and documents could not be uploaded. You can upload them later.",
+      savedState: "Already saved",
+      publishedState: "Already posted",
+      viewDeal: "View the deal",
+      anotherDeal: "Create another deal",
       postNote: "Your deal goes live immediately. Lenders will be notified.\nYou can edit or remove it at any time from your dashboard."
     },
     ui: {

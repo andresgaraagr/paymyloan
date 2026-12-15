@@ -370,6 +370,12 @@ export const borrower = {
       tooManyFiles: "Máximo 10 archivos entre fotos y documentos (tienes {n}).",
       createdNotPublished: "La solicitud se creó, pero no se publicó.",
       draftSavedFilesFailed: "El borrador se creó, pero los archivos no se subieron.",
+      filesLaterPublished: "El trato se publicó, pero las fotos y los documentos no se pudieron subir. Podrás subirlos más tarde.",
+      filesLaterDraft: "El borrador se guardó, pero las fotos y los documentos no se pudieron subir. Podrás subirlos más tarde.",
+      savedState: "Ya guardado",
+      publishedState: "Ya publicado",
+      viewDeal: "Ver el trato",
+      anotherDeal: "Crear otro trato",
       postNote: "Tu trato se publicará de inmediato. Los prestamistas serán notificados.\nPuedes editarlo o eliminarlo en cualquier momento desde tu panel."
     },
     ui: {

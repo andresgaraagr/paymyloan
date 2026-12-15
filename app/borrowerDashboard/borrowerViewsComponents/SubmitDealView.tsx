@@ -74,6 +74,7 @@ export default function SubmitDealView() {
   const [topError, setTopError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [postError, setPostError] = useState<string | null>(null);
+  const [fileWarning, setFileWarning] = useState<string | null>(null);
   const [files, setFiles] = useState<File[]>([]);
   const [lookupFilled, setLookupFilled] = useState(false);
 
@@ -344,6 +345,7 @@ export default function SubmitDealView() {
   // ---- Envío al back: mismos endpoints y flujo (multipart si hay archivos, luego publish) ----
   const handlePostDeal = async (isDraft = false) => {
     setPostError(null);
+    setFileWarning(null);
     for (const n of [1, 2, 4, 5]) {
       const errs = validateStep(n, d, c.errors);
       if (n === 2 && photos.length === 0) errs.photo = c.errors.photo;
@@ -366,8 +368,7 @@ export default function SubmitDealView() {
         setPostError(fill(sd.review.tooManyFiles, { n: upload.length }));
         return;
       }
-      // 1) Alta en JSON. 2) Archivos aparte. 3) Publicar. Así un archivo inválido no tumba el alta,
-      // y el usuario ve el código y el mensaje del back.
+      // 1) Alta en JSON. 2) Archivos aparte. 3) Publicar. Un fallo de archivos no cancela el borrador ni la publicación.
       const createRes = await apiFetch(API_ROUTES.borrowers.meLoanRequests, { method: "POST", body: JSON.stringify(payload) });
       const createJson = await createRes.json().catch(() => ({}));
       if (!createRes.ok) {
@@ -377,6 +378,7 @@ export default function SubmitDealView() {
       const dealId = createJson.data?.id as string | undefined;
       if (!dealId) throw apiErrorFromBody(createJson, createRes.status, sd.review.publishError);
       createdId = dealId;
+      let fileWarningText: string | null = null;
       if (upload.length) {
         const fd = new FormData();
         upload.forEach((f) => fd.append("files", f));
@@ -385,8 +387,7 @@ export default function SubmitDealView() {
           const docJson = await docRes.json().catch(() => ({}));
           console.error("Subir documentos:", docRes.status, docJson);
           const err = apiErrorFromBody(docJson, docRes.status);
-          setPostError(dealErrorText(isDraft ? sd.review.draftSavedFilesFailed : sd.review.createdNotPublished, t.apiErrors, err));
-          return;
+          fileWarningText = dealErrorText(isDraft ? sd.review.filesLaterDraft : sd.review.filesLaterPublished, t.apiErrors, err);
         }
       }
       if (!isDraft) {
@@ -396,6 +397,10 @@ export default function SubmitDealView() {
           console.error("Publicar loan request:", pubRes.status, pubJson);
           throw apiErrorFromBody(pubJson, pubRes.status, sd.review.publishError);
         }
+      }
+      if (fileWarningText) {
+        setFileWarning(fileWarningText);
+        return;
       }
       router.push(`/borrowerDashboard/deals/${dealId}`);
     } catch (error) {
@@ -559,6 +564,7 @@ export default function SubmitDealView() {
 
               <PlainCard title={sd.review.title}>
                 {postError && <FormMessage type="error" className="mb-3">{postError}</FormMessage>}
+                {fileWarning && <FormMessage type="warning" className="mb-3">{fileWarning}</FormMessage>}
                 <button
                   type="button"
                   onClick={() => handlePostDeal(false)}
