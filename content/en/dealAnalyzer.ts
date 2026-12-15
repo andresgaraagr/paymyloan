@@ -129,6 +129,7 @@ export const dealAnalyzer: typeof Es = {
       removeAria: "Remove {address}",
       median: "Median of selected comps",
       maxSelected: "You can check up to 10 comps. Uncheck one to choose another.",
+      notSendable: "Can't be checked: the address is missing or the price is not above 0.",
       thumbAlt: "Generic house thumbnail",
       add: {
         summary: "Add a comp manually",
@@ -150,7 +151,8 @@ export const dealAnalyzer: typeof Es = {
       title: "Profit Projections",
       sub: "Your assumptions feed the Pitch Deck. Loan inputs are grouped here too.",
       purchase: "Purchase price ($)",
-      purchaseOwned: "You already own it: leave this blank or enter 0. A purchase price is not required.",
+      purchaseOwnedLabel: "What you paid or current value ($)",
+      purchaseOwned: "You already own it. Enter what you paid or the current value: it has to be above 0. If public records include a value, we fill it in.",
       rehab: "Rehab budget ($)",
       rehabHint: "Enter 0 if there's no rehab.",
       sale: "Projected sale price ($)",

@@ -2,7 +2,7 @@
 // Son listados de RentCast, no ventas cerradas. Vacío = []. Nunca inventamos filas.
 import { API_ROUTES } from "@/app/lib/endpoints";
 import { ApiError, api } from "@/app/lib/apiFetch";
-import { MAX_SELECTED_COMPS, known, num, type Comp, type ListingStatus } from "./analyzerModel";
+import { MAX_SELECTED_COMPS, known, num, type Comp } from "./analyzerModel";
 
 export type SuggestedCompsQuery = {
   /** Dirección completa: "calle, ciudad, ST zip". */
@@ -70,10 +70,12 @@ export function mapRentcastListings(items: unknown[]): Comp[] {
     const address = text(x.formattedAddress);
     const price = finite(x.price);
     if (!address || price === null || price <= 0) return;
-    const status: ListingStatus = x.status === "Active" || x.status === "Inactive" ? x.status : "";
-    const idSource = text(x.id) || `${i}-${address}`;
+    const status = text(x.status).slice(0, 30);
+    const externalId = text(x.id).slice(0, 300);
+    const idSource = externalId || `${i}-${address}`;
     out.push({
       id: `s-${idSource}`,
+      externalId: externalId || undefined,
       source: "suggested",
       address,
       beds: numText(x.bedrooms),

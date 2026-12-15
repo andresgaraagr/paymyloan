@@ -22,7 +22,7 @@ import LenderPreview from "./submitDeal/LenderPreview";
 import { compsQueryAddress, compsQuerySqft, fetchSuggestedComps, mergeSuggestedComps, type SuggestedCompsResult } from "./submitDeal/suggestedComps";
 import { INPUT, fill } from "./submitDeal/fields";
 import {
-  emptyDraft, validateStep, stepsDone, loanFromParts, toLoanRequestPayload, dealFingerprint, PROP_TYPE_ENUM,
+  emptyDraft, validateStep, stepsDone, loanFromParts, toLoanRequestPayload, dealFingerprint, num, known, PROP_TYPE_ENUM,
   type DealDraft, type Photo, type StepErrors, type PropTypeEnum,
 } from "./submitDeal/analyzerModel";
 
@@ -88,6 +88,7 @@ export default function SubmitDealView() {
 
   const touched = useRef(new Set<string>()); // campos que el usuario editó: RentCast no los pisa
   const rcType = useRef<string | null>(null);
+  const rcMarket = useRef("");
 
   const set: SetField = (k, v) => {
     touched.current.add(k);
@@ -98,7 +99,13 @@ export default function SubmitDealView() {
       delete next[k];
       return next;
     });
-    setD((prev) => ({ ...prev, [k]: v }));
+    setD((prev) => {
+      const next = { ...prev, [k]: v };
+      if (k === "status" && v === "owned" && !touched.current.has("purchase") && !prev.purchase.trim() && rcMarket.current) {
+        next.purchase = rcMarket.current;
+      }
+      return next;
+    });
   };
 
   // ---- Autollenado RentCast (vía back): datos de la propiedad, ARV o valor de mercado, renta y costo de remodelación. ----
@@ -129,6 +136,11 @@ export default function SubmitDealView() {
       };
       const arv = moneyOrEmpty(r.afterRepairValue);
       const market = moneyOrEmpty(r.estimatedMarketValue);
+      const marketPositive = (() => {
+        const n = num(market);
+        return known(n) && n > 0 ? String(Math.round(n)) : "";
+      })();
+      rcMarket.current = marketPositive;
       // Los campos que el usuario no editó se reemplazan siempre (incluso por vacío): son de la propiedad anterior.
       setD((prev) => ({
         ...prev,
@@ -141,6 +153,7 @@ export default function SubmitDealView() {
         yearBuilt: free("yearBuilt") ? str(r.yearBuilt) : prev.yearBuilt,
         lotSize: free("lotSize") ? str(r.lotSize) : prev.lotSize,
         sale: free("sale") ? (arv || market) : prev.sale,
+        purchase: free("purchase") && prev.status === "owned" && marketPositive ? marketPositive : prev.purchase,
         rehab: free("rehab") ? moneyOrEmpty(r.estimatedRepairCost) : prev.rehab,
         rent: free("rent") ? moneyOrEmpty(r.estimatedRent) : prev.rent,
         propertyType: free("propertyType") && typeIdx >= 0 ? typeIdx : prev.propertyType,
@@ -165,6 +178,7 @@ export default function SubmitDealView() {
     if (isNew) {
       PROPERTY_RESET_FIELDS.forEach((f) => touched.current.delete(f));
       rcType.current = null;
+      rcMarket.current = "";
       lastQuery.current = "";
       setLookupFilled(false);
       setD((prev) => ({ ...prev, beds: "", baths: "", sqft: "", yearBuilt: "", lotSize: "", sale: "", rent: "", propertyType: null }));

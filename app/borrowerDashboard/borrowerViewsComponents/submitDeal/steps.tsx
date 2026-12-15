@@ -9,7 +9,7 @@ import { exitCosts } from "@/app/lib/exitStrategy";
 import { BandCard, PlainCard } from "./AnalyzerChrome";
 import { Field, FieldError, MoneyInput, ChoiceButton, INPUT, SELECT, HELP, LABEL, SMALL_BTN, fmtMoney, fmtNum, fill } from "./fields";
 import {
-  STATUSES, PLANS, SLIDERS, BIO_MAX, MAX_SELECTED_COMPS, num, known, compPricePerSqft, selectedCompsMedian, appeal, funding,
+  STATUSES, PLANS, SLIDERS, BIO_MAX, MAX_SELECTED_COMPS, num, known, compPricePerSqft, selectedCompsMedian, appeal, funding, compCanSend,
   type DealDraft, type Comp, type StepErrors, type SliderKey, type FundingMode,
 } from "./analyzerModel";
 
@@ -192,6 +192,7 @@ export function CompsStep({ d, set, c, lang, suggested, onRetry }: StepProps & {
   const atMax = selected >= MAX_SELECTED_COMPS;
   const update = (id: string, patch: Partial<Comp>) => set("comps", d.comps.map((x) => (x.id === id ? { ...x, ...patch } : x)));
   const toggle = (x: Comp, checked: boolean) => {
+    if (checked && !compCanSend(x)) return;
     if (checked && !x.use && atMax) return;
     update(x.id, { use: checked });
   };
@@ -221,7 +222,7 @@ export function CompsStep({ d, set, c, lang, suggested, onRetry }: StepProps & {
     </Field>
   );
   const checkbox = (x: Comp) => {
-    const blocked = !x.use && atMax;
+    const blocked = !x.use && (atMax || !compCanSend(x));
     return (
       <input
         type="checkbox"
@@ -229,7 +230,7 @@ export function CompsStep({ d, set, c, lang, suggested, onRetry }: StepProps & {
         disabled={blocked}
         onChange={(e) => toggle(x, e.target.checked)}
         aria-label={fill(k.selectAria, { address: x.address })}
-        aria-describedby={blocked ? "comp-max" : undefined}
+        aria-describedby={blocked && atMax ? "comp-max" : undefined}
         className="h-4 w-4 shrink-0 cursor-pointer accent-[#635bff] disabled:cursor-not-allowed"
       />
     );
@@ -272,7 +273,10 @@ export function CompsStep({ d, set, c, lang, suggested, onRetry }: StepProps & {
                 {checkbox(x)}
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start justify-between gap-2">
-                    <span className="min-w-0 text-[13px] font-semibold text-ink">{x.address}</span>
+                    <div className="min-w-0">
+                      <span className="text-[13px] font-semibold text-ink">{x.address}</span>
+                      {!compCanSend(x) && <p className="mt-1 text-[11px] font-semibold text-crit">{k.notSendable}</p>}
+                    </div>
                     <span className="shrink-0 text-[13px] font-bold text-ink">{fmtMoney(num(x.price))}</span>
                   </div>
                   <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
@@ -312,7 +316,7 @@ export function CompsStep({ d, set, c, lang, suggested, onRetry }: StepProps & {
             {d.comps.map((x) => (
               <tr key={x.id} className={`border-t border-rule ${x.use ? "" : "opacity-70"}`}>
                 <td className={td}>{checkbox(x)}</td>
-                <td className={`${td} whitespace-normal`}><span className="flex items-center gap-2.5"><HouseThumb /><span className="font-semibold">{x.address}</span></span></td>
+                <td className={`${td} whitespace-normal`}><span className="flex items-center gap-2.5"><HouseThumb /><span className="font-semibold">{x.address}</span></span>{!compCanSend(x) && <p className="mt-1 text-[11px] font-semibold text-crit">{k.notSendable}</p>}</td>
                 <td className={td}>{sourceBadge(x)}</td>
                 <td className={td}>{x.beds || "—"}/{x.baths || "—"}</td>
                 <td className={td}>{fmtNum(num(x.sqft))}</td>
@@ -438,7 +442,7 @@ export function ProfitStep({ d, set, errors, c, x }: StepProps & { x: ExitCopy }
   return (
     <PlainCard title={p.title} sub={p.sub}>
       <div className="grid gap-3 sm:grid-cols-3 sm:gap-4">
-        <Money k="purchase" label={p.purchase} d={d} set={set} error={errors.purchase} help={d.status === "owned" ? p.purchaseOwned : undefined} />
+        <Money k="purchase" label={d.status === "owned" ? p.purchaseOwnedLabel : p.purchase} d={d} set={set} error={errors.purchase} help={d.status === "owned" ? p.purchaseOwned : undefined} />
         <Money k="rehab" label={p.rehab} d={d} set={set} error={errors.rehab} help={p.rehabHint} />
         <Money k="sale" label={p.sale} d={d} set={set} error={errors.sale} help={med !== null ? fill(p.saleHint, { value: fmtMoney(med) }) : undefined} />
       </div>

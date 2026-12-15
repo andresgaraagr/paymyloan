@@ -127,6 +127,7 @@ export const dealAnalyzer = {
       removeAria: "Quitar {address}",
       median: "Mediana de los comparables seleccionados",
       maxSelected: "Puedes marcar hasta 10 comparables. Quita la marca de uno para elegir otro.",
+      notSendable: "No se puede marcar: falta la dirección o el precio no es mayor que 0.",
       thumbAlt: "Miniatura genérica de casa",
       add: {
         summary: "Agregar un comparable manualmente",
@@ -148,7 +149,8 @@ export const dealAnalyzer = {
       title: "Proyección de ganancias",
       sub: "Tus supuestos alimentan el Pitch Deck. Aquí también van los datos del préstamo.",
       purchase: "Precio de compra ($)",
-      purchaseOwned: "Ya eres dueño: déjalo en blanco o escribe 0. No hace falta un precio de compra.",
+      purchaseOwnedLabel: "Lo que pagaste o el valor actual ($)",
+      purchaseOwned: "Ya eres dueño. Indica lo que pagaste o el valor actual: tiene que ser mayor que 0. Si los registros públicos traen un valor, lo prellenamos.",
       rehab: "Presupuesto de remodelación ($)",
       rehabHint: "Escribe 0 si no hay remodelación.",
       sale: "Precio de venta proyectado ($)",
