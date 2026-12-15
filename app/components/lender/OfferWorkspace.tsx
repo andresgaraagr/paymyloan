@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useSite } from "@/app/components/layout/SiteShell";
 import { apiErrorMessage, throwIfNotOk } from "@/app/lib/apiErrors";
+import { formatDealNumber } from "@/app/lib/dealNumber";
 import {
   fullRequestedSplit,
   fundedAmount,
@@ -134,7 +135,7 @@ export default function OfferWorkspace({ deal }: { deal: OfferDealInput }) {
       </Link>
       <h1 className="text-[26px] font-black tracking-tight text-ink">{a.addressHidden}</h1>
       <p className="mb-1 text-[13px] text-ink-3">{where}</p>
-      <p className="mb-4 text-[12px] text-ink-3">{a.dealNo} {deal.id}</p>
+      <p className="mb-4 text-[12px] text-ink-3">{a.dealNo} {formatDealNumber(deal.id)}</p>
       {verifyState !== "idle" && (
         <div className="mb-4 rounded-lg border border-amber bg-amber-soft px-4 py-3 text-[13px] text-ink">
           <div className="font-bold">{verifyState === "review" ? v.inReview : v.skipped}</div>

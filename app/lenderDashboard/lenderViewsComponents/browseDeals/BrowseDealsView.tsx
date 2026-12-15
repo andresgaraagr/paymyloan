@@ -8,6 +8,7 @@ import { API_ROUTES } from "@/app/lib/endpoints";
 import OffersSentView from "../OffersSentView";
 import { apiErrorFromBody } from "@/app/lib/apiErrors";
 import { apiErrorText } from "@/app/lib/liveCopy";
+import { formatDealNumber } from "@/app/lib/dealNumber";
 
 // Interfaces para mapear los datos del backend a la vista
 interface PropertyData {
@@ -233,7 +234,7 @@ export default function BrowseDealsView() {
                       {isSlowFlip ? '🏡 Slow flip' : '⚡ Bridge'}
                     </span>
                   </div>
-                  <div className="mb-[2px] text-[14px] font-[700] text-ink">{t.uiV14.anon.dealNo} {deal.id}</div>
+                  <div className="mb-[2px] text-[14px] font-[700] text-ink">{t.uiV14.anon.dealNo} {formatDealNumber(deal.id)}</div>
                   <div className="text-[12px] text-ink-3">{[deal.property?.city, deal.property?.state].filter(Boolean).join(", ")}</div>
                 </div>
                 

@@ -11,6 +11,7 @@ import PropertyGallery from "@/app/components/ambos/PropertyGallery";
 import SubmitOfferModal from "@/app/lenderDashboard/lenderViewsComponents/browseDeals/SubmitOfferModal";
 import { apiErrorFromBody } from "@/app/lib/apiErrors";
 import { apiErrorText } from "@/app/lib/liveCopy";
+import { formatDealNumber } from "@/app/lib/dealNumber";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
@@ -145,7 +146,7 @@ function LenderDealDetailContent() {
                     {deal.status === "PUBLISHED" ? (isEs ? "Necesita Fondeo" : "Needs Funding") : deal.status}
                   </div>
                   <h1 className="mb-1 text-[22px] font-black tracking-tight text-ink">{displayAddress}</h1>
-                  <p className="text-sm text-ink-3">{anon.dealNo} {deal.id}</p>
+                  <p className="text-sm text-ink-3">{anon.dealNo} {formatDealNumber(deal.id)}</p>
                   <p className="text-sm text-ink-3">{displayCityState}</p>
                   <p className="mt-1 text-[12px] text-ink-3">{anon.untilSigned}</p>
                 </div>
