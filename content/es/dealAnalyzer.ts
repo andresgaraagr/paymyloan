@@ -127,6 +127,7 @@ export const dealAnalyzer = {
       removeAria: "Quitar {address}",
       median: "Mediana de los comparables seleccionados",
       maxSelected: "Puedes marcar hasta 10 comparables. Quita la marca de uno para elegir otro.",
+      notSendable: "No se puede marcar: falta la dirección o el precio no es mayor que 0.",
       thumbAlt: "Miniatura genérica de casa",
       add: {
         summary: "Agregar un comparable manualmente",

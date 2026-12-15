@@ -36,19 +36,27 @@ export type Comp = {
   soldDate: string; // YYYY-MM-DD o "". Solo el Pitch Deck: el back no tiene fecha de venta.
   listedDate: string;
   removedDate: string;
-  status: ListingStatus;
+  status: string;
+  /** Id de RentCast, si el listado lo trajo. Los manuales no lo tienen. */
+  externalId?: string;
   price: string;
   use: boolean;
 };
 
-/** Cuerpo de cada item de `saleComps`. Sin `id` y sin campos que el back no documenta. */
+/** Cuerpo de cada item de `saleComps` (saleCompSchema del back). */
 export type SaleCompInput = {
+  id?: string;
   formattedAddress: string;
   price: number;
   squareFootage?: number;
+  bedrooms?: number;
+  bathrooms?: number;
   distance?: number;
-  status?: "Active" | "Inactive";
-  manual?: true;
+  status?: string;
+  listedDate?: string;
+  removedDate?: string;
+  daysOnMarket?: number;
+  manual: boolean;
 };
 
 export type Photo = { id: string; name: string; url: string; size: number; blob: Blob };
@@ -175,22 +183,49 @@ export function selectedCompsMedian(comps: Comp[]): number | null {
   return median(comps.filter((c) => c.use).map((c) => num(c.price)).filter(known));
 }
 
-/**
- * Fila del analyzer → item de `saleComps`.
- * El ejemplo de alta solo garantiza formattedAddress, price y, si vienen, squareFootage, distance, status y manual.
- * Recámaras, baños, días y fechas se quedan en la pantalla: un validador estricto rechazaría el alta entera.
- */
+const clip = (v: string, max: number) => {
+  const s = v.trim();
+  return s ? s.slice(0, max) : "";
+};
+const nonNeg = (v: string) => {
+  const n = num(v);
+  return known(n) && n >= 0 ? n : undefined;
+};
+const nonNegInt = (v: string) => {
+  const n = nonNeg(v);
+  return n !== undefined && Number.isInteger(n) ? n : undefined;
+};
+
+/** Se puede marcar y enviar solo con dirección y un precio mayor que 0. */
+export function compCanSend(c: Pick<Comp, "address" | "price">): boolean {
+  const price = num(c.price);
+  return c.address.trim().length > 0 && known(price) && price > 0;
+}
+
+/** Fila del analyzer → item de `saleComps`. Omite números vacíos o inválidos; recorta textos. */
 export function saleCompFromRow(c: Comp): SaleCompInput | null {
-  const formattedAddress = c.address.trim();
+  const formattedAddress = clip(c.address, 300);
   const price = num(c.price);
   if (!formattedAddress || !known(price) || price <= 0) return null;
-  const out: SaleCompInput = { formattedAddress, price };
-  const sqft = num(c.sqft);
-  if (known(sqft) && Number.isInteger(sqft) && sqft > 0) out.squareFootage = sqft;
-  const miles = num(c.miles);
-  if (known(miles) && miles >= 0) out.distance = miles;
-  if (c.status === "Active" || c.status === "Inactive") out.status = c.status;
-  if (c.source === "manual") out.manual = true;
+  const out: SaleCompInput = { formattedAddress, price, manual: c.source === "manual" };
+  const id = clip(c.externalId ?? "", 300);
+  if (id && c.source === "suggested") out.id = id;
+  const sqft = nonNegInt(c.sqft);
+  if (sqft !== undefined) out.squareFootage = sqft;
+  const beds = nonNeg(c.beds);
+  if (beds !== undefined) out.bedrooms = beds;
+  const baths = nonNeg(c.baths);
+  if (baths !== undefined) out.bathrooms = baths;
+  const miles = nonNeg(c.miles);
+  if (miles !== undefined) out.distance = miles;
+  const status = clip(c.status, 30);
+  if (status) out.status = status;
+  const listed = clip(c.listedDate, 40);
+  if (listed) out.listedDate = listed;
+  const removed = clip(c.removedDate, 40);
+  if (removed) out.removedDate = removed;
+  const dom = nonNegInt(c.dom);
+  if (dom !== undefined) out.daysOnMarket = dom;
   return out;
 }
 

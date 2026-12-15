@@ -129,6 +129,7 @@ export const dealAnalyzer: typeof Es = {
       removeAria: "Remove {address}",
       median: "Median of selected comps",
       maxSelected: "You can check up to 10 comps. Uncheck one to choose another.",
+      notSendable: "Can't be checked: the address is missing or the price is not above 0.",
       thumbAlt: "Generic house thumbnail",
       add: {
         summary: "Add a comp manually",
