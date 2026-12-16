@@ -63,7 +63,12 @@
   }
 }
 
-:root[data-theme="dark"] {
+/* .pml-on-dark: bloques que son oscuros en los dos temas (home: DashboardSplit,
+   LiveActivity, Marketplace, ProfilesDirectory, PmlCta). Toman los tokens del
+   modo oscuro, asi bg-bg, bg-surface, text-ink, text-info, etc. dan los mismos
+   colores que antes estaban fijos (#0a0a0a, #141414, #fff, ...). */
+:root[data-theme="dark"],
+.pml-on-dark {
   --bg: #0a0a0a;
   --surface: #141414;
   --surface-2: #1a1a1a;
@@ -141,6 +146,13 @@
 /* Los tokens semanticos se exponen como utilidades de Tailwind
    (bg-surface, text-ink-2, border-rule...). Como apuntan a variables CSS,
    el cambio de tema ocurre solo, sin variantes dark: repartidas por el JSX. */
+/* ink-3 oscuro (#666666) da poco contraste sobre los bloques oscuros; se usa el
+   ink-3 del claro, como en dashboard-dark.css. */
+.pml-on-dark {
+  --ink-3: #8898aa;
+  color: var(--ink);
+}
+
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);

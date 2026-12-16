@@ -22,12 +22,12 @@ export default function ProfilesDirectory() {
         <div className="grid grid-cols-1 gap-7 lg:grid-cols-2">
           {/* BORROWER PROFILE */}
           <div className="overflow-hidden rounded-2xl border border-rule shadow-sm">
-            <div className="bg-[#0a0a0a] px-6 py-4">
-              <div className="mb-1 text-[11px] font-extrabold uppercase tracking-widest text-blue-400">
+            <div className="pml-on-dark bg-bg px-6 py-4">
+              <div className="mb-1 text-[11px] font-extrabold uppercase tracking-widest text-info">
                 {p.borrower.badge}
               </div>
-              <div className="text-lg font-black text-white">{p.borrower.name}</div>
-              <div className="mt-0.5 text-xs text-gray-400">{p.borrower.location}</div>
+              <div className="text-lg font-black text-ink">{p.borrower.name}</div>
+              <div className="mt-0.5 text-xs text-ink-2">{p.borrower.location}</div>
             </div>
             <div className="flex flex-col gap-2.5 bg-bg p-6">
               <div className="flex items-center justify-between rounded-lg bg-surface px-4 py-3 border border-rule">
@@ -36,10 +36,10 @@ export default function ProfilesDirectory() {
               </div>
               <div className="flex items-center justify-between rounded-lg bg-surface px-4 py-3 border border-rule">
                 <span className="text-[13px] text-ink-2">{p.borrower.stat2Label}</span>
-                <span className="text-sm font-extrabold text-green-600">{p.borrower.stat2Value}</span>
+                <span className="text-sm font-extrabold text-success">{p.borrower.stat2Value}</span>
               </div>
-              <div className="flex items-center justify-between rounded-lg bg-[#0a0a0a] px-4 py-3">
-                <span className="text-[13px] text-gray-400">{p.borrower.stat3Label}</span>
+              <div className="flex items-center justify-between pml-on-dark rounded-lg bg-bg px-4 py-3">
+                <span className="text-[13px] text-ink-2">{p.borrower.stat3Label}</span>
                 <span className="text-lg font-black text-amber">{p.borrower.stat3Value}</span>
               </div>
             </div>
@@ -48,11 +48,11 @@ export default function ProfilesDirectory() {
           {/* LENDER DIRECTORY */}
           <div className="overflow-hidden rounded-2xl border border-rule shadow-sm">
             <div className="bg-accent px-6 py-4">
-              <div className="mb-1 text-[11px] font-extrabold uppercase tracking-widest text-blue-200">
+              <div className="mb-1 text-[11px] font-extrabold uppercase tracking-widest text-accent-ink/75">
                 {p.lender.badge}
               </div>
-              <div className="text-lg font-black text-white">{p.lender.title}</div>
-              <div className="mt-0.5 text-xs text-blue-200">{p.lender.subtitle}</div>
+              <div className="text-lg font-black text-accent-ink">{p.lender.title}</div>
+              <div className="mt-0.5 text-xs text-accent-ink/75">{p.lender.subtitle}</div>
             </div>
             <div className="flex flex-col gap-2.5 bg-bg p-4 px-6">
               <div className="flex items-center justify-between rounded-xl border border-rule p-3.5">
@@ -81,7 +81,7 @@ export default function ProfilesDirectory() {
                   <div className="mt-0.5 text-[11px] text-ink-3">{p.lender.lender3Desc}</div>
                 </div>
                 <div className="text-right">
-                  <div className="text-base font-black text-blue-400">B+</div>
+                  <div className="text-base font-black text-info">B+</div>
                   <div className="text-[10px] text-ink-3">{p.lender.lender3Deals}</div>
                 </div>
               </div>
