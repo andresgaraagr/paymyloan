@@ -121,7 +121,7 @@ function AffiliateLayoutContent({ children }: { children: React.ReactNode }) {
           {link("/affiliate-dashboard/payouts", pathname.includes("payouts"), sb.payouts, CreditCard)}
 
           {/* BOTON DE LOGOUT */}
-          <div className="mt-auto border-t border-rule pt-4 px-[20px] md:max-lg:px-0">
+          <div className="mt-4 border-t border-rule pt-4 px-[20px] md:max-lg:px-0">
             <LogoutButton
               className="w-full flex items-center gap-[10px] py-[8px] max-md:py-[12px] text-[13px] font-[500] text-ink-2 hover:text-crit transition-colors md:max-lg:justify-center md:max-lg:gap-0 md:max-lg:py-[14px]"
               iconSize={16}

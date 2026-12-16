@@ -23,7 +23,7 @@ export default function BeforeAfter() {
               <tr className="border-b-2 border-rule bg-surface-2">
                 <th className="w-1/2 border-r border-rule p-5 text-[15px] font-extrabold text-ink-2 md:p-6">
                   <div className="flex items-center gap-3">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-red-100 text-red-600 dark:bg-red-900/40 dark:text-red-400">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-crit-soft text-crit">
                       <X size={16} strokeWidth={3} />
                     </span>
                     {b.before.badge}
@@ -31,7 +31,7 @@ export default function BeforeAfter() {
                 </th>
                 <th className="w-1/2 p-5 text-[15px] font-extrabold text-ink md:p-6">
                   <div className="flex items-center gap-3">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-green-100 text-green-600 dark:bg-green-900/40 dark:text-green-400">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-success-soft text-success">
                       <Check size={16} strokeWidth={3} />
                     </span>
                     {b.after.badge}
