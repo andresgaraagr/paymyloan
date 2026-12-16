@@ -290,8 +290,8 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
             <span className={lbl}>{sb.entities}</span>
           </Link>
 
-          {/* Enlaces inferiores empujados hacia abajo con mt-auto */}
-          <div className="mt-auto flex flex-col gap-1 pt-8 pb-4">
+          {/* Enlaces inferiores: siguen al resto del menu (sin mt-auto, que dejaba un hueco) */}
+          <div className="mt-4 flex flex-col gap-1 pb-4">
             <Link href="/borrowerDashboard/support" title={sb.support} className={`${navItemBase} ${pathname.includes("/support") ? navItemActive : ""}`}>
               <LifeBuoy size={18} aria-hidden className={`hidden shrink-0 md:max-lg:block ${pathname.includes("/support") ? "opacity-100" : "opacity-50"}`} />
               <span className={lbl}>{sb.support}</span>
