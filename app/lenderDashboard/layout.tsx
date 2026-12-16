@@ -334,7 +334,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
           </Link>
 
           {/* Pie del menu */}
-          <div className="mt-4 flex flex-col border-t border-rule pt-3 md:mt-auto">
+          <div className="mt-4 flex flex-col border-t border-rule pt-3">
             <Link title={sb.affiliates} href="/affiliate-dashboard" aria-current={pathname.includes("affiliate") ? "page" : undefined} className={`${navItemBase} ${pathname.includes("affiliate") ? navItemActive : ""}`}>
               <Share2 size={18} aria-hidden className={`shrink-0 ${pathname.includes("affiliate") ? "opacity-100" : "opacity-50"}`} />
               <span className={lbl}>{sb.affiliates}</span>
