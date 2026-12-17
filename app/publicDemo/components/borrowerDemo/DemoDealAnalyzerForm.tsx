@@ -7,6 +7,7 @@ import { useSite } from "@/app/components/layout/SiteShell";
 import { API_ROUTES } from "@/app/lib/endpoints";
 import PropertyMapDemo, { loadMaps, type PinLocationResult } from "./PropertyMapDemo";
 import { ActionCard } from "@/app/borrowerDashboard/borrowerViewsComponents/submitDeal/AnalyzerChrome";
+import { readGuestAddress } from "@/app/components/landing/TryItNow";
 
 const PROP_TYPE_IDX: Record<string, number> = {
   SINGLE_FAMILY: 0,
@@ -97,6 +98,22 @@ export default function DemoDealAnalyzerForm() {
     window.addEventListener("reset-deal-form", handleReset);
     return () => window.removeEventListener("reset-deal-form", handleReset);
   }, [emptyFormData]);
+
+  // Dirección escrita en /Borrower (TryItNow). Solo se usa si el tour arrancó cerrado (?skipTour=1).
+  // No se borra de sessionStorage: así StrictMode no la pierde y, si el usuario crea cuenta,
+  // SubmitDealView la vuelve a precargar y la limpia ahí.
+  const initialTourStep = useRef(currentStep);
+  useEffect(() => {
+    if (initialTourStep.current !== -1) return;
+    const saved = readGuestAddress().trim();
+    if (!saved) return;
+    // sessionStorage solo existe tras hidratar: leerlo en el render rompería la hidratación.
+    /* eslint-disable react-hooks/set-state-in-effect */
+    setFormData((prev) => (prev.address.trim() ? prev : { ...prev, address: saved }));
+    setMapSearchAddress(saved);
+    setStep(2);
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, []);
 
   useEffect(() => {
     if (isCooldown && cooldownTime > 0) {

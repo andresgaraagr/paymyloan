@@ -15,7 +15,7 @@ export function clearGuestAddress() {
   sessionStorage.removeItem(ADDRESS_KEY);
 }
 
-/** Caja "Type in the Address" del landing de prestatario. No inventa un análisis. */
+/** Caja "Type in the Address" del landing de prestatario. Abre el demo público del Deal Analyzer. */
 export default function TryItNow() {
   const { t } = useSite();
   const box = t.uiV12.tryNow;
@@ -25,8 +25,15 @@ export default function TryItNow() {
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
     const value = address.trim();
-    if (value) sessionStorage.setItem(ADDRESS_KEY, value);
-    router.push("/signup?role=borrower");
+    if (value) {
+      // Con dirección: el demo se salta el tutorial y la precarga en el paso de propiedad.
+      sessionStorage.setItem(ADDRESS_KEY, value);
+      router.push("/publicDemo?flow=borrower&skipTour=1");
+      return;
+    }
+    // Sin dirección: se limpia cualquier dirección vieja y el demo arranca con su tutorial normal.
+    clearGuestAddress();
+    router.push("/publicDemo?flow=borrower");
   };
 
   return (

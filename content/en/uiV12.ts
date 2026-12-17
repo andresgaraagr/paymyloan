@@ -68,7 +68,7 @@ export const uiV12: typeof Es = {
     addressLabel: "Property address",
     addressPh: "Type an address",
     cta: "Deal Analyzer 👊",
-    guestNote: "The guest analyzer isn't connected yet. We keep the address in this browser and take you to create an account.",
+    guestNote: "Opens the interactive demo with your address prefilled, no account needed.",
     disclaimer: "PayMyLoan.ai is software for real estate borrowers. PML is not a bank, lender, broker, or loan servicer.",
   },
   lenderTry: {

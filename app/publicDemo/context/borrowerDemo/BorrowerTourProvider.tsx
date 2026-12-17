@@ -10,8 +10,9 @@ interface TourContextProps {
 
 const TourContext = createContext<TourContextProps | undefined>(undefined);
 
-export function BorrowerTourProvider({ children }: { children: React.ReactNode }) {
-  const [currentStep, setCurrentStep] = useState(0);
+/** initialStep = -1 arranca con el tutorial ya cerrado (exploración libre). */
+export function BorrowerTourProvider({ children, initialStep = 0 }: { children: React.ReactNode; initialStep?: number }) {
+  const [currentStep, setCurrentStep] = useState(initialStep);
 
   const nextStep = () => setCurrentStep((prev) => prev + 1);
   const prevStep = () => setCurrentStep((prev) => Math.max(0, prev - 1));

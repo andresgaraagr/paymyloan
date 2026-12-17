@@ -67,7 +67,7 @@ export const uiV12 = {
     addressLabel: "Dirección de la propiedad",
     addressPh: "Escribe una dirección",
     cta: "Analizador de tratos 👊",
-    guestNote: "El analizador de invitado todavía no está conectado. Guardamos la dirección en este navegador y te llevamos a crear la cuenta.",
+    guestNote: "Abre el demo interactivo con tu dirección precargada, sin necesidad de crear cuenta.",
     disclaimer: "PayMyLoan.ai es software para prestatarios de bienes raíces. PML no es banco, prestamista, bróker ni administrador de préstamos.",
   },
   lenderTry: {
