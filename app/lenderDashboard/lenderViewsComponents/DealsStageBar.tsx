@@ -21,6 +21,7 @@ export default function DealsStageBar() {
     { href: "/lenderDashboard/browse-deals", label: sb.stageInbox },
     { href: "/lenderDashboard/offers-sent", label: sb.stageOffers },
     { href: "/lenderDashboard/active-loans", label: sb.stageActive },
+    { href: "/lenderDashboard/contracts", label: sb.viewContracts },
   ];
 
   return (
