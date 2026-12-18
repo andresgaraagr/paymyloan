@@ -3,125 +3,113 @@
 import { useEffect, useState } from "react";
 import { useBorrowerTour } from "@/app/publicDemo/context/borrowerDemo/BorrowerTourProvider";
 import { useSite } from "@/app/components/layout/SiteShell";
+import { fill } from "@/app/borrowerDashboard/borrowerViewsComponents/submitDeal/fields";
+
+const TOUR_TARGET_IDS = [
+  "demo-header-toggles",
+  "demo-post-deal",
+  "demo-form-address",
+  "demo-form-prop-specs",
+  "demo-form-comps",
+  "demo-form-financials",
+  "demo-review-post",
+  "demo-accept-btn",
+] as const;
 
 export default function BorrowerTourOverlay() {
   const { currentStep, nextStep, prevStep, endDemo } = useBorrowerTour();
   const [bounds, setBounds] = useState<DOMRect | null>(null);
-  const { lang } = useSite();
-  const isEs = lang === "es";
+  const { t } = useSite();
+  const demo = t.dealAnalyzer.demo;
 
-  const TOUR_STEPS = [
-    {
-      id: "demo-header-toggles",
-      title: isEs ? "Personalización" : "Personalization",
-      desc: isEs ? "Cambia el idioma y el modo claro/oscuro en cualquier momento." : "Switch the language and toggle dark/light mode at any time."
-    },
-    {
-      id: "demo-post-deal",
-      title: isEs ? "Inicia tu solicitud" : "Start your request",
-      desc: isEs ? "Haz clic aquí para analizar y publicar tu primer trato." : "Click here to analyze and post your first deal."
-    },
-    {
-      id: "demo-loan-type",
-      title: isEs ? "Tipo de préstamo" : "Loan type",
-      desc: isEs ? "Selecciona el financiamiento que mejor se adapte a tu proyecto." : "Select the financing that best fits your project."
-    },
-    {
-      id: "demo-form-address",
-      title: isEs ? "Detalles de la propiedad" : "Property details",
-      desc: isEs ? "Ingresa la dirección y dejaremos que llenes el resto de la solicitud." : "Enter the address and fill out the rest of the application."
-    },
-    {
-      id: "demo-form-prop-specs",
-      title: isEs ? "Especificaciones" : "Property specs",
-      desc: isEs ? "Completa las características, como recámaras, baños y condición actual." : "Fill in the features like beds, baths, and current condition."
-    },
-    {
-      id: "demo-form-financials",
-      title: isEs ? "Finanzas del trato" : "Deal financials",
-      desc: isEs ? "Una vez que ingreses los números, la plataforma calculará el LTV y tu pago mensual." : "Once you enter the numbers, the platform will calculate LTV and your monthly payment."
-    },
-    {
-      id: "demo-review-post",
-      title: isEs ? "Revisa tu trato" : "Review your deal",
-      desc: isEs ? "Verifica que todos los números sean correctos." : "Double-check all numbers are correct before sending it to the market."
-    },
-    {
-      id: "demo-accept-btn",
-      title: isEs ? "¡Estás listo!" : "You're ready!",
-      desc: isEs ? "Termina la simulación y regístrate para fondear tus proyectos reales." : "Finish the simulation and register to fund your real projects."
-    }
-  ];
-
-  const stepData = TOUR_STEPS[currentStep];
+  const targetId = currentStep >= 0 && currentStep < TOUR_TARGET_IDS.length ? TOUR_TARGET_IDS[currentStep] : null;
+  const stepCopy = targetId ? demo.tour[currentStep] : null;
 
   useEffect(() => {
-    if (!stepData) return;
-    const updateBounds = () => {
-      setTimeout(() => {
-        const el = document.getElementById(stepData.id);
-        if (el) {
-          setBounds(el.getBoundingClientRect());
-          el.scrollIntoView({ behavior: "smooth", block: "center" });
-        }
-      }, 50);
+    if (!targetId) return;
+    let cancelled = false;
+
+    const measure = (scroll: boolean) => {
+      const el = document.getElementById(targetId);
+      if (!el || cancelled) return false;
+      if (scroll) {
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        el.scrollIntoView({ behavior: reduce ? "auto" : "instant", block: "center" });
+      }
+      setBounds(el.getBoundingClientRect());
+      return true;
     };
-    updateBounds();
-    window.addEventListener("resize", updateBounds);
-    return () => window.removeEventListener("resize", updateBounds);
-  }, [currentStep, stepData]);
 
-  if (currentStep < 0 || currentStep >= TOUR_STEPS.length || !bounds) return null;
+    const t1 = window.setTimeout(() => {
+      if (!measure(true)) {
+        window.setTimeout(() => measure(true), 120);
+      }
+    }, 60);
 
-  let topPos = bounds.bottom + 20;
+    const onMove = () => { measure(false); };
+    window.addEventListener("resize", onMove);
+    window.addEventListener("scroll", onMove, true);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(t1);
+      window.removeEventListener("resize", onMove);
+      window.removeEventListener("scroll", onMove, true);
+    };
+  }, [targetId]);
+
+  if (!targetId || !stepCopy || !bounds) return null;
+
+  const highlightTop = Math.max(8, bounds.top - 8);
+  const highlightHeight = Math.min(bounds.height + 16, Math.max(120, window.innerHeight - highlightTop - 24));
+
+  let topPos = highlightTop + highlightHeight + 16;
   let leftPos = Math.max(20, bounds.left + bounds.width / 2 - 160);
 
-  // Prevenir que se salga de la pantalla (overflow vertical)
-  if (topPos + 220 > window.innerHeight) {
-    topPos = Math.max(20, bounds.top - 240); // Colocar arriba si no cabe abajo
+  if (topPos + 230 > window.innerHeight) {
+    topPos = Math.max(20, highlightTop - 230);
   }
-  // Prevenir que se salga por la derecha
   if (leftPos + 340 > window.innerWidth) {
-    leftPos = window.innerWidth - 340;
+    leftPos = Math.max(20, window.innerWidth - 340);
   }
 
   return (
-    <div className="fixed inset-0 z-[100] pointer-events-none transition-all duration-500">
+    <div className="fixed inset-0 z-[100] pointer-events-none transition-all duration-300">
       <div
-        className="absolute rounded-xl shadow-[0_0_0_9999px_rgba(10,37,64,0.7)] transition-all duration-500"
+        className="absolute rounded-xl shadow-[0_0_0_9999px_rgba(10,37,64,0.7)] transition-all duration-300"
         style={{
-          top: bounds.top - 8,
-          left: bounds.left - 8,
-          width: bounds.width + 16,
-          height: bounds.height + 16,
+          top: highlightTop,
+          left: Math.max(8, bounds.left - 8),
+          width: Math.min(bounds.width + 16, window.innerWidth - 16),
+          height: highlightHeight,
         }}
       />
-      
+
       <div
-        className="absolute z-[101] w-[320px] rounded-xl bg-surface p-6 shadow-xl border border-rule pointer-events-auto transition-all duration-500"
-        style={{
-          top: topPos,
-          left: leftPos
-        }}
+        className="absolute z-[101] w-[320px] rounded-xl border border-rule bg-surface p-6 shadow-xl pointer-events-auto transition-all duration-300"
+        style={{ top: topPos, left: leftPos }}
       >
         <div className="mb-2 text-xs font-bold uppercase tracking-widest text-accent">
-          {isEs ? "Paso" : "Step"} {currentStep + 1} {isEs ? "de" : "of"} {TOUR_STEPS.length}
+          {fill(demo.tourUi.stepOf, { current: currentStep + 1, total: TOUR_TARGET_IDS.length })}
         </div>
-        <h3 className="mb-2 text-lg font-bold text-ink">{stepData.title}</h3>
-        <p className="mb-6 text-sm leading-relaxed text-ink-2">{stepData.desc}</p>
-        
-        <div className="flex justify-between items-center border-t border-rule pt-4">
-          <button onClick={endDemo} className="cursor-pointer text-xs font-semibold text-ink-3 hover:text-ink transition-colors">
-            {isEs ? "Salir" : "Exit"}
+        <h3 className="mb-2 text-lg font-bold text-ink">{stepCopy.title}</h3>
+        <p className="mb-6 text-sm leading-relaxed text-ink-2">{stepCopy.desc}</p>
+
+        <div className="flex items-center justify-between border-t border-rule pt-4">
+          <button type="button" onClick={endDemo} className="cursor-pointer text-xs font-semibold text-ink-3 transition-colors hover:text-ink">
+            {demo.tourUi.exit}
           </button>
           <div className="flex gap-2">
             {currentStep > 0 && (
-              <button onClick={prevStep} className="cursor-pointer rounded-md border border-rule px-3 py-1.5 text-xs font-bold text-ink-2 hover:bg-surface-2 transition-colors">
-                {isEs ? "Atras" : "Back"}
+              <button type="button" onClick={prevStep} className="cursor-pointer rounded-md border border-rule px-3 py-1.5 text-xs font-bold text-ink-2 transition-colors hover:bg-surface-2">
+                {demo.tourUi.back}
               </button>
             )}
-            <button onClick={currentStep === TOUR_STEPS.length - 1 ? endDemo : nextStep} className="cursor-pointer rounded-md bg-accent px-4 py-1.5 text-xs font-bold text-white hover:bg-blue-700 shadow-sm transition-colors">
-              {currentStep === TOUR_STEPS.length - 1 ? (isEs ? "Finalizar" : "Finish") : (isEs ? "Siguiente" : "Next")}
+            <button
+              type="button"
+              onClick={currentStep === TOUR_TARGET_IDS.length - 1 ? endDemo : nextStep}
+              className="cursor-pointer rounded-md bg-accent px-4 py-1.5 text-xs font-bold text-white shadow-sm transition-opacity hover:opacity-90"
+            >
+              {currentStep === TOUR_TARGET_IDS.length - 1 ? demo.tourUi.finish : demo.tourUi.next}
             </button>
           </div>
         </div>

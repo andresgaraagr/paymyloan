@@ -65,10 +65,11 @@ export default function SubmitOfferModal({ isOpen, onClose, dealId, requestedAmo
       const json = await res.json();
       if (json.success && json.data?.lenderCompanies) {
         // Filtrar solo empresas activas
-        const activeCompanies = json.data.lenderCompanies.filter((c: any) => c.status === "ACTIVE");
-        setCompanies(activeCompanies);
-        if (!initial && activeCompanies.length === 1) {
-          setSelectedCompanyId(activeCompanies[0].id);
+        // v1.4: la oferta sale antes de la verificación. No se filtran las entidades que aún no están ACTIVE.
+        const listed = json.data.lenderCompanies as { id: string; status?: string }[];
+        setCompanies(listed);
+        if (!initial && listed.length === 1) {
+          setSelectedCompanyId(listed[0].id);
         }
       }
     } catch (err) {
@@ -129,7 +130,7 @@ export default function SubmitOfferModal({ isOpen, onClose, dealId, requestedAmo
   const monthlyPmt = Math.round(
     structure === "AMORTIZED" && mr > 0
       ? (loanAmountParsed * mr) / (1 - Math.pow(1 + mr, -termMonths))
-      : structure === "AMORTIZED" ? loanAmountParsed / termMonths : loanAmountParsed * mr,
+      : structure === "AMORTIZED" ? loanAmountParsed / termMonths : loanAmountParsed * mr + loanAmountParsed / termMonths,
   );
   const formatCurrency = (val: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 0 }).format(val);
 
@@ -161,7 +162,7 @@ export default function SubmitOfferModal({ isOpen, onClose, dealId, requestedAmo
                 onChange={(e) => { setSelectedCompanyId(e.target.value); setFieldErrors((f) => ({ ...f, company: undefined })); }}
                 disabled={!!initial}
                 aria-invalid={fieldErrors.company ? true : undefined}
-                className={`w-full rounded-md border ${errBorder("company")} px-3 py-2 text-[13px] text-ink outline-none transition-colors focus:border-accent bg-white cursor-pointer disabled:cursor-default disabled:opacity-70`}
+                className={`w-full rounded-md border ${errBorder("company")} px-3 py-2 text-[13px] text-ink outline-none transition-colors focus:border-accent bg-surface cursor-pointer disabled:cursor-default disabled:opacity-70`}
               >
                 <option value="" disabled>{o.selectEntity}</option>
                 {companies.map(c => (
@@ -190,9 +191,9 @@ export default function SubmitOfferModal({ isOpen, onClose, dealId, requestedAmo
 
           <div>
             <label className="mb-1 block text-[11px] font-bold uppercase tracking-[0.5px] text-ink-2">{isEs ? "Estructura" : "Structure"}</label>
-            <select value={structure} onChange={(e) => setStructure(e.target.value as "INTEREST_ONLY" | "AMORTIZED")} className="w-full rounded-md border border-rule px-3 py-2 text-[13px] text-ink outline-none transition-colors focus:border-accent bg-white cursor-pointer">
+            <select value={structure} onChange={(e) => setStructure(e.target.value as "INTEREST_ONLY" | "AMORTIZED")} className="w-full rounded-md border border-rule px-3 py-2 text-[13px] text-ink outline-none transition-colors focus:border-accent bg-surface cursor-pointer">
               <option value="AMORTIZED">{isEs ? "Amortizado (capital + interés)" : "Amortized (principal + interest)"}</option>
-              <option value="INTEREST_ONLY">{isEs ? "Solo interés (capital al final)" : "Interest only (principal at end)"}</option>
+              <option value="INTEREST_ONLY">{isEs ? "Solo interés (+ capital en partes iguales)" : "Interest only (+ equal principal payments)"}</option>
             </select>
           </div>
 
@@ -204,7 +205,7 @@ export default function SubmitOfferModal({ isOpen, onClose, dealId, requestedAmo
             </div>
             <div>
               <label className="mb-1 block text-[11px] font-bold uppercase tracking-[0.5px] text-ink-2">{m.formTerm}</label>
-              <select value={termMonths} onChange={(e) => setTermMonths(Number(e.target.value))} className="w-full rounded-md border border-rule px-3 py-2 text-[13px] text-ink outline-none transition-colors focus:border-accent bg-white cursor-pointer">
+              <select value={termMonths} onChange={(e) => setTermMonths(Number(e.target.value))} className="w-full rounded-md border border-rule px-3 py-2 text-[13px] text-ink outline-none transition-colors focus:border-accent bg-surface cursor-pointer">
                 {TERM_OPTIONS.map((months) => <option key={months} value={months}>{months} mo</option>)}
               </select>
             </div>

@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { UploadCloud, FileText, Download, Eye, CheckCircle2, RefreshCw, Trash2 } from "lucide-react";
+import Link from "next/link";
+import { UploadCloud, FileText, Download, Eye, CheckCircle2, RefreshCw, Trash2, Send } from "lucide-react";
 import { useSite } from "@/app/components/layout/SiteShell";
 import { ALLOWED_TYPES, MAX_BYTES } from "@/app/components/ui/FileDropzone";
 import { api, toList } from "@/app/lib/apiFetch";
@@ -27,10 +28,11 @@ const SLOTS = [
 ];
 
 // onSigned: categorías ya confirmadas (pasar un setter de estado, debe ser estable).
-// canConfirm: solo la vista del lender; el back vuelve a validarlo.
+// canConfirm: vistas del lender y del admin; el back vuelve a validarlo. El admin no manda a firmar (canSend).
 // letterLocked: contrato activo, la carta compromiso ya no se reemplaza ni se elimina.
+// letterHref: vista de la carta compromiso ya generada; esa casilla se firma, no se sube.
 // loanRequestId: si viene, se listan también los documentos subidos al solicitar el préstamo.
-export default function DocumentVault({ contractId, loanRequestId, canConfirm = false, letterLocked = false, onSigned }: { contractId: string; loanRequestId?: string; canConfirm?: boolean; letterLocked?: boolean; onSigned?: (categories: string[]) => void }) {
+export default function DocumentVault({ contractId, loanRequestId, canConfirm = false, canSend = true, letterLocked = false, letterHref, onSigned }: { contractId: string; loanRequestId?: string; canConfirm?: boolean; canSend?: boolean; letterLocked?: boolean; letterHref?: string; onSigned?: (categories: string[]) => void }) {
   const { t, lang } = useSite();
   const dv = t.documentVault;
   const es = lang === "es";
@@ -88,7 +90,7 @@ export default function DocumentVault({ contractId, loanRequestId, canConfirm = 
     const question = doc.requiresSignature
       ? es ? `¿Confirmar que "${doc.originalFileName}" ya está firmado?` : `Confirm "${doc.originalFileName}" is signed?`
       : es ? `¿Autorizar "${doc.originalFileName}"?` : `Authorize "${doc.originalFileName}"?`;
-    if (!confirm(`${question} ${es ? "No se podrá reemplazar ni eliminar." : "It can no longer be replaced or deleted."}`)) return;
+    if (!confirm(`${question} ${es ? "No se podrá reemplazar ni eliminar." : "It can no longer be replaced or deleted."} ${es ? "Con los tres documentos firmados el contrato queda activo." : "Once all three documents are signed the contract becomes active."}`)) return;
     run(() => api(API_ROUTES.documents.confirmSignature(doc.id), { method: "POST", body: JSON.stringify({ updatedAt: doc.updatedAt }) }));
   };
 
@@ -130,6 +132,7 @@ export default function DocumentVault({ contractId, loanRequestId, canConfirm = 
             {rows.map(({ key, label, category, doc }) => {
               const mine = doc?.uploadedByUserId === meId;
               const frozen = letterLocked && category === "COMMITMENT_LETTER";
+              const generated = category === "COMMITMENT_LETTER" && !doc ? letterHref : undefined;
               const picker = (text: string, icon: React.ReactNode) => (
                 <label className={action}>
                   {icon}
@@ -153,13 +156,15 @@ export default function DocumentVault({ contractId, loanRequestId, canConfirm = 
                       <FileText className="h-4 w-4 text-ink-3" />
                       <div>
                         <div className="font-medium text-ink">{label}</div>
-                        <div className="text-xs text-ink-3">{doc ? doc.originalFileName : es ? "No hay archivo" : "No file"}</div>
+                        <div className="text-xs text-ink-3">{doc ? doc.originalFileName : generated ? (es ? "Generada en la plataforma" : "Generated on the platform") : es ? "No hay archivo" : "No file"}</div>
                       </div>
                     </div>
                   </td>
                   <td className="px-5 py-4 text-sm">{doc ? new Date(doc.updatedAt).toLocaleDateString(es ? "es-MX" : "en-US") : "—"}</td>
                   <td className="px-5 py-4">
-                    {!doc ? (
+                    {generated ? (
+                      <span className={`${badge} border-amber/30 bg-amber-soft text-amber`}>{es ? "Pendiente de firma de ambas partes" : "Pending both signatures"}</span>
+                    ) : !doc ? (
                       <span className={`${badge} border-rule text-ink-3`}>{es ? "Sin archivo" : "No file"}</span>
                     ) : doc.signedAt ? (
                       <span className={`${badge} border-green-200 bg-green-50 text-green-700 dark:border-green-900/40 dark:bg-green-900/10 dark:text-green-400`}>
@@ -173,7 +178,25 @@ export default function DocumentVault({ contractId, loanRequestId, canConfirm = 
                   </td>
                   <td className="px-5 py-4">
                     <div className="flex flex-wrap gap-3">
-                      {!doc ? (
+                      {generated ? (
+                        <>
+                          <Link href={generated} className={action}>
+                            <Eye className="h-4 w-4" /> {es ? "Ver" : "View"}
+                          </Link>
+                          {canConfirm && (
+                            <>
+                              {/* Pendiente: firma por GHL (enlace por correo + webhook al firmar). */}
+                              {canSend && (
+                                <button disabled className="inline-flex cursor-not-allowed items-center gap-1 text-xs font-bold text-ink-3 opacity-50" title={es ? "Próximamente" : "Coming soon"}>
+                                <Send className="h-4 w-4" /> {es ? "Mandar a firmar" : "Send to sign"}
+                              </button>
+                              )}
+                              {/* Temporal: sin esto no se puede activar el contrato. Quitar cuando exista la firma por GHL. */}
+                              {picker(es ? "Subir firmado" : "Upload signed", <UploadCloud className="h-4 w-4" />)}
+                            </>
+                          )}
+                        </>
+                      ) : !doc ? (
                         picker(dv.uploadBtn, <UploadCloud className="h-4 w-4" />)
                       ) : (
                         <>

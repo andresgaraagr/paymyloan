@@ -4,6 +4,7 @@ import SiteShell, { useSite } from "@/app/components/layout/SiteShell";
 import { apiFetch } from "@/app/lib/apiFetch";
 import { API_ROUTES } from "@/app/lib/endpoints";
 import Link from "next/link";
+import CrmPanel from "@/app/components/lender/CrmPanel";
 
 export default function ContactsPage() {
   const { lang, t } = useSite();
@@ -181,6 +182,12 @@ export default function ContactsPage() {
             ))}
           </div>
         )}
+
+        <div className="mt-8">
+          <h2 className="text-[18px] font-extrabold text-ink">{t.uiV15.crm.borrowerTitle}</h2>
+          <p className="mb-3 mt-1 text-[13px] text-ink-2">{t.uiV15.crm.borrowerSub}</p>
+          <CrmPanel />
+        </div>
       </div>
     </SiteShell>
   );

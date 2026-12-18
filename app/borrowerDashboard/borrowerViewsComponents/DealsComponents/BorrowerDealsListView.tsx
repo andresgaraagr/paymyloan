@@ -6,7 +6,7 @@ import { useSite } from "@/app/components/layout/SiteShell";
 import { API_ROUTES } from "@/app/lib/endpoints";
 import { apiFetch } from "@/app/lib/apiFetch";
 import CreateDealBanner from "./CreateDealBanner";
-import { apiErrorFromBody } from "@/app/lib/apiErrors";
+import { apiErrorDetail, apiErrorFromBody } from "@/app/lib/apiErrors";
 import { apiErrorText } from "@/app/lib/liveCopy";
 
 export default function BorrowerDealsListView() {
@@ -28,6 +28,8 @@ export default function BorrowerDealsListView() {
   const [contractIsLoading, setContractIsLoading] = useState(true);
 
   const [reqError, setReqError] = useState("");
+  const [publishingId, setPublishingId] = useState<string | null>(null);
+  const [publishError, setPublishError] = useState<{ id: string; text: string } | null>(null);
   const [contractError, setContractError] = useState("");
 
   const PAGE_SIZE = 10;
@@ -99,6 +101,25 @@ export default function BorrowerDealsListView() {
     const num = parseFloat(val);
     if (isNaN(num)) return "$0";
     return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 1 }).format(num);
+  };
+
+  const publishRequest = async (requestId: string) => {
+    if (publishingId) return;
+    setPublishingId(requestId);
+    setPublishError(null);
+    try {
+      const res = await apiFetch(API_ROUTES.borrowers.publishLoanRequest(requestId), { method: "POST" });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setPublishError({ id: requestId, text: apiErrorDetail(t.apiErrors, apiErrorFromBody(json, res.status)) });
+        return;
+      }
+      setLoanRequests((prev) => prev.map((req) => (req.id === requestId ? { ...req, status: "PUBLISHED" } : req)));
+    } catch (error) {
+      setPublishError({ id: requestId, text: apiErrorDetail(t.apiErrors, error) });
+    } finally {
+      setPublishingId(null);
+    }
   };
 
   const formatDate = (dateStr: string) => {
@@ -205,7 +226,7 @@ export default function BorrowerDealsListView() {
         ) : (
           <>
             {loanRequests.map((req) => (
-              <div key={req.id} className="mb-[10px] cursor-pointer rounded-[10px] border border-rule bg-surface p-[16px_20px] transition-shadow hover:shadow-md dark:hover:shadow-none dark:hover:border-ink-3">
+              <div key={req.id} className="mb-[10px] cursor-pointer rounded-[10px] border border-rule bg-surface p-[16px_20px] transition-shadow hover:shadow-md theme-dark:hover:shadow-none theme-dark:hover:border-ink-3">
                 <div className="mb-[10px] flex items-start justify-between">
                   <div>
                     <div className="text-[14px] font-[700] text-ink">{req.property?.addressLine1}, {req.property?.city} {req.property?.state}</div>
@@ -222,7 +243,13 @@ export default function BorrowerDealsListView() {
 
                 {renderProgressBar("request", req.status, req.quotesCount || req._count?.quotes || req.quotes?.length || 0)}
 
-                <div className="mt-[16px] flex justify-end border-t border-rule pt-[12px]">
+                {publishError && publishError.id === req.id && <p role="alert" className="mb-2 text-[12px] font-semibold text-crit">{publishError.text}</p>}
+                <div className="mt-[16px] flex justify-end gap-2 border-t border-rule pt-[12px]">
+                  {req.status === "DRAFT" && (
+                    <button type="button" onClick={() => publishRequest(req.id)} disabled={publishingId === req.id} className="rounded-[6px] bg-accent px-[14px] py-[6px] text-[12px] font-[600] text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer">
+                      {publishingId === req.id ? t.loanRequestActions.publishing : t.loanRequestActions.publish}
+                    </button>
+                  )}
                   <Link href={`/borrowerDashboard/deals/${req.id}`} className="rounded-[6px] border border-rule-strong bg-surface-2 px-[14px] py-[6px] text-[12px] font-[600] text-ink-3 no-underline transition-colors hover:bg-rule">
                     {isEs ? "Ver detalles" : "View details"}
                   </Link>
@@ -269,7 +296,7 @@ export default function BorrowerDealsListView() {
         ) : (
           <>
             {contracts.map((contract) => (
-              <div key={contract.id} className="mb-[10px] cursor-pointer rounded-[10px] border border-rule bg-surface p-[16px_20px] transition-shadow hover:shadow-md dark:hover:shadow-none dark:hover:border-ink-3">
+              <div key={contract.id} className="mb-[10px] cursor-pointer rounded-[10px] border border-rule bg-surface p-[16px_20px] transition-shadow hover:shadow-md theme-dark:hover:shadow-none theme-dark:hover:border-ink-3">
                 <div className="mb-[10px] flex items-start justify-between">
                   <div>
                     <div className="text-[14px] font-[700] text-ink">{contract.property?.addressLine1}, {contract.property?.city} {contract.property?.state}</div>

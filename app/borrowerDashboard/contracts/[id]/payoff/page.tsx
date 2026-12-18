@@ -1,6 +1,6 @@
 "use client";
 
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import SiteShell, { useSite } from "@/app/components/layout/SiteShell";
@@ -21,7 +21,6 @@ export default function PayoffRequestPage() {
 function PayoffRequestContent() {
   const params = useParams();
   const contractId = params?.id as string;
-  const router = useRouter();
   const { t, lang } = useSite();
   const po = t.payoff;
   const cd = t.contractDetail;
@@ -70,10 +69,7 @@ function PayoffRequestContent() {
     setIsSubmitting(true);
     setError(null);
     try {
-      // Simulacion de la peticion de generacion del PDF (la API no expone un POST de payoff directo por ahora)
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      notify("success", po.successAlert);
-      router.push(`/borrowerDashboard/contracts/${contractId || ''}`);
+      notify("warning", t.messages.comingSoon);
     } catch (err) {
       setError(apiErrorMessage(t.apiErrors, err));
     } finally {
@@ -115,19 +111,19 @@ function PayoffRequestContent() {
   const calc = calculatePayoff();
 
   if (isLoading) {
-    return <div className="p-10 text-center text-[#8898aa]">Cargando datos para liquidacion...</div>;
+    return <div className="p-10 text-center text-ink-3">Cargando datos para liquidacion...</div>;
   }
 
   if (!contract || !calc) {
     return <div className="p-10 text-center text-red-500">Error al cargar la informacion de liquidacion.</div>;
   }
 
-  const rowClass = "flex justify-between text-[13px] py-[8px] border-b border-[#f6f9fc] last:border-none";
-  const rowLabelClass = "text-[#8898aa]";
-  const rowValClass = "font-[700] text-[#0a2540]";
+  const rowClass = "flex justify-between text-[13px] py-[8px] border-b border-bg last:border-none";
+  const rowLabelClass = "text-ink-3";
+  const rowValClass = "font-[700] text-ink";
   
   const calcRowClass = "flex justify-between text-[13px] py-[7px] border-b border-white/10 last:border-none";
-  const calcLabelClass = "text-[#8898aa]";
+  const calcLabelClass = "text-ink-3";
   const calcValClass = "font-[700] text-white";
 
   const propertyDisplay = `${contract.property?.addressLine1}, ${contract.property?.city} ${contract.property?.state}`;
@@ -138,15 +134,15 @@ function PayoffRequestContent() {
       
       <Link 
         href={`/borrowerDashboard/contracts/${contractId || ''}`}
-        className="mb-[20px] inline-flex items-center gap-[8px] text-[12px] font-[700] uppercase tracking-wide text-[#8898aa] transition-colors hover:text-[#635bff]"
+        className="mb-[20px] inline-flex items-center gap-[8px] text-[12px] font-[700] uppercase tracking-wide text-ink-3 transition-colors hover:text-accent"
       >
         <span>&larr;</span> {cd.back}
       </Link>
 
-      <div className="mb-[4px] text-[22px] font-[800] tracking-[-0.3px] text-[#0a2540]">
+      <div className="mb-[4px] text-[22px] font-[800] tracking-[-0.3px] text-ink">
         {po.title || "Payoff Request"}
       </div>
-      <div className="mb-[24px] text-[13px] text-[#8898aa]">
+      <div className="mb-[24px] text-[13px] text-ink-3">
         {contract.property?.addressLine1} • {isEs ? "Genera una carta oficial de liquidacion valida hasta una fecha especifica" : "Generate an official payoff letter good through a specific date"}
       </div>
 
@@ -157,8 +153,8 @@ function PayoffRequestContent() {
       )}
 
       {/* Loan Summary */}
-      <div className="mb-[20px] rounded-[10px] border border-[#e6ebf1] bg-white p-[22px_24px] shadow-sm">
-        <div className="mb-[14px] text-[14px] font-[700] text-[#0a2540]">
+      <div className="mb-[20px] rounded-[10px] border border-rule bg-surface p-[22px_24px] shadow-sm">
+        <div className="mb-[14px] text-[14px] font-[700] text-ink">
           {isEs ? "Resumen del prestamo" : "Loan summary"}
         </div>
         <div className={rowClass}>
@@ -188,11 +184,11 @@ function PayoffRequestContent() {
       </div>
 
       {/* Date Picker */}
-      <div className="mb-[20px] rounded-[10px] border border-[#e6ebf1] bg-white p-[24px] shadow-sm">
-        <div className="mb-[4px] text-[15px] font-[700] text-[#0a2540]">
+      <div className="mb-[20px] rounded-[10px] border border-rule bg-surface p-[24px] shadow-sm">
+        <div className="mb-[4px] text-[15px] font-[700] text-ink">
           {isEs ? "Elige la fecha de liquidacion" : "Set your payoff date"}
         </div>
-        <div className="mb-[18px] text-[13px] text-[#8898aa]">
+        <div className="mb-[18px] text-[13px] text-ink-3">
           {isEs 
             ? "Elige la fecha en la que planeas liquidar el prestamo. El monto es valido hasta esa fecha — el interes se acumula diariamente si pagas despues."
             : "Choose the date you plan to pay off the loan. The payoff amount is good through that date — interest accrues daily if you pay after."}
@@ -200,33 +196,33 @@ function PayoffRequestContent() {
         
         <div className="grid grid-cols-1 gap-[14px] sm:grid-cols-2">
           <div>
-            <label className="mb-[5px] block text-[11px] font-[700] uppercase tracking-[0.4px] text-[#8898aa]">
+            <label className="mb-[5px] block text-[11px] font-[700] uppercase tracking-[0.4px] text-ink-3">
               {isEs ? "Valido hasta" : "Payoff good through"}
             </label>
             <input 
               type="date" 
               value={expectedDate} 
               onChange={(e) => setExpectedDate(e.target.value)}
-              className="w-full rounded-[6px] border border-[#e6ebf1] bg-white p-[9px_12px] font-sans text-[13px] text-[#0a2540] outline-none focus:border-[#635bff]"
+              className="w-full rounded-[6px] border border-rule bg-surface p-[9px_12px] font-sans text-[13px] text-ink outline-none focus:border-accent"
             />
           </div>
           <div>
-            <label className="mb-[5px] block text-[11px] font-[700] uppercase tracking-[0.4px] text-[#8898aa]">
+            <label className="mb-[5px] block text-[11px] font-[700] uppercase tracking-[0.4px] text-ink-3">
               {isEs ? "Fecha de corte original" : "Original as-of date"}
             </label>
             <input 
               type="date" 
               value={balance.asOf ? balance.asOf.split('T')[0] : ''} 
               readOnly
-              className="w-full rounded-[6px] border border-[#e6ebf1] bg-[#f6f9fc] p-[9px_12px] font-sans text-[13px] text-[#8898aa] outline-none"
+              className="w-full rounded-[6px] border border-rule bg-bg p-[9px_12px] font-sans text-[13px] text-ink-3 outline-none"
             />
           </div>
         </div>
       </div>
 
       {/* Live Calc Box */}
-      <div className="mb-[20px] rounded-[10px] bg-[#0a2540] p-[20px_22px]">
-        <div className="mb-[14px] text-[11px] font-[700] uppercase tracking-[0.5px] text-[#8898aa]">
+      <div className="mb-[20px] rounded-[10px] bg-brand-dark p-[20px_22px]">
+        <div className="mb-[14px] text-[11px] font-[700] uppercase tracking-[0.5px] text-ink-3">
           {isEs ? "Calculo de liquidacion — valido hasta " : "Payoff calculation — good through "} 
           {formatDate(expectedDate)}
         </div>
@@ -250,7 +246,7 @@ function PayoffRequestContent() {
         
         <div className="mt-[8px] flex items-center justify-between border-t-[2px] border-white/15 pt-[14px]">
           <div>
-            <div className="text-[13px] font-[700] text-[#aab7c4]">
+            <div className="text-[13px] font-[700] text-ink-3">
               {isEs ? "Monto total de liquidacion" : "Total payoff amount"}
             </div>
           </div>
@@ -260,7 +256,7 @@ function PayoffRequestContent() {
         </div>
       </div>
 
-      <div className="mb-[16px] rounded-[8px] border border-[#e6ebf1] bg-white p-[12px_16px] text-[12px] leading-[1.7] text-[#425466]">
+      <div className="mb-[16px] rounded-[8px] border border-rule bg-surface p-[12px_16px] text-[12px] leading-[1.7] text-ink-2">
         {isEs 
           ? `Esta liquidacion esta calculada a la tasa original del contrato de ${calc.rate}% usando un ano de 360 dias. Si pagas despues de la fecha indicada, el interes seguira acumulandose a ${formatCurrency(calc.perDiem)} por dia. Contacta a tu prestamista directamente para coordinar las instrucciones de transferencia (wire).` 
           : `This payoff is calculated at the original contract rate of ${calc.rate}% using a 360-day year. If you pay after the target date, interest continues to accrue at ${formatCurrency(calc.perDiem)} per day. Contact your lender directly to arrange wire instructions.`}
@@ -269,7 +265,7 @@ function PayoffRequestContent() {
       <button 
         onClick={handleGenerate}
         disabled={isSubmitting}
-        className="mb-[10px] w-full cursor-pointer rounded-[6px] border-none bg-[#635bff] p-[14px] font-sans text-[14px] font-[700] text-white transition-colors hover:bg-[#524ddb] disabled:opacity-50"
+        className="mb-[10px] w-full cursor-pointer rounded-[6px] border-none bg-accent p-[14px] font-sans text-[14px] font-[700] text-white transition-colors hover:opacity-90 disabled:opacity-50"
       >
         {isSubmitting ? (po.processing || "Procesando...") : (isEs ? "Generar carta oficial (PDF)" : "Generate official payoff letter (PDF)")}
       </button>

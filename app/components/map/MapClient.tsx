@@ -53,9 +53,9 @@ export default function MapClient({ deals, subject, sales, rentals, t, center = 
       />
       {/* Modo 1: Marketplace (Muestra lista de deals) */}
       {deals && deals.map((deal: any, index: number) => {
-        // Usar coordenadas del trato si existen, si no, usar el mock
-        const lat = deal.lat || deal.property?.lat || (center[0] + (Math.random() * 0.1 - 0.05));
-        const lng = deal.lng || deal.property?.lng || (center[1] + (Math.random() * 0.1 - 0.05));
+        const lat = deal.lat || deal.property?.lat;
+        const lng = deal.lng || deal.property?.lng;
+        if (lat == null || lng == null) return null;
         
         const isSlowFlip = deal.projectType?.includes("SLOW");
         const icon = isSlowFlip ? slowFlipIcon : bridgeIcon;

@@ -27,11 +27,7 @@ export async function registrarUsuario(
   payload: RegistroPayload,
 ): Promise<RegistroResult> {
   if (!endpoint) {
-    await new Promise((resolve) => setTimeout(resolve, 700));
-    if (process.env.NODE_ENV !== "production") {
-      console.info("[registro] sin endpoint configurado, payload:", payload);
-    }
-    return { ok: true };
+    return { ok: false, error: "no-endpoint" };
   }
 
   try {

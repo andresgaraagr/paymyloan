@@ -4,11 +4,12 @@ export const landing = {
     lenderLanding: {
       hero: {
         badge: "Para Prestamistas Privados",
-        title1: "Conviértete en un",
-        title2: " Imán de Tratos.",
-        sub: "Escanea tratos en tu mercado, despliega tu capital y déjanos el resto a nosotros. Evaluación de prestatarios, análisis del trato, rastreo de pagos, cartas de liquidación — todo listo. Tú solo di que sí.",
+        // Handoff v1.2 (landing de prestamista, demo 6-nov ronda 52d). LEGAL-FLAG(v1.2): "pasivos" en el subtítulo sigue abierto con legal.
+        title1: "Deja de Hacerla de Niñera de Prestatarios",
+        title2: "",
+        sub: "Es hora de que los préstamos privados sean pasivos, fluidos y fáciles. Tú prestas el dinero. Nosotros llevamos tu escritorio.",
         btn1: "Explorar tratos abiertos",
-        btn2: "Crear cuenta gratis",
+        btn2: "Únete como prestamista",
         demoBtn: "Tomar el Tour de Demostración"
       },
       ribbon: {
@@ -40,7 +41,7 @@ export const landing = {
         sub: "Tú pones el capital. PML hace el resto.",
         steps: [
           { title: "Configura tus criterios una vez", desc: "Dile a PML tus preferencias de préstamo — estados, tamaños de préstamo, LTV máximo, tipos de propiedad, tasa mínima. Toma 5 minutos. Tu feed mostrará automáticamente tratos de prestatarios verificados que encajen." },
-          { title: "Explora tratos y haz ofertas", desc: "Cada trato muestra finanzas completas — precio de compra, ARV, LTV, presupuesto de remodelación, calificación del prestatario. Entra, establece tus términos, envía una hoja de términos. El prestatario acepta, hace contraoferta o rechaza. Todo en la plataforma." },
+          { title: "Explora tratos y haz ofertas", desc: "Cada trato muestra finanzas completas — precio de compra, ARV, LTV, presupuesto de remodelación, calificación del prestatario. Entra, establece tus términos y haz una oferta. El prestatario acepta, hace contraoferta o rechaza. Todo en la plataforma." },
           { title: "Recibe pagos. PML hace el resto.", desc: "Una vez fondeado, PML rastrea cada pago, envía recordatorios al prestatario, gestiona aprobaciones de retiros, genera cartas de liquidación y te notifica de toda actividad. Tú revisas y apruebas. Así de simple." }
         ]
       },
@@ -59,9 +60,10 @@ export const landing = {
         loansSuffix: "préstamos"
       },
       cta: {
-        title: "Conviértete en un Imán de Tratos.",
-        sub: "Escanea tratos. Despliega tu capital. Nosotros hacemos el resto. Los prestamistas siempre usan PayMyLoan.ai gratis.",
-        btn1: "Crear cuenta gratis",
+        // v1.2 dice "We Run Your Desk for Free" (LEGAL-FLAG). v1.14 (posterior) llama al acceso de prestamista "No Current Monthly Cost"; gana ese texto.
+        title: "Nosotros llevamos tu escritorio",
+        sub: "Tú prestas el dinero. Nosotros llevamos tu escritorio. Los prestamistas no tienen costo mensual actual en PayMyLoan.ai.",
+        btn1: "Prestamistas: regístrate aquí 👊",
         btn2: "Explorar tratos abiertos"
       }
     },
@@ -70,11 +72,12 @@ export const landing = {
     borrowerLanding: {
       hero: {
         badge: "Para Prestatarios Inmobiliarios",
-        title1: "Tú traes el trato.",
-        title2: " Nosotros el resto.",
-        sub: "Muestra a los prestamistas quién eres, de qué trata el trato y por qué cuadran los números — en minutos. Consigue fondeo, mantén feliz a tu prestamista y pasa al siguiente trato. PML se encarga de todo lo demás.",
-        btn1: "Publicar trato gratis",
-        btn2: "Mira cómo funciona"
+        // Handoff v1.2 (landing de prestatario, demo 6-nov ronda 52d). LEGAL-FLAG(v1.2): "volver a ganar dinero" es una posible promesa de ganancias.
+        title1: "Deja de Rogar por Dinero.",
+        title2: " Empieza a Pedir Prestado como un Pro",
+        sub: "Usa PML para llevar tu negocio de préstamos privados al siguiente nivel. Deja que despejemos tu escritorio y vuelve a ganar dinero.",
+        btn1: "Empieza tu 1er trato 👊",
+        btn2: "Demo en vivo"
       },
       proof: {
         items: [
@@ -87,9 +90,9 @@ export const landing = {
       features: {
         label: "Lo que obtienes",
         title: "Conviértete en un Profesional.",
-        sub: "Todo lo que necesitas para encontrar dinero rápido, cerrar limpio y seguir volviendo.",
+        sub: "Analiza tu trato, preséntalo a tus prestamistas, configura el pago automático y solicita la liquidación. Tu plataforma de pagos PML todo en uno.",
         cards: [
-          { title: "No más errores ni desorganización", desc: "Cada documento, trato y pago vive en un solo lugar. Hojas de términos, retiros, extensiones, cartas de liquidación — organizados automáticamente. No más buscar en correos o perder papeleo." },
+          { title: "No más errores ni desorganización", desc: "Cada documento, trato y pago vive en un solo lugar. Ofertas, retiros, extensiones, cartas de liquidación — organizados automáticamente. No más buscar en correos o perder papeleo." },
           { title: "No más pagos perdidos", desc: "Recordatorios automáticos antes de cada vencimiento. Tu panel muestra exactamente qué se debe y cuándo. Paga a tiempo siempre — protege tu relación con el prestamista y tu calificación." },
           { title: "Liquidaciones en minutos", desc: "Elige la fecha y PML genera el monto exacto al instante — calculado a la tasa original de tu contrato en un año de 360 días. PDF oficial listo en segundos. Sin llamadas ni matemáticas." },
           { title: "Construye tu Score PML", desc: "Cada pago a tiempo, liquidación limpia y retiro completado construye tu calificación. Los prestamistas lo ven antes de fondear. Mejor score = aprobaciones rápidas, mejores tasas y más competencia por tus tratos." },
@@ -103,15 +106,16 @@ export const landing = {
         sub: "Sin bancos. Sin brokers. Sin rodeos.",
         steps: [
           { title: "Publica tu trato en 5 minutos", desc: "Ingresa la dirección, monto, ARV y presupuesto de remodelación. Tu trato se publica de inmediato — prestamistas verificados en tu mercado lo ven y pueden enviarte ofertas." },
-          { title: "Los prestamistas compiten. Tú eliges.", desc: "Múltiples prestamistas pueden enviarte hojas de términos. Compara tasas, plazos, puntos y tarifas lado a lado. Acepta, contraoferta o rechaza con un clic. Sin brokers en el medio." },
+          { title: "Los prestamistas compiten. Tú eliges.", desc: "Múltiples prestamistas pueden enviarte ofertas. Compara tasas, plazos, puntos y tarifas lado a lado. Acepta, contraoferta o rechaza con un clic. Sin brokers en el medio." },
           { title: "PML maneja todo después del cierre.", desc: "Recordatorios de pago, retiros, cartas de liquidación, extensiones — todo en tu panel. Mantén feliz a tu prestamista, construye tu calificación y vuelve para tu siguiente trato con un historial más fuerte." }
         ]
       },
       cta: {
-        title1: "Tú traes el trato.",
-        title2: "Nosotros el resto.",
-        sub: "Publica gratis con un código de referido, o {subPrice}/mes. Sin bancos, sin revisión de crédito, sin rodeos. Los prestamistas en tu mercado están listos ahora mismo.",
-        btn1: "Publicar trato gratis",
+        title1: "¿Listo para que te Despidan?",
+        title2: "Sal del trabajo de oficina hoy mismo",
+        // "$1/mes" viene del handoff (plan Starter, catálogo v1.14). Los $99 son {subPrice}, que manda el back (SUBSCRIPTION_PRICE_CENTS).
+        sub: "No te metiste a este negocio para sentarte en una oficina. Deja que PML se encargue de tu escritorio. Vuelve a hacer más tratos. $1/mes hasta tu primer pitch de préstamo, luego {subPrice}/mes. Se requiere tarjeta en el siguiente paso. Cancela cuando quieras antes de tu fecha de cobro.",
+        btn1: "Empieza tu 1er trato 👊",
         btn2: "Ver una demo en vivo"
       }
     },
@@ -122,9 +126,9 @@ export const landing = {
       borrower: ["Info", "Encontrar Prestamistas", "Demo", "Problemas que Resolvemos", "Para Quién Es", "Diferenciadores"]
     },
     sidebar: {
-      title: "Comienza Gratis", subLender: "Gratis para siempre para prestamistas.", subBorrower: "Publica tu primer trato gratis.",
-      emailPh: "Correo electrónico", passPh: "Contraseña", btnCreate: "Crear Cuenta Gratis →", or: "o", btnSignIn: "Iniciar Sesión",
-      noteLender: "Gratis para siempre. Sin tarjeta de crédito.", noteBorrower: "Gratis por 7 días. Tarjeta requerida para activar.",
+      title: "Empieza", subLender: "Sin costo mensual actual.", subBorrower: "{starterMonthly}/mes hasta tu primer pitch, luego {subPrice}/mes.",
+      emailPh: "Correo electrónico", passPh: "Contraseña", btnCreate: "Crear cuenta →", or: "o", btnSignIn: "Iniciar Sesión",
+      noteLender: "Sin costo mensual actual. Sin tarjeta de crédito.", noteBorrower: "{starterMonthly}/mes hasta tu primer pitch, luego {subPrice}/mes. Se requiere tarjeta para activar.",
       postLenderQ: "¿Buscas fondear un trato?", postLenderA: "→ Explorar Tratos", postBorrowerQ: "¿Ya tienes cuenta?", postBorrowerA: "→ Publicar un Trato"
     },
   },
@@ -145,7 +149,7 @@ landingNav: { lenders: "Para Prestamistas", borrowers: "Para Prestatarios", why:
 
   liveActivity: { eyebrow: "Actividad en vivo", title1: "El mercado monetario privado,", title2: "en tiempo real.", desc: "Cada solicitud de préstamo, cada trato activo, cada transacción cerrada — rastreada en PML.", stats: { requested: { label: "Préstamos Solicitados", value: "47", desc: "Solicitudes de préstamo activas en el mercado", live: "EN VIVO" }, current: { label: "Préstamos Actuales", value: "312", desc: "Préstamos siendo administrados activamente", metric: "$48.2M total pendiente" }, closed: { label: "Préstamos Cerrados", value: "1,204", desc: "Total de tratos completados en PML", metric: "$187.4M total fondeado ✓" } }, map: { title: "Actividad de Tratos — Estados Unidos", legendRequested: "Solicitado", legendCurrent: "Actual", legendClosed: "Cerrado" } },
 
-  comingSoon: { eyebrow: "Próximamente", title1: "El Mercado de ", title2: "Dinero Privado.", desc: "Donde los prestatarios con tratos se conectan directamente con prestamistas que tienen capital listo para desplegar. Dentro de PML, los prestatarios pueden generar un pitch deck, crear una carta de compromiso y obtener fondeo — todo en un solo lugar.", card1: { eyebrow: "Para Prestamistas", title: "Explora Prestatarios Buscando Capital", desc: "Ve un feed en vivo de prestatarios buscando fondos activamente. Revisa el perfil PML de cada prestatario — historial de préstamos, pagos a tiempo, total pedido — antes de comprometer un solo dólar.", points: [ "Explora solicitudes de préstamo activas con detalles completos", "Revisa la Calificación PML + perfil completo antes de comprometerte", "Envía hojas de términos directamente dentro de la plataforma", "Construye tu perfil de prestamista — tratos fondeados, capital desplegado, tiempo de respuesta, calificación" ] }, card2: { eyebrow: "Perfiles PML", title: "Ambas Partes Construyen Credibilidad.", desc: "Prestatarios y prestamistas ganan un perfil público de PML basado en su historial real dentro de la plataforma.", borrowerLabel: "Perfil del Prestatario", borrowerStats: [ { label: "Préstamos Totales", value: "14" }, { label: "Tasa de Pago a Tiempo", value: "97%" }, { label: "Total Pedido", value: "$2.4M" }, { label: "Calificación PML", value: "A+" } ], lenderLabel: "Perfil del Prestamista", lenderStats: [ { label: "Tratos Fondeados", value: "31" }, { label: "Total de Capital Desplegado", value: "$4.1M" }, { label: "Tiempo Prom. de Respuesta", value: "< 24hrs" }, { label: "Calificación PML", value: "A+" } ] } },
+  comingSoon: { eyebrow: "Próximamente", title1: "El Mercado de ", title2: "Dinero Privado.", desc: "Donde los prestatarios con tratos se conectan directamente con prestamistas que tienen capital listo para desplegar. Dentro de PML, los prestatarios pueden generar un pitch deck, crear una carta de compromiso y obtener fondeo — todo en un solo lugar.", card1: { eyebrow: "Para Prestamistas", title: "Explora Prestatarios Buscando Capital", desc: "Ve un feed en vivo de prestatarios buscando fondos activamente. Revisa el perfil PML de cada prestatario — historial de préstamos, pagos a tiempo, total pedido — antes de comprometer un solo dólar.", points: [ "Explora solicitudes de préstamo activas con detalles completos", "Revisa la Calificación PML + perfil completo antes de comprometerte", "Haz ofertas directamente dentro de la plataforma", "Construye tu perfil de prestamista — tratos fondeados, capital desplegado, tiempo de respuesta, calificación" ] }, card2: { eyebrow: "Perfiles PML", title: "Ambas Partes Construyen Credibilidad.", desc: "Prestatarios y prestamistas ganan un perfil público de PML basado en su historial real dentro de la plataforma.", borrowerLabel: "Perfil del Prestatario", borrowerStats: [ { label: "Préstamos Totales", value: "14" }, { label: "Tasa de Pago a Tiempo", value: "97%" }, { label: "Total Pedido", value: "$2.4M" }, { label: "Calificación PML", value: "A+" } ], lenderLabel: "Perfil del Prestamista", lenderStats: [ { label: "Tratos Fondeados", value: "31" }, { label: "Total de Capital Desplegado", value: "$4.1M" }, { label: "Tiempo Prom. de Respuesta", value: "< 24hrs" }, { label: "Calificación PML", value: "A+" } ] } },
 
   featuresGrid: { eyebrow: "Qué obtienes", title: "Todo para gestionar préstamos privados limpiamente.", items: [ { label: "01 — PRESTATARIO", title: "Todos los préstamos en un solo lugar", desc: "Cada préstamo privado, cada propiedad, cada saldo — un solo panel. Se acabó el buscar entre correos y hojas de cálculo." }, { label: "02 — PRESTATARIO", title: "Estados de cuenta de liquidación al instante", desc: "Genera una liquidación exacta al día en segundos. Envíala directo a la compañía de títulos. Sin esperar a tu prestamista." }, { label: "03 — PRESTATARIO", title: "Generador de propuestas (Pitch Deck)", desc: "Llena los datos de tu trato dentro de PML y genera al instante una propuesta profesional para enviar a los prestamistas — detalles de la propiedad, solicitud, términos y finanzas formateados automáticamente." }, { label: "04 — PRESTAMISTA", title: "Rastreo de pagos", desc: "Sabe exactamente quién pagó, cuánto y cuándo. Cada prestatario. Cada préstamo. Siempre al día." }, { label: "05 — PRESTAMISTA", title: "Rastreo de intereses para contadores", desc: "División de capital vs interés en cada pago — limpio, exportable y listo para tu contador o CPA." }, { label: "06 — AMBOS", title: "Mismos números, ambas partes", desc: "Prestatario y prestamista inician sesión y ven los mismos datos en vivo. Sin disputas. Sin sorpresas en el cierre. Nunca." } ] },
 
@@ -161,7 +165,7 @@ landingNav: { lenders: "Para Prestamistas", borrowers: "Para Prestatarios", why:
 
   security: { eyebrow: "Seguridad", title: "Aquí se mueve dinero de terceros. El acceso se trata así.", items: [ { title: "Verificación en dos pasos obligatoria", body: "Para prestamistas no es opcional: son quienes controlan a dónde va el dinero.", }, { title: "Permisos por préstamo, no por rol global", body: "Cada consulta se filtra por tu participación en ese préstamo. No hay rol que abra todo.", }, { title: "Nunca guardamos números de cuenta", body: "Stripe guarda el método de pago. Nosotros guardamos su identificador y los últimos cuatro dígitos.", }, { title: "Bitácora de los eventos que importan", body: "Cambios de términos, aceptaciones, aprobación de payoff, cambio de cuenta bancaria y descarga de documentos quedan registrados.", }, { title: "Aviso ante cualquier cambio bancario", body: "Se notifica a las dos partes. Es el vector de fraude clásico en servicing y se trata como tal.", }, { title: "Documentos privados por préstamo", body: "Pagaré, deed of trust y settlement statement se sirven con enlace de vigencia corta, nunca con URL pública.", }, ], },
 
-  footer: { tagline: "Servicing de préstamos privados con garantía inmobiliaria.", entity: "Subsidiaria de Dueño a Dueño LLC", links: [ { href: "#", label: "Términos de servicio" }, { href: "/aviso-de-privacidad", label: "Aviso de privacidad" }, ], linksNote: "Términos de servicio: [PENDIENTE DE REDACCIÓN]", rights: "Todos los derechos reservados.", },
+  footer: { tagline: "Servicing de préstamos privados con garantía inmobiliaria.", entity: "Subsidiaria de Dueño a Dueño LLC", links: [ { href: "/terms", label: "Términos de servicio" }, { href: "/aviso-de-privacidad", label: "Aviso de privacidad" }, ], linksNote: "", rights: "Todos los derechos reservados.", },
 
   whyPml: {
       hero: {
@@ -217,7 +221,7 @@ landingNav: { lenders: "Para Prestamistas", borrowers: "Para Prestatarios", why:
           author: "PayMyLoan.ai — Construido para Main Street, no Wall Street"
         },
         cta: {
-          title: "Los prestamistas usan PML gratis siempre.",
+          title: "Los prestamistas no tienen costo mensual actual.",
           subtitle: "Sin tarifas mensuales. Sin costos ocultos. Solo retornos y una plataforma que trabaja tan duro como tú.",
           btnGhost: "Explorar tratos",
           btnPrimary: "Crear cuenta gratis →"
@@ -238,7 +242,7 @@ landingNav: { lenders: "Para Prestamistas", borrowers: "Para Prestatarios", why:
           },
           {
             title: "Los prestamistas compiten. Tú eliges.",
-            desc: "Publica una vez y deja que el mercado trabaje. Prestamistas privados verificados ven tu trato y envían hojas de términos. Compara, negocia y acepta sin intermediarios.",
+            desc: "Publica una vez y deja que el mercado trabaje. Prestamistas privados verificados ven tu trato y envían ofertas. Compara, negocia y acepta sin intermediarios.",
             points: ["Ve todas las ofertas lado a lado (tasa, puntos, plazo)", "Contraoferta directamente en la plataforma", "Sin tarifas de brokers ni intermediarios", "Las primeras ofertas suelen llegar en 24–72 horas"]
           },
           {
@@ -312,7 +316,7 @@ landingNav: { lenders: "Para Prestamistas", borrowers: "Para Prestatarios", why:
           title: "Sobre PayMyLoan",
           items: [
             { q: "¿Qué es PayMyLoan y quién lo construyó?", a: "PayMyLoan fue construido por un inversor inmobiliario que ha pedido prestado aproximadamente $100 millones a prestamistas privados en 15,000 cierres. Tras ver a cada uno de esos prestamistas administrar sus préstamos en hojas de cálculo —sin software, sin automatización, sin un proceso estandarizado— construimos la infraestructura que debieron haber tenido desde el principio.<br><br>PayMyLoan no es un fondo. No retenemos tu dinero. Somos el sistema operativo entre prestatarios y prestamistas." },
-            { q: "¿PayMyLoan retiene o toca mi dinero?", a: "No. PayMyLoan es una plataforma, no un fondo ni un custodio. Transfieres tu capital directamente a la compañía de títulos al cierre. Los pagos mensuales se debitan por ACH directamente desde la cuenta del prestatario a la tuya. PML nunca retiene tu capital.<br><br><strong>El único dinero que recauda PML</strong> son las tarifas de la plataforma cobradas a los prestatarios (suscripción + tarifa de conexión en la hoja de liquidación). Tu capital va directo." },
+            { q: "¿PayMyLoan retiene o toca mi dinero?", a: "No. PayMyLoan es una plataforma, no un fondo ni un custodio. Transfieres tu capital directamente a la compañía de títulos al cierre. Los pagos mensuales se debitan por ACH directamente desde la cuenta del prestatario a la tuya. PML nunca retiene tu capital.<br><br><strong>El único dinero que recauda PML</strong> son las tarifas de la plataforma cobradas a los prestatarios (suscripción y las tarifas del Acuerdo de tarifas y de los Términos). Tu capital va directo." },
             { q: "¿Es PayMyLoan un prestamista o broker con licencia?", a: "PayMyLoan es una plataforma tecnológica que facilita conexiones entre prestamistas privados y prestatarios. No somos un broker hipotecario, prestamista con licencia, ni agente de valores. Todas las decisiones de préstamo se toman directamente entre el prestamista y el prestatario. Debes consultar a un abogado con licencia en tu estado antes de otorgar préstamos privados si tienes dudas sobre los requisitos legales." }
           ]
         },
@@ -338,13 +342,13 @@ landingNav: { lenders: "Para Prestamistas", borrowers: "Para Prestatarios", why:
           items: [
             { q: "¿Cómo funciona el ACH — cuándo llega el dinero a mi cuenta?", a: "Los pagos mensuales de intereses se debitan de la cuenta bancaria del prestatario el día 1 de cada mes a través de Stripe ACH Debit + verificación bancaria de Plaid. La liquidación en tu cuenta generalmente toma 2–3 días hábiles.<br><br>El <strong>período inicial (stub period)</strong> (el mes parcial desde la fecha de cierre hasta fin de mes) se cobra en la hoja de liquidación al cierre en efectivo — no vía ACH. Tu primer débito ACH es el día 1 del mes siguiente al mes de cierre.<br><br>Ejemplo: Cierre el 15 de Septiembre → primer ACH el 1 de Noviembre." },
             { q: "¿Cómo funcionan las liquidaciones (payoffs)?", a: "Cuando un prestatario solicita una liquidación, PML genera una carta de liquidación automáticamente utilizando la tasa de interés original del contrato (no una tasa de penalización). Recibirás:<ul><li>Monto de liquidación válido hasta una fecha específica</li><li>Monto por día (per diem) para días adicionales</li><li>Carta de liquidación en PDF firmada</li><li>Alerta SMS inmediata</li></ul><br><strong>Protección contra fraude de transferencias:</strong> Las instrucciones completas de transferencia nunca se envían por correo electrónico. La carta de liquidación muestra solo los últimos 4 dígitos de tu cuenta. Prestatarios y compañías de títulos deben llamarte directamente para recibir los detalles completos.", highlight: "Siempre verifica los cambios en las instrucciones de transferencia llamando — nunca te bases solo en un correo electrónico." },
-            { q: "¿Cuáles son las tarifas? ¿Me cobran algo como prestamista?", a: "<strong>Los prestamistas no pagan nada. Nunca.</strong><br><br>PML cobra a los prestatarios:<ul><li>Suscripción de {subPrice}/mes (comienza al publicar un trato)</li><li>Tarifa única de verificación de identidad de {verifyFee}</li><li>10% del interés mensual — solo cuando PML conectó el trato</li><li>1% de tarifa de conexión al prestamista — cobrada al cierre en la hoja de liquidación cuando PML conectó el trato</li></ul><br>Tratos por invitación directa (tú invitaste al prestatario o ellos a ti) — tanto el 10% del interés mensual como el 1% de conexión son condonados para el prestatario." }
+            { q: "¿Cuáles son las tarifas? ¿Me cobran algo como prestamista?", a: "<strong>Los prestamistas no tienen costo mensual actual.</strong><br><br>PML cobra a los prestatarios:<ul><li>$1/mes hasta tu primer pitch de préstamo, luego {subPrice}/mes (se requiere tarjeta; cancela cuando quieras antes de tu fecha de cobro)</li><li>Tarifa única de {verifyFee} por el reporte de perfil del prestatario</li><li>10% del interés mensual — solo cuando PML conectó el trato</li></ul><br>Tratos por invitación directa (tú invitaste al prestatario o ellos a ti) — el 10% del interés mensual es condonado para el prestatario." }
           ]
         }
       ],
       cta: { 
         title: "¿Listo para poner tu capital a trabajar?", 
-        sub: "Las cuentas de prestamista siempre son gratis. Explora tratos en menos de 2 minutos.", 
+        sub: "Las cuentas de prestamista no tienen costo mensual actual. Explora tratos en menos de 2 minutos.", 
         btn: "Crear cuenta gratis de prestamista" 
       }
     },
@@ -354,7 +358,7 @@ landingNav: { lenders: "Para Prestamistas", borrowers: "Para Prestatarios", why:
         title1: "Despliega tu capital ",
         title2: "más rápido.",
         body: "Obtén la checklist de 7 puntos que todo prestamista privado debe revisar antes de transferir fondos — además de un curso de 5 correos sobre cómo construir un sistema que proteja tu capital y lo mantenga trabajando.",
-        proofs: ["Gratis. Sin tarjeta de crédito.", "PML siempre es gratis para prestamistas", "Cancela tu suscripción en cualquier momento"]
+        proofs: ["Sin tarjeta para prestamistas.", "Los prestamistas no tienen costo mensual actual", "Cancela tu suscripción en cualquier momento"]
       },
       form: {
         title: "Obtén la checklist",
@@ -479,9 +483,9 @@ landingNav: { lenders: "Para Prestamistas", borrowers: "Para Prestatarios", why:
                 feeTitle: "Cómo funcionan las tarifas para tratos invitados",
                 feeBody1: "Cuando traes a tu propio prestatario, ",
                 feeBody1Highlight: "PML no hizo la conexión",
-                feeBody1Cont: " — por lo que la tarifa de conexión no aplica.",
+                feeBody1Cont: " — por lo que no se aplica la participación de PML en el interés mensual.",
                 feeBody2Highlight: "Qué sigue aplicando:",
-                feeBody2Cont: " El prestatario paga su suscripción de {subPrice}/mes. Eso es todo. Sin tarifa de conexión del 1%. Sin el 10% del interés mensual.",
+                feeBody2Cont: " El prestatario paga su suscripción de {subPrice}/mes. Eso es todo. Sin el 10% del interés mensual.",
                 feeBody3Highlight: "El trato se etiqueta",
                 borrowerReceivesTitle: "Lo que recibe tu prestatario",
                 borrowerReceivesBody: "Un correo de PayMyLoan.ai:\n\nAsunto: John Smith está esperando para fondear tu siguiente trato\n\n\"Hola — John Smith, un prestamista privado en PayMyLoan, tiene un trato reservado para ti. Publica tu propiedad en menos de 10 minutos y John podrá fondearla sin competir con nadie más.\"\n\nCTA: Publicar mi trato → dirige a una página de registro compartida etiquetada previamente a la cuenta de John."
@@ -502,8 +506,8 @@ landingNav: { lenders: "Para Prestamistas", borrowers: "Para Prestatarios", why:
                 removeBtn: "Eliminar",
                 feeTitle: "Traer a tu prestamista ahorra dinero",
                 feeBody1: "Dado que PML no hace la presentación, ",
-                feeBody1Highlight: "no se aplica la tarifa de conexión",
-                feeBody1Cont: ". Pagas solamente la suscripción de {subPrice}/mes. El 10% del interés mensual y la tarifa de conexión al prestamista del 1% son condonados para tratos invitados.",
+                feeBody1Highlight: "no se aplica participación en el interés mensual",
+                feeBody1Cont: ". Pagas solamente la suscripción de {subPrice}/mes. El 10% del interés mensual es condonado para tratos invitados.",
                 lenderReceivesTitle: "Lo que recibe tu prestamista",
                 lenderReceivesBody: "Un correo de PayMyLoan.ai:\n\nAsunto: Marcus Johnson tiene un trato listo para ti\n\n\"Hola — Marcus Johnson, un prestatario que conoces, ha publicado un trato en PayMyLoan y quiere que lo fondees. Puedes revisar todo el trato, hacer una oferta y cerrar — todo en un solo lugar.\"\n\nCTA: Ver el trato de Marcus → el prestamista aterriza directo en la tarjeta del trato, etiquetado a la cuenta de Marcus.",
                 noFundTitle: "¿Qué pasa si el prestamista no fondea?",
@@ -537,8 +541,8 @@ landingNav: { lenders: "Para Prestamistas", borrowers: "Para Prestatarios", why:
                 headers: ["Tarifa", "Mercado PML", "PML los conectó", "Invitación Directa", "Ya se conocían", "Notas"],
                 rows: [
                   { fee: "Suscripción de {subPrice}/mes", match: "Sí", invite: "Sí", notes: "Siempre — el prestatario paga la infraestructura de cualquier modo" },
-                  { fee: "Verificación de identidad {verifyFee}", match: "Si el prestamista la requiere", invite: "Si el prestamista la requiere", notes: "El prestamista decide requerirla — es su elección en ambos flujos" },
-                  { fee: "Tarifa de conexión al prestamista (1%)", match: "Sí — al cierre", invite: "Condonada", notes: "PML sólo gana esto cuando nosotros hacemos la introducción" },
+                  { fee: "Reporte de perfil del prestatario {verifyFee}", match: "Si el prestamista la requiere", invite: "Si el prestamista la requiere", notes: "El prestamista decide requerirla — es su elección en ambos flujos" },
+                  // TODO(v1.14): se quitó la fila de la tarifa de conexión del 1% (ya no hay closing fee). Texto de la tarifa de plataforma ($999) pendiente de Bossman / Brenda.
                   { fee: "10% del interés mensual", match: "Sí — mensual", invite: "Condonada", notes: "Misma lógica — sin matchmaking, no hay tarifa de matchmaking" }
                 ],
                 specTitle: "Especificación para Desarrolladores — Etiqueta de Origen del Trato",
@@ -590,7 +594,7 @@ landingNav: { lenders: "Para Prestamistas", borrowers: "Para Prestatarios", why:
                 extFeeBox: {
                   sectionTitle: "Tarifas de extensión — pagaderas al cierre de la extensión",
                   title: "Desglose de tarifas",
-                  pmlFee: "Tarifa de plataforma PML (1% del saldo del préstamo)",
+                  pmlFee: "Tarifa de plataforma PML ({extFeePercent}% del saldo del préstamo)",
                   pmlFeeNote: "Cobrada vía estado de liquidación al cierre de la extensión",
                   lenderFee: "Tarifa de extensión del prestamista (fijada por él)",
                   lenderFeeNote: "1 pt sugerido · negociado con prestamista · pagado al cierre de la ext.",
@@ -598,12 +602,12 @@ landingNav: { lenders: "Para Prestamistas", borrowers: "Para Prestatarios", why:
                   achFeeNote: "Pagada por el prestatario",
                   totalLabel: "Total estimado de tarifas al cierre de extensión"
                 },
-                feeNoteBox: "Todas las tarifas de extensión son pagadas por el prestatario. La tarifa del 1% de PML se cobra a través del estado de liquidación al cierre de la extensión — mismo proceso que el préstamo original. Las tarifas de extensión del prestamista son fijadas por el prestamista y pueden variar. Los montos finales se confirman cuando el prestamista aprueba la extensión.",
+                feeNoteBox: "Todas las tarifas de extensión son pagadas por el prestatario. La tarifa del {extFeePercent}% de PML se cobra a través del estado de liquidación al cierre de la extensión — mismo proceso que el préstamo original. Las tarifas de extensión del prestamista son fijadas por el prestamista y pueden variar. Los montos finales se confirman cuando el prestamista aprueba la extensión.",
                 esign: {
                   title: "Autorización + firma electrónica requerida",
                   checks: [
                     "Solicito una extensión de 12 meses de mi préstamo a la misma tasa (11.5%), mismo pago mensual ($1,104.17), y mismos términos que el acuerdo original.",
-                    "Autorizo a PayMyLoan, LLC a cobrar la tarifa de plataforma PML de $1,150.00 vía ACH automáticamente tras la aprobación del prestamista — no se requiere ninguna acción adicional de mi parte.",
+                    "Autorizo a PayMyLoan, LLC a cobrar la tarifa de plataforma PML del {extFeePercent}% del saldo pendiente vía ACH automáticamente tras la aprobación del prestamista — no se requiere ninguna acción adicional de mi parte.",
                     "Entiendo que la tarifa de extensión del prestamista de $1,150.00 (1 pt) y la tarifa ACH de $25.00 también se cobrarán al cierre de la extensión vía estado de liquidación o ACH según aplique.",
                     "Entiendo que una vez que el prestamista apruebe esta solicitud, se generará automáticamente un nuevo calendario de pagos de 12 meses a partir de la nueva fecha de vencimiento del 22 de Septiembre de 2028.",
                     "Acepto que la falta de pago bajo el plazo extendido será registrada en mi score de prestatario de PML."

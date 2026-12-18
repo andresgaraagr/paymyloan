@@ -68,7 +68,7 @@ export default function NotificationBell() {
             <button
               key={n.id}
               onClick={() => abrir(n)}
-              className="block w-full cursor-pointer rounded border-none bg-transparent p-2 text-left hover:bg-[#f6f9fc]"
+              className="block w-full cursor-pointer rounded border-none bg-transparent p-2 text-left hover:bg-bg"
             >
               <div className={`text-[12px] font-bold ${n.isRead ? "text-ink" : "text-accent"}`}>{n.title}</div>
               <div className="line-clamp-2 text-[11px] text-ink-3">{n.body}</div>

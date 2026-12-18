@@ -6,9 +6,9 @@ import { useSite } from "../layout/SiteShell";
 const CARD_COLORS = [
   { text: "text-accent", border: "border-t-accent" },
   { text: "text-amber", border: "border-t-amber" },
-  { text: "text-purple-500", border: "border-t-purple-500" },
-  { text: "text-green-600", border: "border-t-green-600" },
-  { text: "text-red-500", border: "border-t-red-500" },
+  { text: "text-brand-purple", border: "border-t-brand-purple" },
+  { text: "text-success", border: "border-t-success" },
+  { text: "text-crit", border: "border-t-crit" },
   { text: "text-cyan-600", border: "border-t-cyan-600" },
 ];
 

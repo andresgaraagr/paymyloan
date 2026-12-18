@@ -18,6 +18,7 @@ export function PaymentsTable({ dict, upcoming, recent }: { dict: any, upcoming:
       <div className="p-5">
         <h3 className="eyebrow text-ink-3 mb-4">{isEs ? "Proximos" : "Upcoming"}</h3>
         <div className="flex flex-col gap-4">
+          {upcoming.length === 0 && <p className="text-sm text-ink-3">{dict.dashboardBorrower.paymentsEmpty}</p>}
           {upcoming.map((payment, i) => (
             <div key={i} className="flex items-center justify-between border-b border-rule pb-4 last:border-0 last:pb-0">
               <div className="flex items-center gap-3">
@@ -42,6 +43,7 @@ export function PaymentsTable({ dict, upcoming, recent }: { dict: any, upcoming:
       <div className="p-5 bg-surface-2 border-t border-rule rounded-b-xl">
         <h3 className="eyebrow text-ink-3 mb-4">{isEs ? "Pagos Recientes" : "Recent Payments"}</h3>
         <div className="flex flex-col gap-4">
+          {recent.length === 0 && <p className="text-sm text-ink-3">{dict.dashboardBorrower.paymentsEmpty}</p>}
           {recent.map((payment, i) => (
             <div key={i} className="flex items-center justify-between">
               <div className="flex items-center gap-3">

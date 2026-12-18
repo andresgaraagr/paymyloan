@@ -3,11 +3,13 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertCircle, CheckCircle2, Check } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 import SiteShell, { useSite } from "@/app/components/layout/SiteShell";
 import { StatusPill } from "@/app/components/ui";
-
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
+import { notify } from "@/app/components/ambos/Toast";
+import TwoFactorSetupModal from "@/app/components/dashboards/settings/TwoFactorSetupModal";
+import { api } from "@/app/lib/apiFetch";
+import { API_ROUTES } from "@/app/lib/endpoints";
 
 function OnboardingContent() {
   const { t, appMode } = useSite();
@@ -20,32 +22,43 @@ function OnboardingContent() {
     name: "",
     roleLabel: appMode === "borrower" ? "Borrower" : "Lender",
     email: "",
-    phone: ""
+    phone: "",
+    twoFa: false,
   });
+  const [entityStatus, setEntityStatus] = useState<string | null>(null);
+  const [setup2fa, setSetup2fa] = useState(false);
 
   useEffect(() => {
-    async function fetchMe() {
+    let cancelled = false;
+    (async () => {
       try {
-        const token = localStorage.getItem("accessToken") || "";
-        const res = await fetch(`${BASE_URL}/api/auth/me`, {
-          headers: { Authorization: `Bearer ${token}` }
+        const me = await api<{ user: { name: string; role: string; email: string; phone: string | null; isTwoFactorEnabled: boolean }; roles?: string[]; lenderProfile?: { lenderCompanies?: { id: string }[] } }>(API_ROUTES.auth.me);
+        if (cancelled) return;
+        const u = me.user;
+        setUser({
+          name: u.name,
+          roleLabel: u.role,
+          email: u.email,
+          phone: u.phone || "",
+          twoFa: !!u.isTwoFactorEnabled,
         });
-        const json = await res.json();
-        if (json.success && json.data?.user) {
-          const u = json.data.user;
-          setUser({
-            name: u.name,
-            roleLabel: u.role,
-            email: u.email,
-            phone: u.phone || ""
-          });
+        const lender = u.role === "LENDER" || appMode === "lender";
+        if (lender) {
+          const companyId = me.lenderProfile?.lenderCompanies?.[0]?.id;
+          if (companyId) {
+            const v = await api<{ status?: string } | null>(API_ROUTES.lenders.meCompanyVerification(companyId));
+            if (!cancelled) setEntityStatus(v?.status ?? null);
+          }
+        } else {
+          const v = await api<{ status?: string } | null>(API_ROUTES.borrowers.meVerification);
+          if (!cancelled) setEntityStatus(v?.status ?? null);
         }
       } catch (err) {
         console.error("Error fetching user data", err);
       }
-    }
-    fetchMe();
-  }, []);
+    })();
+    return () => { cancelled = true; };
+  }, [appMode]);
 
   // Textos de carga/vacio desde el diccionario para que sigan el idioma elegido.
   const loaded = user.email !== "";
@@ -136,27 +149,32 @@ function OnboardingContent() {
               <MethodRow 
                 title={o.verification.govId}
                 desc={o.verification.govIdDesc}
-                badge={<StatusPill status="success" label={o.badges.moreSecure} />}
+                badge={<StatusPill status="default" label={o.badges.notVerified} />}
                 actionLabel={o.actions.upload}
+                onAction={() => notify("warning", t.messages.comingSoon)}
               />
               <MethodRow 
                 title={o.verification.authApp}
                 desc={o.verification.authAppDesc}
-                badge={<StatusPill status="success" label={o.badges.moreSecure} />}
+                badge={<StatusPill status={user.twoFa ? "success" : "default"} label={user.twoFa ? o.badges.verified : o.badges.notVerified} />}
                 actionLabel={o.actions.add}
+                onAction={() => setSetup2fa(true)}
               />
               <MethodRow 
                 title={o.verification.phoneSms}
-                desc={<div className="mt-1 flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-green-500" /> <span className="rounded bg-surface-2 px-2 py-0.5 font-mono text-ink">{phoneText}</span></div>}
-                badge={<StatusPill status="warning" label={o.badges.lessSecure} />}
+                desc={<span className="rounded bg-surface-2 px-2 py-0.5 font-mono text-ink">{phoneText}</span>}
+                badge={<StatusPill status="default" label={o.badges.notVerified} />}
                 actionLabel={o.actions.update}
                 secondary
+                onAction={() => notify("warning", t.messages.comingSoon)}
               />
               <MethodRow 
                 title={o.verification.entityDocs}
                 desc={o.verification.entityDocsDesc}
+                badge={<StatusPill status={entityStatus === "APPROVED" ? "success" : "warning"} label={entityStatus === "APPROVED" ? o.badges.verified : entityStatus === "PENDING" ? o.badges.pending : o.badges.notVerified} />}
                 actionLabel={o.actions.upload}
                 isLast
+                onAction={() => notify("warning", t.messages.comingSoon)}
               />
             </div>
           )}
@@ -166,22 +184,26 @@ function OnboardingContent() {
             <div className="flex animate-in fade-in flex-col gap-0 duration-300">
               <MethodRow 
                 title={o.contact.email}
-                desc={<div className="mt-1 flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-green-500" /> <span className="text-ink">{emailText}</span></div>}
-                badge={<StatusPill status="success" label={o.badges.verified} />}
+                desc={<span className="text-ink">{emailText}</span>}
+                badge={<StatusPill status="default" label={o.badges.notVerified} />}
                 actionLabel={o.actions.update}
                 secondary
+                onAction={() => notify("warning", t.messages.comingSoon)}
               />
               <MethodRow 
                 title={o.contact.phone}
-                desc={<div className="mt-1 flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-green-500" /> <span className="rounded bg-surface-2 px-2 py-0.5 font-mono text-ink">{phoneText}</span></div>}
+                desc={<span className="rounded bg-surface-2 px-2 py-0.5 font-mono text-ink">{phoneText}</span>}
+                badge={<StatusPill status="default" label={user.phone ? o.badges.pending : o.badges.notVerified} />}
                 actionLabel={o.actions.update}
                 secondary
+                onAction={() => notify("warning", t.messages.comingSoon)}
               />
               <MethodRow 
                 title={o.contact.mailing}
                 desc={o.contact.mailingDesc}
                 actionLabel={o.actions.add}
                 isLast
+                onAction={() => notify("warning", t.messages.comingSoon)}
               />
             </div>
           )}
@@ -193,16 +215,19 @@ function OnboardingContent() {
                 title={o.banking.bankAcc}
                 desc={o.banking.bankAccDesc}
                 actionLabel={o.actions.connect}
+                onAction={() => notify("warning", t.messages.comingSoon)}
               />
               <MethodRow 
                 title={o.banking.wireInst}
                 desc={o.banking.wireInstDesc}
                 actionLabel={o.actions.add}
                 isLast
+                onAction={() => notify("warning", t.messages.comingSoon)}
               />
             </div>
           )}
 
+          <TwoFactorSetupModal isOpen={setup2fa} onClose={() => setSetup2fa(false)} onSuccess={() => { setSetup2fa(false); setUser((u) => ({ ...u, twoFa: true })); }} />
           <button 
             onClick={handleComplete}
             className="mt-8 w-full rounded-lg bg-accent px-5 py-3.5 text-[15px] font-bold text-accent-ink shadow-md transition-all hover:translate-y-[-1px] hover:bg-blue-700 hover:shadow-[0_4px_14px_rgba(37,99,235,0.3)]"
@@ -231,7 +256,8 @@ function MethodRow({
   badge, 
   actionLabel, 
   secondary = false,
-  isLast = false 
+  isLast = false,
+  onAction,
 }: { 
   title: string; 
   desc: React.ReactNode; 
@@ -239,6 +265,7 @@ function MethodRow({
   actionLabel: string; 
   secondary?: boolean;
   isLast?: boolean;
+  onAction?: () => void;
 }) {
   return (
     <div className={`flex items-start gap-3 py-4 ${!isLast ? 'border-b border-rule' : ''}`}>
@@ -250,6 +277,8 @@ function MethodRow({
         <div className="text-[13px] leading-relaxed text-ink-3">{desc}</div>
       </div>
       <button 
+        type="button"
+        onClick={onAction}
         className={`mt-0.5 shrink-0 whitespace-nowrap rounded-md border px-3.5 py-1.5 text-[13px] font-medium transition-colors ${
           secondary 
             ? "border-rule-strong bg-surface text-ink-2 hover:border-ink hover:text-ink" 

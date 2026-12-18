@@ -90,9 +90,9 @@ function ProfileContent() {
 
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 mb-14">
           <MetricCard label={pr.stats.rating} value={ratingGrade} accent />
-          <MetricCard label={pr.stats.totalLoans} value={totalDeals.toString()} />
-          <MetricCard label={pr.stats.onTime} value={profileData.average ? `${(profileData.average / 5 * 100).toFixed(0)}%` : "N/D"} />
-          <MetricCard label={pr.stats.totalVolume} value="Verificado" />
+          <MetricCard label={pr.stats.totalLoans} value="—" />
+          <MetricCard label={pr.stats.onTime} value="—" />
+          <MetricCard label={pr.stats.totalVolume} value="—" />
         </div>
 
         <section>

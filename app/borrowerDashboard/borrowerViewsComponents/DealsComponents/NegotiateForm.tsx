@@ -18,7 +18,7 @@ interface Props {
   onSent: () => void;
 }
 
-const field = "w-full rounded-[6px] border border-rule bg-white px-[10px] py-[7px] text-[13px] text-ink outline-none focus:border-accent";
+const field = "w-full rounded-[6px] border border-rule bg-surface px-[10px] py-[7px] text-[13px] text-ink outline-none focus:border-accent";
 const label = "flex flex-col gap-1 text-[10px] font-[700] uppercase tracking-[0.5px] text-ink-3";
 
 // El Deudor indica las condiciones que estaría dispuesto a aceptar.
@@ -84,7 +84,7 @@ export default function NegotiateForm({ dealId, quote, onCancel, onSent }: Props
       </label>
       {error && <p role="alert" className="m-0 text-[12px] text-crit">{error}</p>}
       <div className="flex gap-2">
-        <button type="button" onClick={onCancel} className="flex-1 rounded-[6px] border border-rule bg-white py-[8px] text-[12px] font-[700] text-ink-2">
+        <button type="button" onClick={onCancel} className="flex-1 rounded-[6px] border border-rule bg-surface py-[8px] text-[12px] font-[700] text-ink-2">
           {n.cancel}
         </button>
         <button type="submit" disabled={sending} className="flex-1 rounded-[6px] bg-accent py-[8px] text-[12px] font-[700] text-white disabled:opacity-50">

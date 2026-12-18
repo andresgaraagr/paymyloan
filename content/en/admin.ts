@@ -9,7 +9,7 @@ export const admin: typeof Es = {
       activeDeals: "Active deals",
       totalFunded: "Total funded",
       mrr: "MRR",
-      pendingVerif: "Pending verif.",
+      pendingVerif: "Pending reports",
       latePayments: "Late payments",
       thisWeek: "+{n} this week",
       allTime: "All time",
@@ -58,7 +58,11 @@ export const admin: typeof Es = {
         { text: "— awaiting lender approval across {n} properties." }
       ]
     },
+    drawer: { tabLabel: "Open menu", openAria: "Open the navigation menu", closeAria: "Close the navigation menu", drawerTitle: "Menu", navAria: "Admin navigation" },
     nav: {
+      sectionPlatform: "Platform",
+      sectionBusiness: "Business",
+      sectionSystem: "System",
       overview: "Overview",
       allDeals: "All Deals",
       lenders: "Lenders",
@@ -66,7 +70,8 @@ export const admin: typeof Es = {
       revenue: "Revenue",
       payments: "Payment Center",
       affiliates: "Affiliates",
-      verifications: "Verifications",
+      verifications: "Borrower profile reports",
+      rehabValidation: "Rehab validation",
       promoCodes: "Promo Codes",
       catalog: "Catalog",
       auditLogs: "Audit Logs",
@@ -78,7 +83,8 @@ export const admin: typeof Es = {
       borrowers: { title: "Borrowers", subtitle: "Client directory and verification status." },
       revenue: { title: "Revenue", subtitle: "Billing metrics and payouts." },
       affiliates: { title: "Affiliates", subtitle: "Referral management and affiliate payouts." },
-      verifications: { title: "Verifications", subtitle: "Pending identity and entity requests.", statuses: { PENDING: "Pending", APPROVED: "Approved", REJECTED: "Rejected" }, table: { entity: "Entity", type: "Type", role: "Role", submittedBy: "Submitted by", date: "Date", actions: "Actions" }, approve: "Approve", reject: "Reject", approveConfirm: "Approve the verification for {name}?", rejectPrompt: "Reason for rejecting {name} (the applicant will see it):", reasonLabel: "Reason:", alreadyReviewed: "Another admin already reviewed this request. The list was refreshed.", empty: "No requests in this status." },
+      rehabReview: { title: "Rehab cost validation", subtitle: "Published requests: confirm whether the estimated rehab cost is correct. It does not block the deal.", table: { property: "Property", borrower: "Borrower", rehab: "Rehab", documents: "Documents", result: "Validation" }, pending: "Not validated", correct: "Correct", incorrect: "Incorrect", viewDocs: "View documents", noDocs: "No documents", empty: "There are no published requests." },
+      verifications: { title: "Borrower profile reports", subtitle: "Pending identity and entity requests.", statuses: { PENDING: "Pending", APPROVED: "Approved", REJECTED: "Rejected" }, table: { entity: "Entity", type: "Type", role: "Role", submittedBy: "Submitted by", date: "Date", actions: "Actions" }, approve: "Approve", reject: "Reject", approveConfirm: "Approve the verification for {name}?", rejectPrompt: "Reason for rejecting {name} (the applicant will see it):", reasonLabel: "Reason:", alreadyReviewed: "Another admin already reviewed this request. The list was refreshed.", empty: "No requests in this status." },
       promoCodes: { title: "Promo Codes", subtitle: "Discount and coupon management." },
       catalog: { title: "Catalog", subtitle: "Manage products, subscriptions, and coupons." },
       auditLogs: { title: "Audit Logs", subtitle: "Complete history of system actions and events." },
@@ -100,11 +106,13 @@ export const admin: typeof Es = {
   catalog: {
     title: "Product catalog",
     createBtn: "Create product",
-    tabs: ["All products", "Features", "Coupons", "Promo codes", "Affiliate offers", "Pricing tables"],
-    filters: { all: "All", active: "Active", archived: "Archived", search: "Search products...", filterBtn: "1 filter" },
+    tabs: { allProducts: "All products", promoCodes: "Promo Codes" },
+    filters: { all: "All", active: "Active", archived: "Archived", search: "Search products..." },
     table: {
-      name: "Name", updated: "Updated", category: "Category", pricing: "Pricing", created: "Created", status: "Status"
+      name: "Name", updated: "Updated", category: "Category", pricing: "Pricing", affiliateCommission: "Affiliate commission", created: "Created", status: "Status"
     },
-    pagination: { showing: "1 - 8 of 8 results" }
+    yes: "Yes",
+    no: "No",
+    empty: { title: "No products yet", /* The product catalog isn't connected to the API yet. */ desc: "Products will appear here once the catalog is available." }
   },
 };

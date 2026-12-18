@@ -6,7 +6,7 @@ export function BorrowerCard({ dict, user, stats }: { dict: any, user: any, stat
       <div className="w-16 h-16 bg-brand-dark text-accent-ink rounded-full flex items-center justify-center text-xl font-bold mb-3">
         {user.initials}
       </div>
-      <h3 className="font-bold text-ink">{user.level || 'PML Rookie'}</h3>
+      <h3 className="font-bold text-ink">{user.name || "—"}</h3>
       <p className="text-sm text-ink-2 mb-6">
         {dict.profile?.nextLevelHint || 'Pay off your first loan on PML to move up.'}
       </p>
@@ -29,7 +29,7 @@ export function BorrowerCard({ dict, user, stats }: { dict: any, user: any, stat
         </div>
       </div>
       <p className="text-xs text-ink-3">
-        {dict.dealPage.borrower.memberSince} <br/>
+        {user.memberSince || "—"} <br/>
         {dict.dashboardBorrower.summaryCards.businessScore.title}: {stats.reportStatus}
       </p>
     </div>

@@ -154,9 +154,9 @@ function MarketplaceDetailContent() {
   const loanAmountForm = parseInt(loanRaw.replace(/[^0-9]/g, "")) || requestedNum;
   const rateForm = parseFloat(rateStr) || 12;
   const mr = rateForm / 100 / 12;
-  const monthlyPmt = Math.round(structure === "AMORTIZED" ? (loanAmountForm * mr) / (1 - Math.pow(1 + mr, -termMonths)) : loanAmountForm * mr);
+  const monthlyPmt = Math.round(structure === "AMORTIZED" ? (loanAmountForm * mr) / (1 - Math.pow(1 + mr, -termMonths)) : loanAmountForm * mr + loanAmountForm / termMonths);
   const pointsCost = Math.round(loanAmountForm * (pointsVal / 100));
-  const totalInterest = (monthlyPmt * termMonths) + pointsCost;
+  const totalInterest = (monthlyPmt * termMonths) - loanAmountForm + pointsCost;
 
   const isAddressHidden = !deal.property?.addressLine1;
   const displayAddress = deal.property?.addressLine1 || (isEs ? "Dirección oculta" : "Address shielded");
@@ -164,16 +164,11 @@ function MarketplaceDetailContent() {
   const borrowerName = deal.borrowerProfile?.user?.name || (isEs ? "Prestatario" : "Borrower");
 
   // Configuración del Mapa
-  const mapCenter: [number, number] = [deal.lat || 35.127, deal.lng || -89.977];
-  const subjectMarker = { lat: mapCenter[0], lng: mapCenter[1], address: displayAddress };
-  const salesMarkers = [
-    { lat: mapCenter[0] - 0.003, lng: mapCenter[1] - 0.001, address: 'Comp 1', price: formatCurrency(arvNum * 0.95) },
-    { lat: mapCenter[0] + 0.003, lng: mapCenter[1] + 0.002, address: 'Comp 2', price: formatCurrency(arvNum * 1.05) },
-    { lat: mapCenter[0] - 0.001, lng: mapCenter[1] + 0.005, address: 'Comp 3', price: formatCurrency(arvNum * 0.98) }
-  ];
-  const rentalMarkers = [
-    { lat: mapCenter[0] + 0.001, lng: mapCenter[1] - 0.001, address: 'Rent Comp 1', rent: '$1,195/mo' }
-  ];
+  const hasCoords = deal.lat != null && deal.lng != null;
+  const mapCenter: [number, number] = hasCoords ? [deal.lat, deal.lng] : [0, 0];
+  const subjectMarker = hasCoords ? { lat: deal.lat, lng: deal.lng, address: displayAddress } : null;
+  const salesMarkers: { lat: number; lng: number; address: string; price: string }[] = [];
+  const rentalMarkers: { lat: number; lng: number; address: string; rent: string }[] = [];
 
   return (
     <div className="min-h-screen bg-bg p-4 sm:p-6 lg:p-10">
@@ -487,7 +482,7 @@ function MarketplaceDetailContent() {
             </div>
 
             {offerError && <FormMessage type="error" className="mb-2">{offerError}</FormMessage>}
-            <button disabled={isSubmitting} onClick={handleSubmitOffer} className="mb-2 w-full rounded-md bg-accent py-3 text-[14px] font-bold text-white transition-colors hover:bg-[#524ddb] disabled:opacity-50">
+            <button disabled={isSubmitting} onClick={handleSubmitOffer} className="mb-2 w-full rounded-md bg-accent py-3 text-[14px] font-bold text-white transition-colors hover:opacity-90 disabled:opacity-50">
               {isSubmitting ? "Enviando..." : m.btnSubmit}
             </button>
             <button className="mb-4 w-full rounded-md border border-rule bg-surface py-2.5 text-[13px] font-semibold text-ink-2 transition-colors hover:border-ink-3">

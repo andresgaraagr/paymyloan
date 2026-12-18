@@ -40,7 +40,7 @@ export default function TourOverlay() {
     },
     {
       id: "demo-offer-modal",
-      title: isEs ? "Paso 6: Prepara tu Hoja de Términos" : "Step 6: Prepare your Term Sheet",
+      title: isEs ? "Paso 6: Hacer una oferta" : "Step 6: Make an Offer",
       desc: isEs ? "Elige con qué entidad prestarás. La información del prestatario permanece anónima hasta que ambas partes conecten." : "Choose which entity you will lend from. The borrower's information remains anonymous until both parties connect."
     },
     {
@@ -51,7 +51,7 @@ export default function TourOverlay() {
     {
       id: "demo-modal-submit",
       title: isEs ? "Paso 8: Envía la oferta" : "Step 8: Submit the offer",
-      desc: isEs ? "Al enviar, el prestatario recibirá tu hoja de términos y podrá aceptarla, rechazarla o enviar una contraoferta." : "Upon submission, the borrower will receive your term sheet and can accept, decline, or counter-offer."
+      desc: isEs ? "Al enviar, el prestatario recibirá tu oferta y podrá aceptarla, rechazarla o enviar una contraoferta." : "Upon submission, the borrower will receive your offer and can accept, decline, or counter-offer."
     }
   ];
 
@@ -81,7 +81,7 @@ export default function TourOverlay() {
             {isEs ? "¡Demo Completado!" : "Demo Completed!"}
           </h3>
           <p className="mb-6 text-sm text-ink-2">
-            {isEs ? "Has simulado cómo navegar el mercado y enviar una hoja de términos exitosamente." : "You've successfully simulated how to browse the market and submit a term sheet."}
+            {isEs ? "Has simulado cómo navegar el mercado y enviar una oferta exitosamente." : "You've successfully simulated how to browse the market and submit an offer."}
           </p>
           <div className="flex flex-col gap-3">
             <button onClick={closeDemo} className="w-full flex items-center justify-center rounded-md bg-accent px-4 py-2.5 text-sm font-bold text-white hover:bg-blue-700 transition-colors shadow-sm cursor-pointer">

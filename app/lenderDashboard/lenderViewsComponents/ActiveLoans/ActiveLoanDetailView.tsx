@@ -13,7 +13,7 @@ const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 export default function ActiveLoanDetailView() {
   const params = useParams();
   const router = useRouter();
-  const { lang } = useSite();
+  const { lang, t } = useSite();
   const isEs = lang === "es";
 
   const [contract, setContract] = useState<any>(null);
@@ -21,6 +21,7 @@ export default function ActiveLoanDetailView() {
   const [balance, setBalance] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [loanNote, setLoanNote] = useState<string | null>(null);
 
   useEffect(() => {
     async function fetchLoanDetails() {
@@ -137,6 +138,14 @@ export default function ActiveLoanDetailView() {
         </div>
       </div>
 
+      {loanNote && <p className="mb-3 text-[13px] font-semibold text-amber" role="status">{loanNote}</p>}
+      <div id="confirm-payoff" className="mb-4 flex flex-wrap gap-2">
+        <Link href={`/lenderDashboard/contracts/${contract.id}/payoff`} className="rounded-lg border border-rule px-3 py-2 text-[13px] font-bold text-ink no-underline">{t.uiV13.loans.uploadPayoff}</Link>
+        <button type="button" onClick={() => setLoanNote(t.uiV13.loans.confirmSoon)} className="rounded-lg bg-accent px-3 py-2 text-[13px] font-bold text-white">{t.uiV13.loans.confirm}</button>
+        <button type="button" onClick={() => setLoanNote(t.uiV13.loans.extSoon)} className="rounded-lg border border-rule px-3 py-2 text-[13px] font-bold text-ink">{t.uiV13.loans.approve}</button>
+        <button type="button" onClick={() => setLoanNote(t.uiV13.loans.extSoon)} className="rounded-lg border border-rule px-3 py-2 text-[13px] font-bold text-ink">{t.uiV13.loans.decline}</button>
+      </div>
+      <p className="mb-4 text-[12px] text-ink-3">{t.uiV13.loans.headsUp} {t.uiV13.loans.extPlaceholders}</p>
       <p className="mb-8 text-sm font-semibold text-ink-2">
         {isEs ? "Prestatario:" : "Borrower:"} <span className="text-ink">{primaryBorrower}</span>
       </p>

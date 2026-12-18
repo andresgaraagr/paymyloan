@@ -62,6 +62,14 @@ export const borrower: typeof Es = {
       rateLender: "Rate Lender"
     },
     loading: "Loading dashboard...",
+    memberSince: "Member since {year}",
+    paymentsEmpty: "No payments on the schedule.",
+    verifyAlert: "Verify your entity to post deals.",
+    verifyAction: "Verify",
+    reportNotStarted: "Not started",
+    reportPending: "In review",
+    reportApproved: "Verified",
+    reportRejected: "Rejected",
     checklist: {
       heroPrefix: "It's time to ",
       heroAccent: "get fired.",
@@ -94,44 +102,61 @@ export const borrower: typeof Es = {
     openAria: "Open the navigation menu",
     closeAria: "Close the navigation menu",
     drawerTitle: "Menu",
-    navAria: "Dashboard navigation"
+    navAria: "Dashboard navigation",
+    subscription: "Subscription",
+    dashboard: "Dashboard",
+    deals: "Deals",
+    contracts: "Contracts",
+    notifications: "Notifications",
+    messages: "Messages",
+    contacts: "Contacts",
+    payments: "Payments",
+    documents: "Documents",
+    affiliates: "Affiliates",
+    entities: "Entities",
+    settings: "Settings",
+    postDeal: "+ Analyze & Post a Deal",
+    inviteLender: "Invite your Lender",
+    support: "Support",
+    faqHelp: "Faq/Help",
+    subExpired: "Your subscription expired: you can only pay your existing loans. Subscribe to request new deals.",
+    subTrial: "{n} days left in your free trial.",
+    activateSub: "Activate subscription"
   },
 
   feeAgreement: {
     docType: "Borrower Fee Agreement",
     title: "Borrower Fee Agreement",
-    subtitle: "This agreement is entered into at the time of deal posting on PayMyLoan.ai. No fees are due at signing. All fees listed are due only upon the events described below. This document authorizes PayMyLoan.ai to collect applicable fees at closing via the settlement statement.",
+    subtitle: "This agreement is entered into at the time of deal posting on PayMyLoan.ai. No fees are due at signing. All fees listed are due only upon the events described below. This document authorizes PayMyLoan.ai to collect the applicable fees listed below.",
     sections: { borrower: "Borrower", platformFees: "Platform fees", auth: "Authorization", ack: "Borrower acknowledgments" },
     borrower: { entity: "Entity name", sig: "Signatory", address: "Property address", date: "Agreement date", dealId: "Deal ID" },
     platformFees: {
       desc1: "The following fees apply to borrowers using PayMyLoan.ai. All fees are due upon the triggering event described — not at the time of signing this agreement.",
       desc2Pre: "These fees are charged by PayMyLoan.ai and are ",
       desc2Bold: "separate from any fees the lender charges.",
-      desc2Post: " Lenders on PML are aware of our platform fee and factor it into their offer terms.",
+      desc2Post: "",
       table: { fee: "Fee", amount: "Amount", when: "When due" },
       items: [
         { name: "Monthly subscription", amt: "{subPrice}/mo", when: "Monthly, beginning when deal is posted. Waived if borrower has a valid promo code or affiliate referral link." },
-        { name: "Borrower underwriting fee", amt: "{verifyFee} (one-time)", when: "When a lender requests full identity verification" },
-        { name: "Lender connection fee", amt: "1% of loan amount", when: "At closing — only if PML connected borrower to lender. Paid via settlement statement." }
+        { name: "Borrower profile report fee", amt: "{verifyFee} (one-time)", when: "When a lender requests your Borrower profile report and you approve it" },
+        // Monto configurable ({platformFee}). El texto legal de Términos todavía dice 10% del interés mensual: no se borra hasta que Brenda lo firme.
+        // Legal wording pending. Product decision 11/20; counsel has not signed the sentence yet.
+        { name: "Platform fee", amt: "{platformFee} (one-time)", when: "When the first commitment letter is signed for a new borrower–lender pair." },
       ],
       totalDue: "Total due today",
       totalAmt: "$0",
-      note: "The 1% lender connection fee applies only if PayMyLoan.ai facilitated the introduction between borrower and lender. If you bring your own lender, this fee does not apply. Exact amount is based on the final funded loan amount."
+      note: ""
     },
     auth: {
       desc1: "By signing this agreement, the borrower authorizes PayMyLoan.ai to:",
       items: [
-        "1. Include the lender connection fee (1% of funded loan amount) as a line item on the settlement statement at closing, to be paid by the borrower to PayMyLoan LLC.",
-        "2. Send this signed agreement to the title company or closing attorney handling the transaction as authorization to collect the platform fee at closing.",
-        "3. Charge the applicable monthly subscription fee beginning when the deal is posted (waived with a valid promo code or affiliate referral link)."
+        "1. Charge the applicable monthly subscription fee beginning when the deal is posted (waived with a valid promo code or affiliate referral link)."
       ],
-      desc2: "The borrower acknowledges that these fees are disclosed in full, that no fees are due at the time of this signing, and that the 1% connection fee is contingent on PayMyLoan.ai successfully connecting the borrower with a lender who funds the deal."
+      desc2: "The borrower acknowledges that these fees are disclosed in full and that no fees are due at the time of this signing."
     },
     ack: {
       items: [
-        "I understand that a <strong>1% lender connection fee</strong> ($1,150 estimated) will be collected at closing via the settlement statement if PayMyLoan.ai connected me with my lender.",
         "I understand that a <strong>{subPrice}/month subscription fee</strong> begins when I post my deal. This fee is waived if I have a valid promo code or affiliate referral link.",
-        "I authorize PayMyLoan.ai to send this signed agreement to my title company as authorization to include the platform fee on the settlement statement.",
         "I have read and agree to the PayMyLoan.ai <strong>Terms of Service</strong> and <strong>Privacy Policy</strong>."
       ]
     },
@@ -197,14 +222,20 @@ export const borrower: typeof Es = {
     title: "Set up your account",
     subtitle: "Complete your profile to start posting deals and connecting with lenders. You can update these anytime in settings.",
     roleBar: { signedInAs: "Signed in as", account: "account", switchRole: "Switch role" },
-    alert: "We strongly recommend adding a verification method so lenders can confirm your identity before sending term sheets.",
+    alert: "We strongly recommend adding a verification method so lenders can confirm your identity before sending offers.",
     tabs: { verification: "Verification", contact: "Contact info", banking: "Banking / ACH" },
     verification: { govId: "Government ID", govIdDesc: "Upload a driver's license or passport. Required for lenders to fund deals over $50K.", authApp: "Authenticator app", authAppDesc: "Protect your account with a time-based code from Google Authenticator or similar.", phoneSms: "Phone / SMS", entityDocs: "Entity / LLC docs", entityDocsDesc: "Upload your operating agreement or articles of organization if borrowing under an LLC." },
-    contact: { email: "Email address", phone: "Phone number", mailing: "Mailing address", mailingDesc: "Required for mailing payoff letters and term sheet copies." },
+    contact: { email: "Email address", phone: "Phone number", mailing: "Mailing address", mailingDesc: "Required for mailing payoff letters and offer copies." },
     banking: { bankAcc: "Bank account (ACH)", bankAccDesc: "Connect your checking account for automatic monthly payments. Routing + account number required.", wireInst: "Wire instructions (lenders only)", wireInstDesc: "Set your receiving account for loan payoffs. Last 4 digits only appear on documents." },
-    badges: { moreSecure: "More secure", lessSecure: "Less secure", verified: "Verified" },
+    badges: { moreSecure: "More secure", lessSecure: "Less secure", verified: "Verified", notVerified: "Not confirmed", pending: "Pending" },
     actions: { upload: "+ Upload", add: "+ Add", update: "Update", connect: "+ Connect", learnMore: "Learn more" },
     cta: "Continue to dashboard"
+  },
+
+  loanRequestActions: {
+    publish: "Publish",
+    publishing: "Publishing...",
+    published: "Deal posted.",
   },
 
   submitDeal: {
@@ -213,7 +244,8 @@ export const borrower: typeof Es = {
     mapAdjustDesc: "Drag the pin to the exact location if the automatic search was inaccurate.",
     mapLoading: "Loading map...",
     mapNotFound: "Location not found. Drag pin to correct position.",
-    mapMissingKey: "Missing NEXT_PUBLIC_GOOGLE_MAPS_API_KEY (restart npm run dev after editing .env).",
+    // Missing NEXT_PUBLIC_GOOGLE_MAPS_API_KEY (restart npm run dev after editing .env).
+    mapMissingKey: "The map isn't available.",
     mapPrompt: "Enter the full address and press \"View\" to see the facade.",
     mapSearching: "Searching address…",
     mapNoFacade: "No street view available for this exact address.",
@@ -225,7 +257,7 @@ export const borrower: typeof Es = {
     selectedBadge: "{type} selected",
     validation: {
       propertyRequired: "Please complete address, city, state, and ZIP code to continue.",
-      loanRequired: "Please enter a valid loan amount to continue."
+      loanRequired: "Enter the purchase price or the rehab cost to continue."
     },
     title: "Post a Deal",
     subtitle: "Post your loan request and let lenders compete for your deal.",
@@ -273,7 +305,7 @@ export const borrower: typeof Es = {
       sub: "Enter your numbers. We'll estimate your monthly cost.",
       purchasePrice: "Purchase price",
       loanAmount: "Loan amount requested",
-      loanHint: "Amount you need from the lender.",
+      loanHint: "Calculated automatically: purchase price + rehab.",
       arv: "After repair value (ARV)",
       arvHint: "Estimated value after all work is done.",
       rehab: "Estimated rehab cost",
@@ -287,6 +319,26 @@ export const borrower: typeof Es = {
       ltvGood: "Most private lenders prefer LTV under 70%. You're in good shape.",
       exitLabel: "Exit strategy",
       exits: ["Sell after rehab", "Refinance (BRRRR)", "Rent & hold", "Owner finance"]
+    },
+    exitCosts: {
+      title: "Exit strategy costs",
+      rentInput: "Estimated monthly rent",
+      missing: {
+        pending: "The Refinance (BRRRR) calculation is still pending.",
+        arv: "Enter the after repair value (ARV) to calculate.",
+        rent: "Enter the estimated monthly rent to calculate."
+      },
+      rows: {
+        sale: "Market sale (ARV)", purchase: "Purchase price", rehab: "Rehab", realtor: "Realtor fee (6%)", netProfit: "Estimated net profit",
+        rent: "Monthly rent", taxes: "Monthly taxes (est.)", insurance: "Monthly insurance (est.)", admin: "Property management", maintenance: "Maintenance", netMonthly: "Monthly net cash flow", netAnnual: "Annual net cash flow",
+        downPayment: "Down payment received", principalInterest: "Monthly principal & interest", servicing: "Servicing fee", buyerPayment: "Buyer's monthly payment", totalYield: "Total yield"
+      },
+      notes: [
+        "Excludes loan interest and closing costs.",
+        "",
+        "Taxes 2% and insurance 0.5% of ARV per year; excludes the loan payment.",
+        "Sale at ARV with $10,000 down, 12% over 30 years. Taxes 2% and insurance 0.5% of ARV per year."
+      ]
     },
     liveCalc: {
       title: "Live deal snapshot",
@@ -325,7 +377,32 @@ export const borrower: typeof Es = {
       btnDraft: "Save as Draft",
       postError: "Error posting deal:",
       publishError: "Error publishing",
+      tooManyFiles: "Up to 10 files in total between photos and documents (you have {n}).",
+      createdNotPublished: "The request was created, but it was not posted.",
+      draftSavedFilesFailed: "The draft was created, but the files were not uploaded.",
+      filesLaterPublished: "The deal was posted, but the photos and documents could not be uploaded. You can upload them later.",
+      filesLaterDraft: "The draft was saved, but the photos and documents could not be uploaded. You can upload them later.",
+      savedState: "Already saved",
+      publishedState: "Already posted",
+      viewDeal: "View the deal",
+      anotherDeal: "Create another deal",
       postNote: "Your deal goes live immediately. Lenders will be notified.\nYou can edit or remove it at any time from your dashboard."
+    },
+    ui: {
+      title: "Build your Pitch Deck",
+      stepLine: "Step {current} of {total} · {stepName}",
+      stepsLabel: "Pitch Deck steps",
+      stepDone: "completed",
+      next: "Next: {step}",
+      guide: [
+        { title: "Start with the loan type.", line: "Tell me how you plan to finance this deal, then let's find the property." },
+        { title: "Let's bring the property to life.", line: "Add the address and its details so lenders know what they're funding." },
+        { title: "Let's make the numbers clear.", line: "Enter the price, loan and ARV, and I'll check your LTV." },
+        { title: "Your Pitch Deck is ready.", line: "Review everything, add photos, then post it or save a draft." }
+      ],
+      lendyAlt: "Lendy, your PML guide, pointing at the next button",
+      demoFinal: { title: "Your Pitch Deck is ready.", line: "This is how lenders would see your deal. Register to post it for real, or end the demo." },
+      lendyScoutAlt: "Lendy sitting on a bench with Scout, her dog, while you review your deal"
     },
     actions: { back: "← Back", continue: "Continue →", review: "Review & post" }
   },

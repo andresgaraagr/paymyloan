@@ -5,11 +5,12 @@ export const ALLOWED_TYPES = ["application/pdf", "image/jpeg", "image/png", "ima
 export const MAX_FILES = 10;
 export const MAX_BYTES = 10 * 1024 * 1024;
 
-type Props = { files: File[]; onChange: (files: File[]) => void; isEs?: boolean; disabled?: boolean };
+type Props = { files: File[]; onChange: (files: File[]) => void; isEs?: boolean; disabled?: boolean; maxBytes?: number };
 
 // Controlado: el padre guarda los File[] y decide cuando subirlos.
 // El back detecta el tipo real por contenido; aqui solo filtramos lo obvio.
-export default function FileDropzone({ files, onChange, isEs = true, disabled }: Props) {
+export default function FileDropzone({ files, onChange, isEs = true, disabled, maxBytes = MAX_BYTES }: Props) {
+  const mb = maxBytes / 1024 / 1024;
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
   const [error, setError] = useState("");
@@ -27,7 +28,7 @@ export default function FileDropzone({ files, onChange, isEs = true, disabled }:
     for (const f of Array.from(list)) {
       const type = f.type || (/\.heic$/i.test(f.name) ? "image/heic" : "");
       if (!ALLOWED_TYPES.includes(type)) errs.push(`${f.name}: ${isEs ? "tipo no permitido" : "unsupported type"}`);
-      else if (f.size > MAX_BYTES) errs.push(`${f.name}: ${isEs ? "supera 10 MB" : "over 10 MB"}`);
+      else if (f.size > maxBytes) errs.push(`${f.name}: ${isEs ? "supera" : "over"} ${mb} MB`);
       else if (next.length >= MAX_FILES) errs.push(isEs ? `Máximo ${MAX_FILES} archivos` : `Max ${MAX_FILES} files`);
       else next.push(f);
     }
@@ -49,8 +50,8 @@ export default function FileDropzone({ files, onChange, isEs = true, disabled }:
         <div className="text-[14px] font-semibold text-ink">
           {isEs ? "Arrastra archivos aquí o haz clic para seleccionarlos" : "Drag files here or click to select"}
         </div>
-        <div className="mt-1 text-[12px] text-ink-3">
-          {isEs ? "PDF, JPG, PNG, WEBP, HEIC · máx. 10 MB · hasta 10 archivos" : "PDF, JPG, PNG, WEBP, HEIC · max 10 MB · up to 10 files"}
+        <div className="mt-1 text-[12px] text-ink-2">
+          {isEs ? `PDF, JPG, PNG, WEBP, HEIC · máx. ${mb} MB · hasta 10 archivos` : `PDF, JPG, PNG, WEBP, HEIC · max ${mb} MB · up to 10 files`}
         </div>
         <input
           ref={input}
@@ -66,7 +67,7 @@ export default function FileDropzone({ files, onChange, isEs = true, disabled }:
         <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {files.map((f, i) => (
             <li key={`${f.name}-${i}`} className="relative rounded-lg border border-rule bg-bg p-2">
-              <div className="flex h-20 items-center justify-center overflow-hidden rounded bg-surface-2 text-[11px] font-bold text-ink-3">
+              <div className="flex h-20 items-center justify-center overflow-hidden rounded bg-surface-2 text-[11px] font-bold text-ink-2">
                 {previews[i] ? <img src={previews[i]!} alt={f.name} className="h-full w-full object-cover" /> : f.type === "application/pdf" ? "PDF" : "IMG"}
               </div>
               <div className="mt-1 truncate text-[11px] text-ink-2" title={f.name}>{f.name}</div>

@@ -3,7 +3,15 @@ import type { auth as Es } from "../es/auth";
 export const auth: typeof Es = {
   form: {
     title: "Create your account",
-    subtitle: "Free to join. No credit card required.",
+    subtitle: "Create your account to start your 1st deal or join as a lender.",
+    // v1.2 handoff (6-nov demo) + v1.14 catalog. The $99 is {subPrice} (sent by the back).
+    priceBorrower: "{starterMonthly}/mo until your first loan pitch, then {subPrice}/mo. Card required on the next step. Cancel anytime before your charge date.",
+    priceLender: "Lenders have No Current Monthly Cost. No card required.",
+    existingLine: "Lenders don't pay for existing relationships.",
+    existingInfo: "For existing relationships. See Terms of Service.",
+    existingAria: "About existing relationships",
+    submitBorrower: "Start your 1st Deal 👊",
+    submitLender: "Create my lender account",
     intents: [
       { value: "borrower", label: "I have a deal", hint: "Borrower" },
       { value: "lender", label: "I have capital", hint: "Lender" }
@@ -101,7 +109,7 @@ export const auth: typeof Es = {
       steps: [
         { title: "Post your first deal", desc: "fill out your deal details, ARV, loan amount, and timeline" },
         { title: "Set up your profile", desc: "add entity info and track record to build credibility with lenders" },
-        { title: "Wait for offers", desc: "lenders will review your deal and submit term sheets" }
+        { title: "Wait for offers", desc: "lenders will review your deal and make offers" }
       ],
       btnPrimary: "Post my first deal",
       btnSecondary: "Go to dashboard"
@@ -109,7 +117,7 @@ export const auth: typeof Es = {
     lender: {
       title: "Email confirmed",
       sub: "Your free lender account is active. Browse deals and start putting your capital to work.",
-      badge: "Lending on PayMyLoan is always free.",
+      badge: "Lending on PayMyLoan has No Current Monthly Cost.",
       nextTitle: "Your next steps",
       steps: [
         { title: "Set your lending preferences", desc: "markets, deal types, rate range, max LTV" },

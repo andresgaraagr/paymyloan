@@ -2,7 +2,7 @@
 
 import { apiFetch, cerrarSesion } from "@/app/lib/apiFetch";
 import { API_ROUTES } from "@/app/lib/endpoints";
-import React, { useState, Suspense } from "react";
+import React, { useEffect, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useSite } from "@/app/components/layout/SiteShell";
@@ -19,7 +19,15 @@ function SecurityContent() {
   // Permite activar la alerta si la URL contiene ?report=1 (desde un correo)
   const isSuspiciousAlertOpen = searchParams?.get("report") === "1";
 
+  const [me, setMe] = useState<{ email?: string; phone?: string | null; isTwoFactorEnabled?: boolean } | null>(null);
   const [isFreezing, setIsFreezing] = useState(false);
+
+  useEffect(() => {
+    apiFetch(API_ROUTES.auth.me)
+      .then((res) => res.json())
+      .then((json) => { if (json?.data?.user) setMe(json.data.user); })
+      .catch(() => {});
+  }, []);
   const [isRevokingAll, setIsRevokingAll] = useState(false);
   const [confirm, confirmDialog] = useConfirm();
   const fs = t.forms.sessions;
@@ -41,13 +49,6 @@ function SecurityContent() {
   const handleFreeze = async () => {
     if (!(await confirm({ message: fs.logoutAllConfirm, confirmLabel: fs.logoutAllLabel, danger: true }))) return;
     await cerrarTodas(setIsFreezing);
-  };
-
-  const handleRevoke = (e: React.MouseEvent<HTMLButtonElement>) => {
-    const btn = e.currentTarget;
-    btn.disabled = true;
-    btn.innerText = "Revoked";
-    btn.classList.add("opacity-50", "cursor-not-allowed");
   };
 
   const handleRevokeAll = async () => {
@@ -108,40 +109,7 @@ function SecurityContent() {
           {s.loggedInDev}
         </div>
 
-        <div className="flex items-center justify-between border-b border-rule py-2.5 text-[13px]">
-          <div>
-            <div className="font-bold text-ink">
-              Chrome on MacBook Pro
-              <span className="ml-2 rounded bg-success-soft px-2 py-0.5 text-[10px] font-bold text-success border border-success/20">
-                {s.thisDevice}
-              </span>
-            </div>
-            <div className="text-[12px] text-ink-3">Memphis, TN • Last active just now</div>
-          </div>
-          <button disabled className="rounded-md border-[1.5px] border-rule bg-surface px-4 py-2 text-[13px] font-bold text-ink-3 opacity-50 cursor-not-allowed">
-            {s.current}
-          </button>
-        </div>
-
-        <div className="flex items-center justify-between border-b border-rule py-2.5 text-[13px]">
-          <div>
-            <div className="font-bold text-ink">Safari on iPhone 15</div>
-            <div className="text-[12px] text-ink-3">Memphis, TN • Last active 2 hours ago</div>
-          </div>
-          <button onClick={handleRevoke} className="cursor-pointer rounded-md bg-crit px-4 py-2 text-[13px] font-bold text-white transition-opacity hover:opacity-90">
-            {s.revoke}
-          </button>
-        </div>
-
-        <div className="flex items-center justify-between border-b border-rule py-2.5 text-[13px]">
-          <div>
-            <div className="font-bold text-ink">Chrome on Windows</div>
-            <div className="text-[12px] text-ink-3">Unknown location • Last active 3 days ago</div>
-          </div>
-          <button onClick={handleRevoke} className="cursor-pointer rounded-md bg-crit px-4 py-2 text-[13px] font-bold text-white transition-opacity hover:opacity-90">
-            {s.revoke}
-          </button>
-        </div>
+        <p className="py-2 text-[13px] text-ink-3">{t.messages.comingSoon}</p>
 
         <div className="mt-4">
           <button 
@@ -160,11 +128,14 @@ function SecurityContent() {
           <div className="h-2 w-2 shrink-0 rounded-full bg-accent"></div>
           {s.secActionsTitle}
         </div>
+        <p className="mb-3 text-[13px] text-ink-2">
+          {t.onboarding.verification.authApp}: {me?.isTwoFactorEnabled ? t.onboarding.badges.verified : "—"}
+        </p>
         {[
-          { label: s.password, meta: "Last changed 30 days ago" },
-          { label: s.phone, meta: "(901) ***-**91 • Used for 2FA" },
-          { label: s.email, meta: "j***@gmail.com" },
-          { label: s.bank, meta: "Account ending 4821 • Chase Bank" }
+          { label: s.password, meta: "—" },
+          { label: s.phone, meta: me?.phone || t.messages.notProvided },
+          { label: s.email, meta: me?.email || t.messages.loading },
+          { label: s.bank, meta: "—" }
         ].map((item, idx) => (
           <div key={idx} className="flex items-center justify-between border-b border-rule py-3 last:border-0 last:pb-0">
             <div>
@@ -188,29 +159,7 @@ function SecurityContent() {
           {s.eventsTitle}
         </div>
 
-        <div className="flex items-center justify-between border-b border-rule py-2.5 text-[13px]">
-          <div>
-            <div className="font-bold text-ink">Login from new device</div>
-            <div className="text-[12px] text-ink-3">Chrome on Windows • Unknown location • Sep 22, 2026</div>
-          </div>
-          <span className="text-[12px] font-bold text-crit">{s.flagged}</span>
-        </div>
-
-        <div className="flex items-center justify-between border-b border-rule py-2.5 text-[13px]">
-          <div>
-            <div className="font-bold text-ink">Bank account change attempted</div>
-            <div className="text-[12px] text-ink-3">Safari on iPhone • Memphis, TN • Sep 20, 2026</div>
-          </div>
-          <span className="text-[12px] font-bold text-success">{s.confirmed}</span>
-        </div>
-
-        <div className="flex items-center justify-between py-2.5 text-[13px]">
-          <div>
-            <div className="font-bold text-ink">Password changed</div>
-            <div className="text-[12px] text-ink-3">Chrome on MacBook • Memphis, TN • Aug 23, 2026</div>
-          </div>
-          <span className="text-[12px] font-bold text-success">{s.confirmed}</span>
-        </div>
+        <p className="text-[13px] text-ink-3">{t.messages.comingSoon}</p>
       </div>
 
       {/* Contacto de Emergencia */}

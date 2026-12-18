@@ -6,6 +6,10 @@ import { ApiError } from "./apiFetch";
 export const API_ERROR_CODES = [
   "VALIDATION_ERROR",
   "INVALID_JSON",
+  "INVALID_FORM_DATA",
+  "FILE_TOO_LARGE",
+  "UNSUPPORTED_FILE_TYPE",
+  "STORAGE_ERROR",
   "INVALID_CREDENTIALS",
   "INVALID_2FA_CODE",
   "INVALID_TOKEN",
@@ -25,6 +29,7 @@ export const API_ERROR_CODES = [
   "LENDER_HAS_ACTIVE_CONTRACTS",
   "SELF_LENDING_NOT_ALLOWED",
   "LOAN_REQUEST_ALREADY_MATCHED",
+  "LOAN_REQUEST_NOT_DRAFT",
   "LOAN_REQUEST_NOT_PUBLISHED",
   "QUOTE_NOT_SUBMITTED",
   "AWAITING_LENDER_REPLY",
@@ -62,6 +67,18 @@ export function apiErrorKey(err: unknown): ApiErrorKey {
   // fetch rechaza con TypeError cuando no hay red / CORS / servidor caido.
   if (err instanceof TypeError) return "network";
   return "generic";
+}
+
+/** Texto traducido y, si el back lo mandó, el código y el mensaje en inglés. */
+export function apiErrorDetail(dict: Record<ApiErrorKey, string>, err: unknown): string {
+  const translated = apiErrorMessage(dict, err);
+  if (err instanceof ApiError) {
+    const code = err.code && err.code !== "UNKNOWN" ? err.code : "";
+    const msg = err.message.trim();
+    const detail = [code, msg].filter(Boolean).join(": ");
+    return detail ? `${translated} (${detail})` : translated;
+  }
+  return translated;
 }
 
 // Texto final. `overrides` permite que una pantalla use un texto propio para un codigo.

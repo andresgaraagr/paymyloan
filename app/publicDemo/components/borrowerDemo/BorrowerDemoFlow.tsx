@@ -3,6 +3,7 @@
 
 import React from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { BorrowerTourProvider, useBorrowerTour } from "../../context/borrowerDemo/BorrowerTourProvider";
 import BorrowerTourOverlay from "./BorrowerTourOverlay";
 import DemoDealAnalyzerForm from "./DemoDealAnalyzerForm";
@@ -103,8 +104,10 @@ function FlowContent() {
 }
 
 export default function BorrowerDemoFlow() {
+  // ?skipTour=1 llega desde la caja "Type in the Address" de /Borrower: sin tutorial, directo al analizador.
+  const skipTour = useSearchParams().get("skipTour") === "1";
   return (
-    <BorrowerTourProvider>
+    <BorrowerTourProvider initialStep={skipTour ? -1 : 0}>
       <FlowContent />
     </BorrowerTourProvider>
   );

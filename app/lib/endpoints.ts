@@ -63,6 +63,7 @@ export const API_ROUTES = {
     rating: (borrowerProfileId: string) => `${BASE_URL}/api/borrowers/${borrowerProfileId}/rating`,
     removeLoanRequestTarget: (id: string, lenderCompanyId: string) => `${BASE_URL}/api/borrowers/me/loan-requests/${id}/targets/${lenderCompanyId}`,
     propertyLookup: `${BASE_URL}/api/borrowers/me/property-lookup`,
+    propertyComps: `${BASE_URL}/api/borrowers/me/property-comps`,
     meLoanRequests: `${BASE_URL}/api/borrowers/me/loan-requests`,
     meLoanRequestById: (id: string) => `${BASE_URL}/api/borrowers/me/loan-requests/${id}`,
     publishLoanRequest: (id: string) => `${BASE_URL}/api/borrowers/me/loan-requests/${id}/publish`,
@@ -73,6 +74,7 @@ export const API_ROUTES = {
     selectQuote: (id: string, quoteId: string) => `${BASE_URL}/api/borrowers/me/loan-requests/${id}/quotes/${quoteId}/select`,
   },
   documents: {
+    byLenderCompany: (id: string) => `${BASE_URL}/api/lenders/${id}/documents`,
     byContract: (id: string) => `${BASE_URL}/api/contracts/${id}/documents`,
     byLoanRequest: (id: string) => `${BASE_URL}/api/loan-requests/${id}/documents`,
     content: (id: string) => `${BASE_URL}/api/documents/${id}/content`,
@@ -83,7 +85,6 @@ export const API_ROUTES = {
     base: `${BASE_URL}/api/contracts`,
     byId: (id: string) => `${BASE_URL}/api/contracts/${id}`,
     cancel: (id: string) => `${BASE_URL}/api/contracts/${id}/cancel`,
-    activate: (id: string) => `${BASE_URL}/api/contracts/${id}/activate`,
     borrowers: (id: string) => `${BASE_URL}/api/contracts/${id}/borrowers`,
     borrowerById: (id: string, borrowerId: string) => `${BASE_URL}/api/contracts/${id}/borrowers/${borrowerId}`,
     terms: (id: string) => `${BASE_URL}/api/contracts/${id}/terms`,
@@ -104,6 +105,8 @@ export const API_ROUTES = {
     verifications: `${BASE_URL}/api/admin/verifications`,
     approveVerification: (id: string) => `${BASE_URL}/api/admin/verifications/${id}/approve`,
     rejectVerification: (id: string) => `${BASE_URL}/api/admin/verifications/${id}/reject`,
+    loanRequests: `${BASE_URL}/api/admin/loan-requests`,
+    rehabVerification: (id: string) => `${BASE_URL}/api/admin/loan-requests/${id}/rehab-verification`,
   },
   affiliates: {
     validate: (code: string) => `${BASE_URL}/api/affiliates/validate?code=${encodeURIComponent(code)}`,

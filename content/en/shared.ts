@@ -43,7 +43,7 @@ export const shared: typeof Es = {
     values: [
       { num: "$80B+", label: "Annual private loan originations", desc: "300,000+ private real estate loans close every year in the U.S. — built by a borrower who has been on both sides." },
       { num: "10,000+", label: "Active private lenders with no software", desc: "Over 10,000 active private money lenders in the U.S. Not one had a system built for them. PML is that system.", highlight: true },
-      { num: "100%", label: "Free for lenders — always", desc: "No platform fee, no monthly charge, no percentage of returns. Lenders pay nothing." }
+      { num: "0", label: "No Current Monthly Cost", desc: "Lenders have no current monthly cost. Other fees, if any, are the ones named in the Terms." }
     ],
     pain: {
       title: "The problem PML solves",
@@ -102,7 +102,7 @@ export const shared: typeof Es = {
       items: [
         "Excel spreadsheets to track loans, payments, and balances",
         "Checking a bank account to see if a borrower paid this month",
-        "Choppy email threads instead of real term sheets",
+        "Choppy email threads instead of real offers",
         "Back-and-forth emails to collect insurance before closing",
         "No standard way to vet a new borrower — just referrals and gut feeling",
         "Borrowers who had no idea how to pitch a deal in a clear format",
@@ -173,7 +173,7 @@ export const shared: typeof Es = {
     errorAuth: "Invalid or expired session.", 
     errorFetch: "Error fetching deals", 
     errorNetwork: "Unknown network error", 
-    dealDetails: { title: "Deal Details", back: "Back to browse", overview: "Deal Overview", propertyDetails: "Property Details", borrowerProfile: "Borrower Profile", fundDeal: "Contact / Send Offer", arv: "Estimated Value (ARV)", rehab: "Rehab Budget", aiComps: "Comparables (RentCast API)", verifiedInvestor: "Verified Investor", identityConfirmed: "Identity confirmed", pmlRating: "PML Rating", history: "Track Record", fundingVerification: "Funding Verification", completed: "Completed", dealsCompleted: "deals completed", months: "months", postedAgo: "Posted {days} days ago", loanTypeStr: "Bridge loan", identityShielded: "Identity shielded", shieldNote: "Face, name, and entity are hidden until you submit an offer and the borrower accepts.", score: "Score", goodStanding: "Good Standing", memberSince: "Member since", identityVerified: "Identity verified", stats: { propsOwned: "Properties Owned", activePurchases: "Active Purchases/Yr", currentLoans: "Current Loans on PML", totalBorrowed: "Total Borrowed on PML", onTime: "On-Time Payments", dealsClosed: "Deals Closed on PML" }, dealDocs: "Deal docs:", docPurchase: "Purchase contract", docTitleMiss: "Title info missing", docInsMiss: "Insurance missing", unlockBar: "Submit an offer to unlock full identity.", unlockSub: "Name, face, entity, and contact visible after borrower accepts.", requestDocs: "Request docs", dealNumbers: "Deal Numbers", loanRequested: "Loan Requested", rateTerm: "Rate / Term", ltvLabel: "Loan-to-Value", ltvCap: "within 75% cap", purchasePrice: "Purchase Price", rehabBudget: "Rehab Budget", allInCost: "All-In Cost", profitArv: "Profit at ARV", titleCompany: "Title Company", insuranceCo: "Insurance Co.", mapTitle: "Property Location + Comps", mapSubj: "Subject Property", mapSales: "Sales Comps", mapRental: "Rental Comps", salesComps: "Sales Comps", rentalComps: "Rental Comps", sold: "Sold", activeListing: "Active listing", leased: "Leased", submitOffer: "Submit an Offer", formLoanAmount: "Loan Amount", formRate: "Interest Rate (%)", formTerm: "Term", formPoints: "Points", formDraw: "Draw Structure", formDrawFull: "Full at close", formDraws: "Draws", formMsg: "Message to borrower (optional)", formMsgPh: "Introduce yourself or note any conditions...", calcMoInt: "Monthly interest (IO)", calcTotalInt: "Total interest earned", btnSubmit: "Submit offer", btnDraft: "Save as draft", offerNote: "Submitting an offer unlocks the borrower's full identity and opens the messaging channel for this deal. The borrower will not see your contact info until they accept." } 
+    dealDetails: { title: "Deal Details", back: "Back to browse", overview: "Deal Overview", propertyDetails: "Property Details", borrowerProfile: "Borrower Profile", fundDeal: "Contact / Send Offer", arv: "Estimated Value (ARV)", rehab: "Rehab Budget", aiComps: "Comparables (RentCast API)", verifiedInvestor: "Verified Investor", identityConfirmed: "Identity confirmed", pmlRating: "PML Rating", history: "Track Record", fundingVerification: "Funding Verification", completed: "Completed", dealsCompleted: "deals completed", months: "months", postedAgo: "Posted {days} days ago", loanTypeStr: "Bridge loan", identityShielded: "Identity shielded", shieldNote: "Face, name, and street address stay hidden until both parties have signed.", score: "Score", goodStanding: "Good Standing", memberSince: "Member since", identityVerified: "Identity verified", stats: { propsOwned: "Properties Owned", activePurchases: "Active Purchases/Yr", currentLoans: "Current Loans on PML", totalBorrowed: "Total Borrowed on PML", onTime: "On-Time Payments", dealsClosed: "Deals Closed on PML" }, dealDocs: "Deal docs:", docPurchase: "Purchase contract", docTitleMiss: "Title info missing", docInsMiss: "Insurance missing", unlockBar: "Submit an offer to unlock full identity.", unlockSub: "Name, face, entity, and contact visible after borrower accepts.", requestDocs: "Request docs", dealNumbers: "Deal Numbers", loanRequested: "Loan Requested", rateTerm: "Rate / Term", ltvLabel: "Loan-to-Value", ltvCap: "within 75% cap", purchasePrice: "Purchase Price", rehabBudget: "Rehab Budget", allInCost: "All-In Cost", profitArv: "Profit at ARV", titleCompany: "Title Company", insuranceCo: "Insurance Co.", mapTitle: "Property Location + Comps", mapSubj: "Subject Property", mapSales: "Sales Comps", mapRental: "Rental Comps", salesComps: "Sales Comps", rentalComps: "Rental Comps", sold: "Sold", activeListing: "Active listing", leased: "Leased", submitOffer: "Submit an Offer", formLoanAmount: "Loan Amount", formRate: "Interest Rate (%)", formTerm: "Term", formPoints: "Points", formDraw: "Draw Structure", formDrawFull: "Full at close", formDraws: "Draws", formMsg: "Message to borrower (optional)", formMsgPh: "Introduce yourself or note any conditions...", calcMoInt: "Monthly payment", calcTotalInt: "Total interest earned", btnSubmit: "Submit offer", btnDraft: "Save as draft", offerNote: "Submitting an offer unlocks the borrower's full identity and opens the messaging channel for this deal. The borrower will not see your contact info until they accept." } 
   },
 
   affiliates: {
@@ -276,14 +276,19 @@ export const shared: typeof Es = {
       referrals: "My Referrals",
       shareTools: "Share Tools",
       account: "Account",
-      payouts: "Payouts"
+      payouts: "Payouts",
+      tabLabel: "Open menu",
+      openAria: "Open the navigation menu",
+      closeAria: "Close the navigation menu",
+      drawerTitle: "Menu",
+      navAria: "Affiliate portal navigation"
     },
     comingSoon: "This section will be available soon."
   },
 
   profile: { title: "PML Profile", borrower: "Borrower", lender: "Lender", stats: { totalLoans: "Total Loans", onTime: "On-Time Payment Rate", totalVolume: "Total Volume", rating: "PML Rating" }, history: "Project History", emptyHistory: "No completed projects yet.", mapHistory: "Map history here..." },
 
-  inviteModal: { title: "Invite to Portal", subtitle: "Share this link for a direct deal. Private/invited deals have a $0 marketplace connection fee.", copyLink: "Copy link", linkCopied: "Copied!", emailLabel: "Or send an email invitation:", emailPh: "email@example.com", sendBtn: "Send Invitation", sending: "Sending...", successMsg: "Invitation sent successfully.", close: "Close" },
+  inviteModal: { title: "Invite to Portal", subtitle: "Share this link for a direct deal.", copyLink: "Copy link", linkCopied: "Copied!", emailLabel: "Or send an email invitation:", emailPh: "email@example.com", sendBtn: "Send Invitation", sending: "Sending...", successMsg: "Invitation sent successfully.", close: "Close" },
 
   documentVault: { title: "Document Vault", subtitle: "Upload, review, or download legal documents associated with this deal.", uploadBtn: "Upload Document", uploading: "Uploading...", empty: "No documents in this vault.", table: { name: "Document Name", date: "Upload Date", status: "Status", action: "Action" }, actions: { download: "Download", sign: "Sign" }, status: { signed: "Signed", pending: "Pending Signature", file: "File" } },
 
@@ -307,7 +312,7 @@ export const shared: typeof Es = {
       notifications: { title: "Notifications", desc: "Manage who on your team receives payment, payoff, and late-notice emails." },
       billing: { title: "Subscription & fees", desc: "Your current plan, billing cycle, promo codes, and fee breakdown." },
       affiliate: { title: "Affiliate program", desc: "Your referral link, earnings, payout history, and affiliate dashboard." },
-      compliance: { title: "Compliance & documents", desc: "Uploaded IDs, LLC docs, signed term sheets, and legacy exports." },
+      compliance: { title: "Compliance & documents", desc: "Uploaded IDs, LLC docs, accepted offers, and legacy exports." },
       features: { title: "Account features", desc: "Manage your account features, previews, and beta settings." },
       perks: { title: "Perks", desc: "Discounts and partner tools available to PayMyLoan.ai members." },
       bridgeLoans: { title: "Bridge loans", desc: "Default terms, interest settings, origination fee rules, and payoff preferences." },
@@ -320,7 +325,7 @@ export const shared: typeof Es = {
     footer: { feedback: "Share feedback", shortcuts: "Keyboard shortcuts", privacy: "Privacy policy", terms: "Terms of service" }
   },
 
-  billing: { bannerTitle: "Free Trial", bannerText: "You have 3 days left on your 7-day free trial.", bannerCta: "Activate Subscription", title: "Monthly Subscription", subtitle: "To continue using PayMyLoan.ai as a borrower, activate your $9/mo subscription.", planName: "Active Borrower Plan", planPrice: "$9.00 / mo", cardLabel: "Card Information (Stripe)", payBtn: "Subscribe for $9/mo", processing: "Processing...", secureNote: "Payments securely processed by Stripe. Cancel anytime." },
+  billing: { bannerTitle: "Starter plan", bannerText: "{starterMonthly}/mo until your first pitch, then {subPrice}/mo.", bannerCta: "Activate Subscription", title: "Monthly Subscription", subtitle: "To keep using PayMyLoan.ai as a borrower, your plan is {starterMonthly}/mo until your first pitch, then {subPrice}/mo.", planName: "Active Borrower Plan", planPrice: "{subPrice} / mo", cardLabel: "Card Information (Stripe)", payBtn: "Subscribe", processing: "Processing...", secureNote: "Payments securely processed by Stripe. Cancel anytime." },
 
   notifications: { title: "Notifications", empty: "No new notifications.", markRead: "Mark all as read" },
 
@@ -401,6 +406,10 @@ export const shared: typeof Es = {
   apiErrors: {
     VALIDATION_ERROR: "Some details aren't valid. Check them and try again.",
     INVALID_JSON: "We couldn't process the request. Try again.",
+    INVALID_FORM_DATA: "The files didn't upload correctly. Choose them again and retry.",
+    FILE_TOO_LARGE: "A file is empty or larger than 10 MB.",
+    UNSUPPORTED_FILE_TYPE: "Only PDF, JPEG, PNG, WEBP or HEIC files are accepted.",
+    STORAGE_ERROR: "We couldn't store the files. Try again in a few minutes.",
     INVALID_CREDENTIALS: "The email or password is incorrect.",
     INVALID_2FA_CODE: "The code is invalid or has expired.",
     INVALID_TOKEN: "Your session expired. Please sign in again.",
@@ -420,6 +429,8 @@ export const shared: typeof Es = {
     LENDER_HAS_ACTIVE_CONTRACTS: "This can't be done while there are active contracts.",
     SELF_LENDING_NOT_ALLOWED: "You can't make an offer on your own request.",
     LOAN_REQUEST_ALREADY_MATCHED: "This request already has a lender.",
+    LOAN_REQUEST_NOT_DELETABLE: "This deal can no longer be deleted.",
+    LOAN_REQUEST_NOT_DRAFT: "This request is no longer a draft, so it can't be posted.",
     LOAN_REQUEST_NOT_PUBLISHED: "This request is no longer published.",
     QUOTE_NOT_SUBMITTED: "This offer can no longer be changed.",
     AWAITING_LENDER_REPLY: "Wait for the lender to answer your counteroffer.",
@@ -527,7 +538,7 @@ export const shared: typeof Es = {
       cancel: "Cancel",
       send: "Send terms",
     },
-    optin: { sent: "Your checklist is on its way. Check your inbox." },
+    optin: { sent: "Your checklist is on its way. Check your inbox.", failed: "Could not send. Try again." },
     draw: { logged: "Draw logged." },
     bookkeeper: { exporting: "We're generating the year-end report (CSV)." },
     review: {
@@ -554,7 +565,7 @@ export const shared: typeof Es = {
       deleteError: "We couldn't delete the document. Try again.",
       openError: "We couldn't open the document. Try again.",
     },
-    preQualification: { errorSubmit: "We couldn't submit your pre-qualification. Try again." },
+    preQualification: { errorSubmit: "We couldn't submit your pre-qualification. Try again.", notSavedTitle: "This was not saved", /* there is no pre-qualification endpoint */ notSaved: "The form has no entity name, EIN, or state. No verification was created." },
     toasts: {
       extensionRequested: "Extension request sent.",
       agreementSigned: "Agreement signed. Your deal is now live.",

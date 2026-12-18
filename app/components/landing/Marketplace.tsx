@@ -7,7 +7,7 @@ export default function Marketplace() {
   const c = t.comingSoon;
 
   return (
-    <section className="bg-[#f8faff] px-6 py-20 dark:bg-surface-2 lg:px-14">
+    <section className="bg-surface-2 px-6 py-20 lg:px-14">
       <div className="mx-auto max-w-[1100px]">
         <div className="mb-4 text-center text-xs font-bold uppercase tracking-widest text-accent">
           {c.eyebrow}
@@ -21,7 +21,7 @@ export default function Marketplace() {
 
         <div className="grid grid-cols-1 gap-7 lg:grid-cols-2">
           {/* Tarjeta 1: Para Prestamistas */}
-          <div className="rounded-[14px] border border-blue-200 bg-bg p-8 dark:border-blue-900/40">
+          <div className="rounded-[14px] border border-rule-strong bg-bg p-8">
             <div className="mb-2.5 text-[11px] font-extrabold uppercase tracking-widest text-accent">
               {c.card1.eyebrow}
             </div>
@@ -42,26 +42,26 @@ export default function Marketplace() {
           </div>
 
           {/* Tarjeta 2: Perfiles PML */}
-          <div className="rounded-[14px] bg-[#0a0a0a] p-8">
-            <div className="mb-2.5 text-[11px] font-extrabold uppercase tracking-widest text-blue-400">
+          <div className="pml-on-dark rounded-[14px] bg-bg p-8">
+            <div className="mb-2.5 text-[11px] font-extrabold uppercase tracking-widest text-info">
               {c.card2.eyebrow}
             </div>
-            <h3 className="mb-3 text-[20px] font-black tracking-[-0.3px] text-white">
+            <h3 className="mb-3 text-[20px] font-black tracking-[-0.3px] text-ink">
               {c.card2.title}
             </h3>
-            <p className="mb-5 text-[14px] leading-relaxed text-gray-400">
+            <p className="mb-5 text-[14px] leading-relaxed text-ink-2">
               {c.card2.desc}
             </p>
 
             {/* Stats Prestatario */}
-            <div className="mb-2 text-[10px] font-extrabold uppercase tracking-widest text-blue-400">
+            <div className="mb-2 text-[10px] font-extrabold uppercase tracking-widest text-info">
               {c.card2.borrowerLabel}
             </div>
             <div className="mb-4 flex flex-col gap-2">
               {c.card2.borrowerStats.map((stat, i) => (
-                <div key={i} className="flex items-center justify-between rounded-lg bg-[#141414] px-4 py-3">
-                  <div className="text-[12px] text-gray-400">{stat.label}</div>
-                  <div className={`text-[15px] font-extrabold ${i === 1 ? 'text-green-400' : i === 3 ? 'text-amber text-[17px]' : 'text-white'}`}>
+                <div key={i} className="flex items-center justify-between rounded-lg bg-surface px-4 py-3">
+                  <div className="text-[12px] text-ink-2">{stat.label}</div>
+                  <div className={`text-[15px] font-extrabold ${i === 1 ? 'text-success' : i === 3 ? 'text-amber text-[17px]' : 'text-ink'}`}>
                     {stat.value}
                   </div>
                 </div>
@@ -74,9 +74,9 @@ export default function Marketplace() {
             </div>
             <div className="flex flex-col gap-2">
               {c.card2.lenderStats.map((stat, i) => (
-                <div key={i} className="flex items-center justify-between rounded-lg bg-[#141414] px-4 py-3">
-                  <div className="text-[12px] text-gray-400">{stat.label}</div>
-                  <div className={`text-[15px] font-extrabold ${i === 2 ? 'text-green-400' : i === 3 ? 'text-amber text-[17px]' : 'text-white'}`}>
+                <div key={i} className="flex items-center justify-between rounded-lg bg-surface px-4 py-3">
+                  <div className="text-[12px] text-ink-2">{stat.label}</div>
+                  <div className={`text-[15px] font-extrabold ${i === 2 ? 'text-success' : i === 3 ? 'text-amber text-[17px]' : 'text-ink'}`}>
                     {stat.value}
                   </div>
                 </div>

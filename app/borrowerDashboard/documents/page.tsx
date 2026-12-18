@@ -8,6 +8,7 @@ import { openDoc } from "@/app/lib/documents";
 import { apiErrorMessage } from "@/app/lib/apiErrors";
 import { notify } from "@/app/components/ambos/Toast";
 import { useConfirm } from "@/app/components/ambos/ConfirmDialog";
+import VaultPanel from "@/app/components/borrower/VaultPanel";
 
 type DocMeta = { id: string; originalFileName: string; mimeType: string; sizeBytes: number; uploadedByUserId: string; createdAt: string; signedAt?: string | null };
 type Row = { id: string; status: string; contractNumber?: string; property?: { addressLine1?: string } };
@@ -159,6 +160,7 @@ export default function DocumentsPage() {
               : "Documents on your loan requests and contracts, including those uploaded by the other party."}
           </p>
         </header>
+        <VaultPanel />
 
         {isLoading ? (
           <div className="text-[14px] text-ink-3">{isEs ? "Cargando..." : "Loading..."}</div>

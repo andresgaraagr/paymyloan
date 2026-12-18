@@ -141,6 +141,8 @@ export interface LoanRequest {
   projectType: ProjectType;
   purchasePrice: Money;
   rehabAmount: Money;
+  /** Validado por el admin: null = sin revisar. No bloquea la publicación. */
+  rehabVerified: boolean | null;
   totalLoanAmountRequested: Money;
   requestedClosingDate: ISODate;
   requestedTimelineNotes: string | null;

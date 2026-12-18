@@ -264,10 +264,10 @@ JWT propio (access + refresh), sin NextAuth ni cookies — ver [plan/07 §7.1](p
 | PATCH | `/api/auth/me` | Autenticado | — |
 | POST | `/api/auth/password/forgot` | Público | bucket `password-forgot` |
 | POST | `/api/auth/password/reset` | Público (con `token`) | — |
-| POST | `/api/auth/2fa/setup` | Autenticado, rol ADMIN o LENDER | — |
-| POST | `/api/auth/2fa/verify` | Autenticado, rol ADMIN o LENDER | — |
-| POST | `/api/auth/2fa/disable` | Autenticado, rol ADMIN o LENDER | — |
-| POST | `/api/auth/2fa/recovery-codes` | Autenticado, rol ADMIN o LENDER | — |
+| POST | `/api/auth/2fa/setup` | Autenticado, rol ADMIN, LENDER o BORROWER | — |
+| POST | `/api/auth/2fa/verify` | Autenticado, rol ADMIN, LENDER o BORROWER | — |
+| POST | `/api/auth/2fa/disable` | Autenticado, rol ADMIN, LENDER o BORROWER | — |
+| POST | `/api/auth/2fa/recovery-codes` | Autenticado, rol ADMIN, LENDER o BORROWER | — |
 
 ### `POST /api/auth/register`
 
@@ -784,6 +784,21 @@ Lista + paginación (ver [Convenciones](#convenciones)). Query params opcionales
 - **Response `200` (`PATCH`)**: `{ "success": true, "data": { /* LenderCompanySummary */ } }`.
 - **Response `200` (`DELETE`)**: `{ "success": true, "data": { "deleted": true } }` — soft-delete de esa sola empresa, no de todo el Lender ni sus otras empresas.
 - **Errores**: `400 VALIDATION_ERROR` (`PATCH`) · `401`/`403`/`403 TWO_FACTOR_REQUIRED` · `404 LENDER_COMPANY_NOT_FOUND` · `409 EIN_TAKEN` (`PATCH`) · `409 LENDER_HAS_ACTIVE_CONTRACTS` (`DELETE`, esa empresa tiene un `Contract` `ACTIVE`/`DELINQUENT`).
+
+### `GET`/`PUT /api/lenders/me/companies/:companyId/preferences`
+
+**¿Para qué sirve?** Leer y guardar los criterios por defecto de una empresa del Lender (vista "Lending preferences"). Se guardan en `LenderCompany.lendingPreferences` (JSON).
+
+- **Auth**: Autenticado, rol `LENDER`; `PUT` exige 2FA activo. Empresa ajena o inexistente → `404 LENDER_COMPANY_NOT_FOUND`.
+- **`GET` → `200`**: `data` es el objeto de abajo, o `null` si aún no se configuraron.
+- **`PUT` body** (reemplaza todo; devuelve el mismo objeto):
+
+  ```json
+  { "maxLtv": 75, "minAmount": 50000, "maxAmount": 500000, "rateRange": "10% - 12%", "loanTerms": "6 months only", "borrowerExperience": "No minimum - first deals welcome", "states": ["TX", "TN"] }
+  ```
+
+  `maxLtv` entero 50–90; `minAmount` ≤ `maxAmount`; `states` códigos de 2 letras.
+- **Errores**: `400 VALIDATION_ERROR` · `401`/`403`/`403 TWO_FACTOR_REQUIRED` · `404 LENDER_COMPANY_NOT_FOUND`.
 
 ### `POST /api/lenders/me/become-borrower`
 
@@ -1595,7 +1610,7 @@ Fase 21 — reglas y diseño en [plan/19-afiliados.md](plan/19-afiliados.md) (`D
 
 ## Marketplace / Loan Requests (`src/app/api/borrowers/me/loan-requests`, `src/app/api/marketplace/loan-requests`)
 
-Fase 13 parcial (`PB-011`/`PB-026`/`PB-017`, reescrito 2026-09-11 — `D-S2-21`/`D-S2-22`, ver [00](plan/00-contradicciones-y-decisiones.md#decisiones-2026-09-11-ronda-fase-13--cotizaciones-de-marketplace-antes-de-implementar)). El Deudor publica un `LoanRequest` (con su `Property` embebida, sin endpoint propio — mismo criterio que `POST /api/contracts`, `D-P6-2`/`D-S2-25`), elige a qué Prestamistas pedirles cotización (o lo publica abierto), cada Prestamista interesado responde con su propia `LoanQuote`, y el Deudor selecciona una — esa selección es la que crea el `Contract`. **No implementado en esta ronda**: `LoanRequestInvite` (invitar por correo a alguien sin cuenta todavía), fotos, RentCast, `BorrowerApplication`, `BorrowerSubscription`, pitch deck PDF.
+Fase 13 parcial (`PB-011`/`PB-026`/`PB-017`, reescrito 2026-09-11 — `D-S2-21`/`D-S2-22`, ver [00](plan/00-contradicciones-y-decisiones.md#decisiones-2026-09-11-ronda-fase-13--cotizaciones-de-marketplace-antes-de-implementar)). El Deudor publica un `LoanRequest` (con su `Property` embebida, sin endpoint propio — mismo criterio que `POST /api/contracts`, `D-P6-2`/`D-S2-25`), elige a qué Prestamistas pedirles cotización (o lo publica abierto), cada Prestamista interesado responde con su propia `LoanQuote`, y el Deudor selecciona una — esa selección es la que crea el `Contract`. **No implementado en esta ronda**: `LoanRequestInvite` (invitar por correo a alguien sin cuenta todavía), fotos, comps de renta, `BorrowerApplication`, `BorrowerSubscription`, pitch deck PDF.
 
 ### Cómo funciona: el flujo completo de Marketplace
 
@@ -1626,7 +1641,7 @@ Paso a paso:
 2. **El Deudor la termina de editar y, opcionalmente, la dirige a Lenders puntuales** — [`PATCH .../loan-requests/:id`](#getpatch-apiborrowersmeloan-requestsid) mientras sigue en `DRAFT`, y [`POST`/`DELETE .../targets`](#post-apiborrowersmeloan-requestsidtargets--delete-targetslendercompanyid) para armar una lista de `LenderCompany` invitadas puntualmente. **Ojo**: `targets` es independiente de `visibility` — sirve tanto para invitar a alguien puntual a una solicitud `PUBLIC` (que igual es visible para todos los demás) como para una `PRIVATE` (que solo ven los targeteados; una `PRIVATE` sin ningún target no la ve ningún Lender).
 3. **El Deudor la publica** — [`POST .../loan-requests/:id/publish`](#post-apiborrowersmeloan-requestsidpublish--withdraw): `DRAFT → PUBLISHED`. Recién acá empieza a ser visible para Lenders.
 4. **Los Lenders la descubren** — [`GET /api/marketplace/loan-requests`](#get-apimarketplaceloan-requests--get-apimarketplaceloan-requestsid) (listado) o `/:id` (detalle). Una `PUBLIC` aparece para **cualquier** Lender, pero con la dirección exacta y el dueño ocultos, salvo que ese Lender puntual esté en `targets` (ahí la ve completa). Una `PRIVATE` solo aparece — completa — para los Lenders que están en `targets`; para el resto, ni siquiera existe (`404`).
-5. **Cada Lender interesado cotiza** — [`POST /api/marketplace/loan-requests/:id/quotes`](#post-apimarketplaceloan-requestsidquotes--delete-quotes): crea su propia `LoanQuote` (`SUBMITTED`) con tasa/plazo/estructura propuestos. Puede reemplazarla mientras siga `SUBMITTED` (volver a mandar el `POST`), o retirarla con `DELETE`.
+5. **Cada Lender interesado cotiza** — [`POST /api/marketplace/loan-requests/:id/quotes`](#post-apimarketplaceloan-requestsidquotes--delete-quotes): crea su propia `LoanQuote` (`SUBMITTED`) con tasa/plazo/estructura propuestos. Mientras siga `SUBMITTED` puede enviar una contraoferta (otro `POST`, queda en el historial) o retirarla con `DELETE`.
 6. **El Deudor compara todas las ofertas** — [`GET .../loan-requests/:id/quotes`](#get-apiborrowersmeloan-requestsidquotes).
 7. **El Deudor elige una** — [`POST .../quotes/:quoteId/select`](#post-apiborrowersmeloan-requestsidquotesquoteidselect). Esto dispara, en una sola transacción:
    - el resto de cotizaciones `SUBMITTED` de ese `LoanRequest` quedan `DECLINED`;
@@ -1639,12 +1654,32 @@ Paso a paso:
 
 En cualquier punto entre el paso 3 y el 7, el Deudor puede arrepentirse y bajar toda la solicitud con [`POST .../withdraw`](#post-apiborrowersmeloan-requestsidpublish--withdraw), lo que además declina cualquier cotización pendiente.
 
+### `GET /api/borrowers/me/property-lookup?address=...`
+
+`BORROWER`. Autollenado de Submit Deal vía RentCast; no persiste nada. `data`: campos de `Property` más `afterRepairValue` y `estimatedRent` (promedio de rentas comparables, o estimación AVM). Errores: `400 VALIDATION_ERROR` · `401`/`403` · `404 PROPERTY_NOT_FOUND` (sin datos) · `502 RENTCAST_ERROR` · `503 RENTCAST_NOT_CONFIGURED`.
+
+### `GET /api/borrowers/me/property-comps?address=...&squareFootage=...`
+
+`BORROWER`. Hasta 4 comps de venta (0.5 mi, últimos 6 meses, sqft ±20%), antes de crear la loan request. `address` es la dirección completa (`calle, ciudad, ST zip`); `squareFootage` es opcional (si falta se usa el que RentCast tenga de la propiedad). `data` es un array; sin resultados es `[]`.
+
+```json
+[{ "id": "…", "formattedAddress": "…", "price": 219999, "squareFootage": 1863, "bedrooms": 3, "bathrooms": 2.5, "distance": 0.19, "status": "Inactive", "listedDate": "…", "removedDate": "…", "daysOnMarket": 24 }]
+```
+
+Son **listados** de RentCast, no ventas registradas: `Inactive` = retirado (probablemente vendido), `Active` = todavía publicado; los `Inactive` van primero.
+
+- **Auth**: Autenticado, rol `BORROWER` (sin 2FA).
+- **Errores**: `400 VALIDATION_ERROR` (`address` < 5 caracteres o `squareFootage` no entero positivo) · `401`/`403` · `502 RENTCAST_ERROR` · `503 RENTCAST_NOT_CONFIGURED`.
+- Variable de entorno: `RENTCAST_API_KEY`. Las respuestas se cachean 10 min en memoria.
+
+**Guardarlos**: `POST /api/borrowers/me/loan-requests` acepta `saleComps` (opcional, máx. 10) al mismo nivel que `property`, con los mismos campos (`formattedAddress` y `price` obligatorios) y `manual: true` en los cargados a mano. Solo al crear: `PATCH` no los modifica. Quedan en `property.saleCompsSnapshot`; si alguno vino de RentCast, además `valuationSource = RENTCAST` y `rentCastFetchedAt`. En el marketplace se ocultan (`null`) junto con la dirección.
+
 ### `POST /api/borrowers/me/loan-requests`
 
 **¿Para qué sirve?** Es el punto de partida del flujo de arriba: el Deudor describe qué proyecto quiere financiar y cuánto necesita, para empezar a recibir cotizaciones de Lenders.
 
 - **Auth**: Autenticado, rol `BORROWER` (nunca exige 2FA).
-- **Request body**: `property` (mismo shape que `POST /api/contracts`, ver [arriba](#post-apicontracts)), `projectType` (`RENTAL`/`FIX_AND_FLIP`/`SLOW_FLIP`/`COMMERCIAL`/`NEW_CONSTRUCTION`), `purchasePrice`/`rehabAmount`/`totalLoanAmountRequested`, `requestedClosingDate`, `requestedTimelineNotes`?, `visibility` (`PUBLIC`/`PRIVATE` — se fija acá, no en `publish`).
+- **Request body**: `property` (mismo shape que `POST /api/contracts`, ver [arriba](#post-apicontracts)), `projectType` (`RENTAL`/`FIX_AND_FLIP`/`SLOW_FLIP`/`COMMERCIAL`/`NEW_CONSTRUCTION`), `purchasePrice`/`rehabAmount`/`totalLoanAmountRequested`, `requestedClosingDate`, `requestedTimelineNotes`?, `visibility` (`PUBLIC`/`PRIVATE` — se fija acá, no en `publish`), `saleComps`? (ver [property-comps](#get-apiborrowersmeproperty-compsaddresssquarefootage)).
 
   ```json
   {
@@ -1660,6 +1695,10 @@ En cualquier punto entre el paso 3 y el 7, el Deudor puede arrepentirse y bajar 
       "estimatedMarketValue": 320000,
       "afterRepairValue": 350000
     },
+    "saleComps": [
+      { "formattedAddress": "512 Lamar Blvd, Austin, TX 78701", "price": 348000, "squareFootage": 1750, "distance": 0.05, "status": "Inactive" },
+      { "formattedAddress": "88 West 6th St, Austin, TX 78701", "price": 355000, "manual": true }
+    ],
     "projectType": "FIX_AND_FLIP",
     "purchasePrice": 250000,
     "rehabAmount": 40000,
@@ -1710,6 +1749,33 @@ Propios. `PATCH` (incluye `property`) solo mientras `status=DRAFT`.
 - **Auth**: Autenticado, rol `BORROWER`.
 - **Errores**: `401`/`403` · `404 NOT_FOUND` · `409 LOAN_REQUEST_NOT_DRAFT` (`publish`) · `409 LOAN_REQUEST_NOT_PUBLISHED` (`withdraw`).
 
+### Validación del costo de remodelación (`D-RV-1`)
+
+`LoanRequest.rehabVerified` (`boolean | null`): `null` = sin validar, `true` = correcto, `false` = incorrecto. Viene en toda respuesta que devuelve una `LoanRequest` (Deudor, marketplace y Admin). Es **informativo**: no bloquea `publish`, cotizar ni seleccionar. El Deudor no puede escribirlo. Hoy lo marca el Admin; más adelante lo hará un agente.
+
+#### `GET /api/admin/loan-requests`
+
+- **Auth**: Autenticado, rol `ADMIN` (lectura, exenta de 2FA).
+- **Query params**: `page`, `pageSize`.
+- **Response `200`**: `data` = resultado paginado de `LoanRequest` en `PUBLISHED`/`MATCHED`/`CONVERTED` (nunca `DRAFT`), con `property` y `borrowerProfile.user` (`name`, `email`). Sin validar primero, luego la más reciente.
+
+#### `PATCH /api/admin/loan-requests/:id/rehab-verification`
+
+- **Auth**: Autenticado, rol `ADMIN` (escritura, 2FA).
+- **Request body**: `{ "verified": true }` o `{ "verified": false }`. Se puede cambiar después.
+- **Response `200`**: `data` = la `LoanRequest` actualizada. Audit log `LOAN_REQUEST_REHAB_VERIFIED` con `{ verified, rehabAmount }`.
+- **Errores**: `400 VALIDATION_ERROR`/`INVALID_JSON` · `401`/`403` · `404 NOT_FOUND` · `409 LOAN_REQUEST_NOT_PUBLISHED` (sigue en `DRAFT`).
+- No hay riesgo de validar un monto que luego cambie: `rehabAmount` solo se edita en `DRAFT`.
+
+### `DELETE /api/borrowers/me/loan-requests/:id` (`D-DEL-1`)
+
+**¿Para qué sirve?** Que el Deudor elimine su deal mientras no haya aceptado una oferta.
+
+- **Auth**: Autenticado, rol `BORROWER`, dueño de la solicitud.
+- Solo desde `DRAFT` o `PUBLISHED`. Borrado **lógico** (`deletedAt`, A-5): queda en `WITHDRAWN`, las `LoanQuote` `SUBMITTED` pasan a `DECLINED` y deja de aparecer para el Deudor y el marketplace. Sus documentos ya no son accesibles (salvo para el Admin).
+- **Response `200`**: `data` = `{ "deleted": true }`. Audit log `LOAN_REQUEST_DELETED`.
+- **Errores**: `401`/`403` · `404 NOT_FOUND` (ajena o ya eliminada) · `409 LOAN_REQUEST_NOT_DELETABLE` (oferta ya aceptada, retirada o expirada).
+
 ### `POST /api/borrowers/me/loan-requests/:id/targets` / `DELETE .../targets/:lenderCompanyId`
 
 **¿Para qué sirve?** Invitar puntualmente a Lenders específicos a cotizar una solicitud — útil tanto para una solicitud `PRIVATE` (que si no, nadie la ve) como para "avisarle" a un Lender de confianza sobre una `PUBLIC` que igual es visible para todos.
@@ -1738,7 +1804,7 @@ Para `LENDER`: `PUBLIC` visibles a todos + `PRIVATE` donde su `LenderCompany` es
 
 **¿Para qué sirve?** Es la "oferta" del Lender: proponer sus propias condiciones (tasa, plazo, estructura) para una solicitud que le interesa financiar (paso 5). `DELETE` retira esa oferta si se arrepiente antes de que el Deudor la elija.
 
-`PB-026`. Crea o reemplaza (mientras `status=SUBMITTED`) la `LoanQuote` propia — una fila por `(loanRequestId, lenderCompanyId)`. `DELETE` la retira (`status → WITHDRAWN`).
+`PB-026`. Crea la `LoanQuote` propia — una fila por `(loanRequestId, lenderCompanyId)`. Mientras siga `SUBMITTED`, otro `POST` es una contraoferta (no requiere que el Deudor haya negociado): actualiza la oferta vigente y las anteriores quedan en `rounds`. `DELETE` la retira (`status → WITHDRAWN`).
 
 - **Auth**: Autenticado, rol `LENDER` + 2FA activo (escritura).
 - **Request body (`POST`)**: `{ "lenderCompanyId"?: string, "structure": "INTEREST_ONLY"|"AMORTIZED"|"BALLOON", "principalAmount": number, "interestRate": number, "amortizationTermMonths": number, "estimatedClosingCostsAmount"?: number, "message"?: string, "expiresAt"?: string }`. `lenderCompanyId` obligatorio solo si el Lender tiene más de una `LenderCompany` (mismo patrón que `BE-045`).
@@ -1768,6 +1834,17 @@ Todas las cotizaciones recibidas (cualquier `status`), para comparar.
 - **Auth**: Autenticado, rol `BORROWER`.
 - **Errores**: `401`/`403` · `404 NOT_FOUND`.
 
+### `POST /api/borrowers/me/loan-requests/:id/quotes/:quoteId/negotiate`
+
+**¿Para qué sirve?** El Deudor responde a una oferta con las condiciones que estaría dispuesto a aceptar. Abre la negociación: desde ahí ese Lender ve la dirección completa (la identidad del Deudor sigue oculta). El Lender contesta con `POST /api/marketplace/loan-requests/:id/quotes` (mismos términos para aceptarlas, u otros). La oferta vigente solo la cambia el Lender, y el contrato nace únicamente con `.../select`.
+
+- **Auth**: Autenticado, rol `BORROWER`.
+- **Request body**: `{ "principalAmount": number, "interestRate": number, "amortizationTermMonths": number, "message"?: string }`.
+- **Response `201`**: `LoanQuote` (con `negotiationStartedAt`).
+- **Errores**: `400 VALIDATION_ERROR` · `401`/`403` · `404 NOT_FOUND` · `409 LOAN_REQUEST_NOT_PUBLISHED` · `409 QUOTE_NOT_SUBMITTED`.
+
+**Historial**: las cotizaciones de `GET .../borrowers/me/loan-requests/:id/quotes` y de `GET /api/marketplace/loan-requests[/:id]` traen `rounds[]` (`authorRole`, `principalAmount`, `interestRate`, `amortizationTermMonths`, `message`, `createdAt`). Si una oferta se cierra, ese Lender recibe `409 LOAN_QUOTE_CLOSED` al intentar ofertar otra vez, con cualquiera de sus empresas, y la dirección vuelve a ocultarse.
+
 ### `POST /api/borrowers/me/loan-requests/:id/quotes/:quoteId/select`
 
 **¿Para qué sirve?** Es el paso decisivo del flujo (paso 7): el Deudor acepta la oferta de un Lender puntual y eso **crea el contrato automáticamente** — de acá en adelante el negocio sigue como un contrato normal, en el módulo de Contratos.
@@ -1778,7 +1855,7 @@ Todas las cotizaciones recibidas (cualquier `status`), para comparar.
 
 - **Auth**: Autenticado, rol `BORROWER`.
 - **Response `201`**: `{ "success": true, "data": { "contractId": "..." } }`.
-- **Errores**: `401`/`403` · `404 NOT_FOUND` · `409 LOAN_REQUEST_NOT_PUBLISHED` · `409 QUOTE_NOT_SUBMITTED` (ya `SELECTED`/`DECLINED`/`WITHDRAWN`/`EXPIRED`, o perdió la carrera contra otra selección) · `409 SELF_LENDING_NOT_ALLOWED` (`D-P7-2`).
+- **Errores**: `401`/`403` · `404 NOT_FOUND` · `409 LOAN_REQUEST_NOT_PUBLISHED` · `409 QUOTE_CHANGED` (body opcional `{ "offerRoundId" }`: la última ronda `LENDER` que el Deudor tenía en pantalla ya no es la vigente) · `409 QUOTE_NOT_SUBMITTED` (ya `SELECTED`/`DECLINED`/`WITHDRAWN`/`EXPIRED`, o perdió la carrera contra otra selección) · `409 SELF_LENDING_NOT_ALLOWED` (`D-P7-2`).
 
 ---
 
@@ -1867,6 +1944,7 @@ Todas las cotizaciones recibidas (cualquier `status`), para comparar.
 |---|---|---|---|
 | `LOAN_QUOTE_REQUESTED` | Lender (dueño de la empresa) | El Borrower publica la solicitud (o agrega al lender como target ya publicada) — solo los targets, no todo el marketplace | `LoanRequest` |
 | `LOAN_QUOTE_RECEIVED` | Borrower | Un Lender envía/actualiza su oferta | `LoanQuote` |
+| `LOAN_QUOTE_NEGOTIATION` | Lender | El Borrower responde con las condiciones que aceptaría | `LoanRequest` |
 | `LOAN_QUOTE_SELECTED` | Lender | El Borrower selecciona su oferta (contrato en `DRAFT`) | `Contract` |
 | `CONTRACT_TERMS_SUBMITTED` | Borrower (cada co-deudor activo) | El Lender envía los términos | `Contract` |
 | `CONTRACT_TERMS_ACCEPTED` | Lender | Un Borrower acepta y el contrato **aún no se activa** (el body indica cuántos faltan). Si esa aceptación completa el quórum, el Lender recibe solo `CONTRACT_ACTIVATED` | `Contract` |
@@ -1983,7 +2061,7 @@ curl -X POST "$API/api/contracts/$CONTRACT_ID/documents" -H "Authorization: Bear
 | `INVALID_2FA_CODE` | 401 | Código TOTP y recovery code, ambos inválidos, en `/login/2fa` o `/2fa/verify` |
 | `ACCOUNT_INACTIVE` | 403 | Login con contraseña correcta pero `User.isActive=false`. También: un ADMIN/LENDER con `isActive=false` intenta una escritura de negocio con un access token todavía vigente (`withRole` lo revisa en vivo, `BE-036`) |
 | `FORBIDDEN` | 403 | Sesión válida pero el rol no tiene permiso para el endpoint (p.ej. un BORROWER llamando a `/2fa/setup`, un LENDER llamando a `/admin/users/:id/activate`, o un LENDER llamando a `POST /api/transactions/:id/reverse`, ADMIN-only); también `requireContractAccess` para un rol sin modelo de acceso a contratos (ni LENDER/BORROWER/ADMIN — p.ej. BOOKKEEPER) |
-| `TWO_FACTOR_REQUIRED` | 403 | ADMIN/LENDER sin 2FA activo intenta una escritura de negocio (`D-P3-1`) — hoy: `POST`/`PATCH`/`DELETE /api/users`, `POST /api/admin/users/:id/activate\|deactivate`, `POST /api/admin/lenders/:id/companies`, `PATCH`/`DELETE /api/admin/lenders/:id/companies/:companyId`, `DELETE /api/admin/lenders/:id`, `POST /api/lenders/me/companies`, `PATCH`/`DELETE /api/lenders/me/companies/:companyId` (`D-P4-9`), `DELETE /api/lenders/me/borrowers/:id` (`POST`/`PATCH` de ese mismo módulo deshabilitados, `D-P5-1`), todo endpoint de escritura de `LENDER` bajo `/api/contracts/**` (crear/editar/borrar/cancelar contrato, borrowers, terms, fees — nunca `accept`/`reject`, esos son `BORROWER`), `PATCH /api/contracts/:id` también para `ADMIN` (Fase 7), `POST /api/contracts/:id/payments/manual`, `POST /api/transactions/:id/reverse`, y `POST`/`DELETE /api/marketplace/loan-requests/:id/quotes` (Fase 13). No aplica a lecturas, autoservicio sin rol específico, ni a `/api/auth/2fa/*`. Puede desactivarse temporalmente con `REQUIRE_TWO_FACTOR=false` (`D-P4-4`, ver [Variables de entorno](#variables-de-entorno)) |
+| `TWO_FACTOR_REQUIRED` | 403 | ADMIN/LENDER/BORROWER sin 2FA activo intenta una escritura de negocio (`D-P3-1`) — hoy: `POST`/`PATCH`/`DELETE /api/users`, `POST /api/admin/users/:id/activate\|deactivate`, `POST /api/admin/lenders/:id/companies`, `PATCH`/`DELETE /api/admin/lenders/:id/companies/:companyId`, `DELETE /api/admin/lenders/:id`, `POST /api/lenders/me/companies`, `PATCH`/`DELETE /api/lenders/me/companies/:companyId` (`D-P4-9`), `DELETE /api/lenders/me/borrowers/:id` (`POST`/`PATCH` de ese mismo módulo deshabilitados, `D-P5-1`), todo endpoint de escritura de `LENDER` bajo `/api/contracts/**` (crear/editar/borrar/cancelar contrato, borrowers, terms, fees — nunca `accept`/`reject`, esos son `BORROWER`), `PATCH /api/contracts/:id` también para `ADMIN` (Fase 7), `POST /api/contracts/:id/payments/manual`, `POST /api/transactions/:id/reverse`, y `POST`/`DELETE /api/marketplace/loan-requests/:id/quotes` (Fase 13). No aplica a lecturas, autoservicio sin rol específico, ni a `/api/auth/2fa/*`. Puede desactivarse temporalmente con `REQUIRE_TWO_FACTOR=false` (`D-P4-4`, ver [Variables de entorno](#variables-de-entorno)) |
 | `PASSWORD_CHANGE_REQUIRED` | 403 | `PATCH /api/borrowers/me` con `mustChangePassword=true` (`D-P4-2`) — el Deudor todavía no cambió la contraseña temporal que se le generó al crearlo |
 | `MESSAGING_NOT_ALLOWED` | 403 | `POST /api/lenders/me/messages` o `POST /api/borrowers/me/messages` (Fase 17) — no hay ninguna `LoanQuote` `SUBMITTED` en negociación ni ningún `Contract` fuera de `DRAFT` entre esa `LenderCompany` y ese `BorrowerProfile` |
 | `REVIEW_NOT_ALLOWED` | 403 | `POST /api/contracts/:id/reviews` (Fase 18) — el contrato está en `DRAFT`, `PENDING_ACCEPTANCE` o `CANCELLED` (solo `ACTIVE`/`DELINQUENT`/`PAID_OFF` se pueden calificar) |

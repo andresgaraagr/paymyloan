@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useSite } from "@/app/components/layout/SiteShell";
+import { notify } from "@/app/components/ambos/Toast";
 import { API_ROUTES } from "@/app/lib/endpoints";
 
 export default function BorrowerOnboardingView() {
@@ -36,6 +37,10 @@ export default function BorrowerOnboardingView() {
   };
 
   const submitProfile = async () => {
+    if (!formData.entityName.trim() || !formData.ein.trim() || formData.states.trim().length < 2 || !formData.entityType) {
+      notify("warning", t.messages.notProvided);
+      return;
+    }
     setIsSubmitting(true);
     try {
       let mappedType = "OTHER";
@@ -46,13 +51,13 @@ export default function BorrowerOnboardingView() {
       else if (et.includes("personal") || et.includes("individu")) mappedType = "INDIVIDUAL";
 
       // Usamos POST /api/borrowers/me/verification de acuerdo con API_REFERENCE.md
-      const res = await apiFetch("/api/borrowers/me/verification", {
+      const res = await apiFetch(API_ROUTES.borrowers.meVerification, {
         method: "POST",
         body: JSON.stringify({
-          entityName: formData.entityName || "Nombre no especificado",
+          entityName: formData.entityName.trim(),
           entityType: mappedType,
-          ein: formData.ein || "00-0000000",
-          stateOfFormation: formData.states.substring(0, 2).toUpperCase() || "XX"
+          ein: formData.ein.trim(),
+          stateOfFormation: formData.states.trim().slice(0, 2).toUpperCase()
         }),
       });
       
@@ -208,8 +213,8 @@ export default function BorrowerOnboardingView() {
 
                 <div className="mt-1 flex gap-2.5 rounded-lg border border-rule bg-surface-2 p-3.5">
                   <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="mt-px shrink-0">
-                    <rect x="3" y="7" width="10" height="7" rx="1.5" fill="#e6ebf1" stroke="#aab7c4" strokeWidth="1.2" />
-                    <path d="M5 7V5a3 3 0 016 0v2" stroke="#aab7c4" strokeWidth="1.2" strokeLinecap="round" />
+                    <rect x="3" y="7" width="10" height="7" rx="1.5" fill="#e6ebf1" stroke="currentColor" strokeWidth="1.2" />
+                    <path d="M5 7V5a3 3 0 016 0v2" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
                   </svg>
                   <div className="text-[12px] leading-relaxed text-ink-3">
                     <strong className="text-ink">{bo.step1.lockedNotice.bold}</strong>
@@ -239,23 +244,23 @@ export default function BorrowerOnboardingView() {
                   <div className="flex flex-col gap-1.5">
                     <div className="flex items-center justify-between border-b border-rule pb-1.5">
                       <span className="text-[12px] text-ink-3">Entity</span>
-                      <span className="text-[13px] font-semibold text-ink">{formData.entityName || "Memphis Realty LLC"}</span>
+                      <span className="text-[13px] font-semibold text-ink">{formData.entityName || "—"}</span>
                     </div>
                     <div className="flex items-center justify-between border-b border-rule py-1.5">
                       <span className="text-[12px] text-ink-3">Type</span>
-                      <span className="text-[13px] font-semibold text-ink">{formData.entityType || "LLC"}</span>
+                      <span className="text-[13px] font-semibold text-ink">{formData.entityType || "—"}</span>
                     </div>
                     <div className="flex items-center justify-between border-b border-rule py-1.5">
                       <span className="text-[12px] text-ink-3">EIN</span>
-                      <span className="text-[13px] font-semibold text-ink">{formData.ein || "XX-XXXXXXX"}</span>
+                      <span className="text-[13px] font-semibold text-ink">{formData.ein || "—"}</span>
                     </div>
                     <div className="flex items-center justify-between border-b border-rule py-1.5">
                       <span className="text-[12px] text-ink-3">States</span>
-                      <span className="text-[13px] font-semibold text-ink">{formData.states || "TN, MS, AR"}</span>
+                      <span className="text-[13px] font-semibold text-ink">{formData.states || "—"}</span>
                     </div>
                     <div className="flex items-center justify-between pt-1.5">
                       <span className="text-[12px] text-ink-3">Experience</span>
-                      <span className="text-[13px] font-semibold text-ink">{formData.experience || "3 - 5 years"}</span>
+                      <span className="text-[13px] font-semibold text-ink">{formData.experience || "—"}</span>
                     </div>
                   </div>
                 </div>
@@ -267,8 +272,8 @@ export default function BorrowerOnboardingView() {
                 {[bo.step2.locked1, bo.step2.locked2, bo.step2.locked3].map((text, i) => (
                   <div key={i} className="mb-2 flex items-center gap-2 rounded-md border border-rule bg-bg p-2.5">
                     <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
-                      <rect x="3" y="7" width="10" height="7" rx="1.5" fill="#f0f4f8" stroke="#aab7c4" strokeWidth="1.2" />
-                      <path d="M5 7V5a3 3 0 016 0v2" stroke="#aab7c4" strokeWidth="1.2" strokeLinecap="round" />
+                      <rect x="3" y="7" width="10" height="7" rx="1.5" fill="#f0f4f8" stroke="currentColor" strokeWidth="1.2" />
+                      <path d="M5 7V5a3 3 0 016 0v2" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
                     </svg>
                     <span className="text-[13px] text-ink-3 flex-1">{text}</span>
                     <span className="rounded-full bg-surface-2 px-2 py-0.5 text-[10px] font-bold text-ink-3">

@@ -144,10 +144,10 @@ export default function PreferencesView() {
   if (!isLoading && entities.length === 0) {
     return (
       <div className="max-w-4xl mx-auto space-y-3">
-        <h1 className="text-2xl font-bold text-[#0a2540] tracking-tight">Lending preferences</h1>
-        <p className="text-sm text-[#425466]">
+        <h1 className="text-2xl font-bold text-ink tracking-tight">{t.dashboardLender.mimic.settings.lendingBox.title}</h1>
+        <p className="text-sm text-ink-2">
           {message?.text ?? 'You need an entity before setting preferences.'}{' '}
-          <Link href="/lenderDashboard/entities" className="text-[#635bff] font-medium">Manage Entities</Link>
+          <Link href="/lenderDashboard/entities" className="text-accent font-medium">Manage Entities</Link>
         </p>
       </div>
     );
@@ -157,30 +157,30 @@ export default function PreferencesView() {
     <div className="max-w-4xl mx-auto space-y-6">
       {/* Encabezado */}
       <div>
-        <h1 className="text-2xl font-bold text-[#0a2540] tracking-tight">
-          Lending preferences
+        <h1 className="text-2xl font-bold text-ink tracking-tight">
+          {t.dashboardLender.mimic.settings.lendingBox.title}
         </h1>
-        <p className="text-sm text-[#425466] mt-1">
+        <p className="text-sm text-ink-2 mt-1">
           Set your default deal criteria. Trusted borrowers can get custom terms beyond your defaults.
         </p>
       </div>
 
       {/* Select Entity */}
       <div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-2">
-        <label className="text-sm font-semibold text-[#0a2540] min-w-[100px]">
+        <label className="text-sm font-semibold text-ink min-w-[100px]">
           Select Entity
         </label>
 
         <div className="flex flex-wrap items-center gap-3 flex-1">
           {/* Dropdown de Entidades */}
           <div className="relative min-w-[260px] flex-1 max-w-md">
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#aab7c4]">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-ink-3">
               <Building2 className="w-4 h-4" />
             </div>
             <select
               value={selectedEntityId}
               onChange={(e) => setSelectedEntityId(e.target.value)}
-              className="w-full pl-9 pr-10 py-2.5 text-sm bg-white border border-[#e6ebf1] rounded-lg text-[#0a2540] font-medium focus:outline-none focus:ring-2 focus:ring-[#635bff]/20 focus:border-[#635bff] appearance-none shadow-xs transition-all cursor-pointer"
+              className="w-full pl-9 pr-10 py-2.5 text-sm bg-surface border border-rule rounded-lg text-ink font-medium focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent appearance-none shadow-xs transition-all cursor-pointer"
             >
               {entities.map((ent) => (
                 <option key={ent.id} value={ent.id}>
@@ -188,7 +188,7 @@ export default function PreferencesView() {
                 </option>
               ))}
             </select>
-            <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#aab7c4]">
+            <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-ink-3">
               <ChevronDown className="w-4 h-4" />
             </div>
           </div>
@@ -196,7 +196,7 @@ export default function PreferencesView() {
           {/* Botón Administrar Entidades */}
           <Link
             href="/lenderDashboard/entities"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-sm font-medium text-[#425466] bg-white border border-[#e6ebf1] hover:border-[#635bff] hover:text-[#635bff] rounded-lg shadow-xs transition-all no-underline"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-sm font-medium text-ink-2 bg-surface border border-rule hover:border-accent hover:text-accent rounded-lg shadow-xs transition-all no-underline"
           >
             <Plus className="w-4 h-4" />
             <span>Manage Entities</span>
@@ -205,22 +205,22 @@ export default function PreferencesView() {
       </div>
 
       {/* Tarjeta de Criterios Predeterminados */}
-      <div className="bg-white rounded-xl border border-[#e6ebf1] p-6 sm:p-8 space-y-6 shadow-xs">
+      <div className="bg-surface rounded-xl border border-rule p-6 sm:p-8 space-y-6 shadow-xs">
         <div>
-          <h2 className="text-base font-semibold text-[#0a2540]">
+          <h2 className="text-base font-semibold text-ink">
             Default deal criteria
           </h2>
-          <p className="text-xs text-[#425466] mt-0.5">
+          <p className="text-xs text-ink-2 mt-0.5">
             Applied to all new borrowers you haven't worked with before under{' '}
-            <span className="font-semibold text-[#0a2540]">{activeEntity?.name}</span>.
+            <span className="font-semibold text-ink">{activeEntity?.name}</span>.
           </p>
         </div>
 
         {/* Max LTV Slider */}
         <div className="space-y-2">
           <div className="flex justify-between items-center text-sm font-medium">
-            <span className="text-[#425466]">Max LTV (loan-to-value)</span>
-            <span className="text-[#635bff] font-bold text-base">{maxLtv}%</span>
+            <span className="text-ink-2">Max LTV (loan-to-value)</span>
+            <span className="text-accent font-bold text-base">{maxLtv}%</span>
           </div>
           <input
             type="range"
@@ -229,9 +229,9 @@ export default function PreferencesView() {
             step={1}
             value={maxLtv}
             onChange={(e) => setMaxLtv(Number(e.target.value))}
-            className="w-full accent-[#635bff] h-2 bg-[#f0efff] rounded-lg cursor-pointer"
+            className="w-full accent-accent h-2 bg-accent-soft rounded-lg cursor-pointer"
           />
-          <p className="text-xs text-[#aab7c4]">
+          <p className="text-xs text-ink-3">
             Borrowers over this threshold will see a warning and cannot submit without bringing the difference to closing.
           </p>
         </div>
@@ -239,31 +239,31 @@ export default function PreferencesView() {
         {/* Min & Max Amounts */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-semibold text-[#425466] mb-1.5">
+            <label className="block text-xs font-semibold text-ink-2 mb-1.5">
               Minimum loan amount
             </label>
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#aab7c4] text-sm">$</span>
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-3 text-sm">$</span>
               <input
                 type="text"
                 value={minAmount}
                 onChange={(e) => setMinAmount(e.target.value)}
-                className="w-full pl-7 pr-3 py-2 text-sm bg-white border border-[#e6ebf1] rounded-lg text-[#0a2540] focus:outline-none focus:ring-2 focus:ring-[#635bff]/20 focus:border-[#635bff]"
+                className="w-full pl-7 pr-3 py-2 text-sm bg-surface border border-rule rounded-lg text-ink focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#425466] mb-1.5">
+            <label className="block text-xs font-semibold text-ink-2 mb-1.5">
               Maximum loan amount
             </label>
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#aab7c4] text-sm">$</span>
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-3 text-sm">$</span>
               <input
                 type="text"
                 value={maxAmount}
                 onChange={(e) => setMaxAmount(e.target.value)}
-                className="w-full pl-7 pr-3 py-2 text-sm bg-white border border-[#e6ebf1] rounded-lg text-[#0a2540] focus:outline-none focus:ring-2 focus:ring-[#635bff]/20 focus:border-[#635bff]"
+                className="w-full pl-7 pr-3 py-2 text-sm bg-surface border border-rule rounded-lg text-ink focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent"
               />
             </div>
           </div>
@@ -272,13 +272,13 @@ export default function PreferencesView() {
         {/* Rate Range & Terms */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-semibold text-[#425466] mb-1.5">
+            <label className="block text-xs font-semibold text-ink-2 mb-1.5">
               Preferred interest rate range
             </label>
             <select
               value={rateRange}
               onChange={(e) => setRateRange(e.target.value)}
-              className="w-full px-3 py-2 text-sm bg-white border border-[#e6ebf1] rounded-lg text-[#0a2540] focus:outline-none focus:ring-2 focus:ring-[#635bff]/20 focus:border-[#635bff]"
+              className="w-full px-3 py-2 text-sm bg-surface border border-rule rounded-lg text-ink focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent"
             >
               <option value="8% - 10%">8% - 10%</option>
               <option value="10% - 12%">10% - 12%</option>
@@ -288,13 +288,13 @@ export default function PreferencesView() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#425466] mb-1.5">
+            <label className="block text-xs font-semibold text-ink-2 mb-1.5">
               Preferred loan terms
             </label>
             <select
               value={loanTerms}
               onChange={(e) => setLoanTerms(e.target.value)}
-              className="w-full px-3 py-2 text-sm bg-white border border-[#e6ebf1] rounded-lg text-[#0a2540] focus:outline-none focus:ring-2 focus:ring-[#635bff]/20 focus:border-[#635bff]"
+              className="w-full px-3 py-2 text-sm bg-surface border border-rule rounded-lg text-ink focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent"
             >
               <option value="6 months only">6 months only</option>
               <option value="12 months">12 months</option>
@@ -305,26 +305,26 @@ export default function PreferencesView() {
 
         {/* Experience */}
         <div>
-          <label className="block text-xs font-semibold text-[#425466] mb-1.5">
+          <label className="block text-xs font-semibold text-ink-2 mb-1.5">
             Minimum borrower experience
           </label>
           <select
             value={experience}
             onChange={(e) => setExperience(e.target.value)}
-            className="w-full px-3 py-2 text-sm bg-white border border-[#e6ebf1] rounded-lg text-[#0a2540] focus:outline-none focus:ring-2 focus:ring-[#635bff]/20 focus:border-[#635bff]"
+            className="w-full px-3 py-2 text-sm bg-surface border border-rule rounded-lg text-ink focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent"
           >
             <option value="No minimum - first deals welcome">No minimum - first deals welcome</option>
             <option value="1-3 completed flips">1-3 completed flips</option>
             <option value="4+ completed projects">4+ completed projects</option>
           </select>
-          <p className="text-xs text-[#aab7c4] mt-1">
+          <p className="text-xs text-ink-3 mt-1">
             Deals from borrowers below this threshold won't appear in your feed.
           </p>
         </div>
 
         {/* States Multi-select */}
         <div>
-          <label className="block text-xs font-semibold text-[#425466] mb-2">
+          <label className="block text-xs font-semibold text-ink-2 mb-2">
             States I lend in
           </label>
           <div className="flex flex-wrap gap-2">
@@ -337,8 +337,8 @@ export default function PreferencesView() {
                   onClick={() => handleStateToggle(st)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all border ${
                     active
-                      ? 'bg-[#f0efff] text-[#635bff] border-[#635bff]'
-                      : 'bg-white text-[#425466] border-[#e6ebf1] hover:border-[#aab7c4]'
+                      ? 'bg-accent-soft text-accent border-accent'
+                      : 'bg-surface text-ink-2 border-rule hover:border-ink-3'
                   }`}
                 >
                   {st}
@@ -357,7 +357,7 @@ export default function PreferencesView() {
         <button
           type="button"
           onClick={handleCancel}
-          className="px-4 py-2 text-sm font-medium text-[#425466] hover:text-[#0a2540] transition-colors"
+          className="px-4 py-2 text-sm font-medium text-ink-2 hover:text-ink transition-colors"
         >
           Cancel
         </button>
@@ -365,7 +365,7 @@ export default function PreferencesView() {
           type="button"
           onClick={handleSave}
           disabled={isSaving || isLoading || !selectedEntityId}
-          className="px-5 py-2 text-sm font-semibold text-white bg-[#635bff] hover:bg-[#5349e0] rounded-lg shadow-sm transition-all disabled:opacity-50"
+          className="px-5 py-2 text-sm font-semibold text-white bg-accent hover:bg-[#5349e0] rounded-lg shadow-sm transition-all disabled:opacity-50"
         >
           {isSaving ? 'Saving...' : 'Save preferences'}
         </button>
