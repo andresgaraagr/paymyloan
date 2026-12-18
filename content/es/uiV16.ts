@@ -66,8 +66,10 @@ export const uiV16 = {
   fine: "Cómo cuidamos tus datos:",
   privacy: "Aviso de privacidad",
   doneTitle: "Listo, {first}.",
-  doneOne: "El envío por correo todavía no está conectado, así que no mandamos tu guía a {email}.",
-  doneMany: "El envío por correo todavía no está conectado, así que no mandamos tus guías a {email}.",
+  // El envío por correo todavía no está conectado.
+  doneOne: "Todavía no mandamos tu guía a {email}.",
+  // El envío por correo todavía no está conectado.
+  doneMany: "Todavía no mandamos tus guías a {email}.",
   doneNote: "No se envió ningún correo y tus datos no se guardaron.",
   doneMuted: "Mientras tanto, puedes crear una cuenta gratis aquí abajo.",
   back: "¿Correo equivocado? Volver",

@@ -22,14 +22,16 @@ export default function VaultPanel() {
             </div>
             <div className="mt-1 text-[12px] text-ink-3">{v.empty}</div>
             <p className="mt-2 text-[12px] text-ink-2">{slot.stores}</p>
-            <p className="mt-2 text-[12px] text-ink-2">
-              <span className="font-bold text-ink-3">{v.ruleLabel}: </span>
-              {slot.rule}
-            </p>
+            {slot.rule && (
+              <p className="mt-2 text-[12px] text-ink-2">
+                <span className="font-bold text-ink-3">{v.ruleLabel}: </span>
+                {slot.rule}
+              </p>
+            )}
           </article>
         ))}
       </div>
-      <p className="mt-3 text-[12px] text-ink-3">{v.stale}</p>
+      {v.stale && <p className="mt-3 text-[12px] text-ink-3">{v.stale}</p>}
       <div className="mt-4 rounded-lg border border-amber bg-amber-soft p-3">
         <div className="text-[13px] font-bold text-ink">{v.pendingTitle}</div>
         <p className="mt-1 text-[13px] text-ink-2">{v.pending}</p>
@@ -49,14 +51,14 @@ export default function VaultPanel() {
             </li>
           ))}
         </ul>
-        <p className="mt-2 text-[12px] text-ink-3">{v.todosNote}</p>
+        {v.todosNote && <p className="mt-2 text-[12px] text-ink-3">{v.todosNote}</p>}
       </div>
       <div className="mt-4 flex items-baseline justify-between">
         <span className="text-[13px] font-bold text-ink">{v.readiness}</span>
         <span className="text-[20px] font-black text-ink">{v.readinessEmpty}</span>
       </div>
       <p className="mt-1 text-[12px] text-ink-3">{v.readinessNote}</p>
-      <p className="mt-1 text-[12px] text-ink-3">{v.gate}</p>
+      {v.gate && <p className="mt-1 text-[12px] text-ink-3">{v.gate}</p>}
       <div className="mt-4 text-[13px] text-ink-2">
         <div className="font-bold text-ink">{v.vom}</div>
         <div className="mt-2 font-bold text-ink">{v.plaid}</div>

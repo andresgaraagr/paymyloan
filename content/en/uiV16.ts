@@ -67,8 +67,10 @@ export const uiV16: typeof Es = {
   fine: "How we handle your details:",
   privacy: "Privacy Policy",
   doneTitle: "Got it, {first}.",
-  doneOne: "Email delivery isn't connected yet, so we haven't sent your guide to {email}.",
-  doneMany: "Email delivery isn't connected yet, so we haven't sent your guides to {email}.",
+  // Email delivery isn't connected yet.
+  doneOne: "We haven't sent your guide to {email} yet.",
+  // Email delivery isn't connected yet.
+  doneMany: "We haven't sent your guides to {email} yet.",
   doneNote: "No email went out and your details weren't saved.",
   doneMuted: "In the meantime, you can create a free account below.",
   back: "Wrong email? Go back",

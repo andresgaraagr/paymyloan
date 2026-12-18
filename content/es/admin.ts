@@ -111,6 +111,6 @@ export const admin = {
     },
     yes: "Sí",
     no: "No",
-    empty: { title: "Todavía no hay productos", desc: "El catálogo de productos aún no está conectado a la API. Los productos aparecerán aquí cuando esté disponible." }
+    empty: { title: "Todavía no hay productos", /* El catálogo de productos aún no está conectado a la API. */ desc: "Los productos aparecerán aquí cuando el catálogo esté disponible." }
   },
 };

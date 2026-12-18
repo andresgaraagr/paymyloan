@@ -51,7 +51,8 @@ export const uiV12: typeof Es = {
       "Every decision starts with a document hunt.",
       "You want to grow, not chase.",
     ],
-    videoPending: "The demo video isn't recorded yet. The list checks itself; once the video exists, the video sets the pace.",
+    // The demo video isn't recorded yet. The list checks itself; once the video exists, the video sets the pace.
+    videoPending: "",
   },
   tryNow: {
     eyebrow: "Live demo",

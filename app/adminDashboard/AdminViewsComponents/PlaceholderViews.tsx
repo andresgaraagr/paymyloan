@@ -214,7 +214,7 @@ export function PromoCodesView() {
         </div>
         <button type="button" onClick={() => setOpen(true)} className="rounded-lg bg-accent px-4 py-2 text-[13px] font-bold text-white">+ {p.create}</button>
       </div>
-      <p className="mb-4 rounded-lg border border-amber bg-amber-soft px-3 py-2 text-[13px] text-ink">{p.off}</p>
+      {p.off && <p className="mb-4 rounded-lg border border-amber bg-amber-soft px-3 py-2 text-[13px] text-ink">{p.off}</p>}
       <div className="mb-4 flex flex-wrap gap-2">
         {(Object.keys(p.tabs) as (keyof typeof p.tabs)[]).map((key) => (
           <button key={key} type="button" onClick={() => setTab(key)} className={`rounded-full px-3 py-1.5 text-[12px] font-bold ${tab === key ? "bg-accent text-white" : "border border-rule text-ink-2"}`}>

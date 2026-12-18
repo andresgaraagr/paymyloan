@@ -140,7 +140,8 @@ export const dealAnalyzer: typeof Es = {
         miles: "Miles away, supplied not measured",
         dom: "DOM",
         soldDate: "Sold date, if supplied",
-        soldDateHelp: "Shown on this Pitch Deck only. It is not sent when you create the request: there is no sale-date field.",
+        // It is not sent when you create the request: there is no sale-date field.
+        soldDateHelp: "Shown on this Pitch Deck only.",
         price: "Price",
         submit: "Add comp",
         errAddress: "Enter the comp's address.",

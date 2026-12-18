@@ -138,7 +138,8 @@ export const borrower = {
         { name: "Suscripcion mensual", amt: "{subPrice}/mes", when: "Mensual, iniciando al publicar el trato. Exenta si el prestatario tiene un codigo promocional valido o enlace de referido." },
         { name: "Tarifa del reporte de perfil del prestatario", amt: "{verifyFee} (única vez)", when: "Cuando un prestamista solicita tu reporte de perfil del prestatario y tú lo apruebas." },
         // Monto configurable ({platformFee}). Términos todavía dice 10% del interés mensual: no se borra hasta que Brenda firme el texto.
-        { name: "Tarifa de plataforma (texto legal pendiente)", amt: "{platformFee} (única vez)", when: "Al firmar la primera carta de compromiso de un par prestatario–prestamista nuevo. Decisión de producto del 20 nov; el abogado todavía no firma la redacción." },
+        // Texto legal pendiente. Decisión de producto del 20 nov; el abogado todavía no firma la redacción.
+        { name: "Tarifa de plataforma", amt: "{platformFee} (única vez)", when: "Al firmar la primera carta de compromiso de un par prestatario–prestamista nuevo." },
       ],
       totalDue: "Total a pagar hoy",
       totalAmt: "$0",
@@ -241,7 +242,8 @@ export const borrower = {
     mapAdjustDesc: "Arrastra el pin a la ubicación exacta si la búsqueda automática no fue precisa.",
     mapLoading: "Cargando mapa...",
     mapNotFound: "Ubicación no encontrada. Arrastra el pin a la posición correcta.",
-    mapMissingKey: "Falta NEXT_PUBLIC_GOOGLE_MAPS_API_KEY (reinicia npm run dev tras editar .env).",
+    // Falta NEXT_PUBLIC_GOOGLE_MAPS_API_KEY (reinicia npm run dev tras editar .env).
+    mapMissingKey: "El mapa no está disponible.",
     mapPrompt: "Escribe la dirección completa y presiona \"Ver fachada\" para ver la fachada.",
     mapSearching: "Buscando dirección…",
     mapNoFacade: "No hay información de la fachada para esta dirección.",

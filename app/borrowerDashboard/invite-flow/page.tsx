@@ -49,7 +49,7 @@ function InviteFlowContent() {
       <div className="text-[14px] text-ink-3 mb-[16px] leading-[1.6]">
         {inv.header.sub}
       </div>
-      <p className="mb-[40px] rounded-lg border border-amber bg-amber-soft px-3 py-2 text-[13px] text-ink">{t.uiV15.invite}</p>
+      {t.uiV15.invite && <p className="mb-[40px] rounded-lg border border-amber bg-amber-soft px-3 py-2 text-[13px] text-ink">{t.uiV15.invite}</p>}
 
       {/* ===================== */}
       {/* VIEW 1: LENDER WIDGET */}

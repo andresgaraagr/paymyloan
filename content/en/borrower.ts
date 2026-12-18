@@ -140,7 +140,8 @@ export const borrower: typeof Es = {
         { name: "Monthly subscription", amt: "{subPrice}/mo", when: "Monthly, beginning when deal is posted. Waived if borrower has a valid promo code or affiliate referral link." },
         { name: "Borrower profile report fee", amt: "{verifyFee} (one-time)", when: "When a lender requests your Borrower profile report and you approve it" },
         // Monto configurable ({platformFee}). El texto legal de Términos todavía dice 10% del interés mensual: no se borra hasta que Brenda lo firme.
-        { name: "Platform fee (legal wording pending)", amt: "{platformFee} (one-time)", when: "When the first commitment letter is signed for a new borrower–lender pair. Product decision 11/20; counsel has not signed the sentence yet." },
+        // Legal wording pending. Product decision 11/20; counsel has not signed the sentence yet.
+        { name: "Platform fee", amt: "{platformFee} (one-time)", when: "When the first commitment letter is signed for a new borrower–lender pair." },
       ],
       totalDue: "Total due today",
       totalAmt: "$0",
@@ -243,7 +244,8 @@ export const borrower: typeof Es = {
     mapAdjustDesc: "Drag the pin to the exact location if the automatic search was inaccurate.",
     mapLoading: "Loading map...",
     mapNotFound: "Location not found. Drag pin to correct position.",
-    mapMissingKey: "Missing NEXT_PUBLIC_GOOGLE_MAPS_API_KEY (restart npm run dev after editing .env).",
+    // Missing NEXT_PUBLIC_GOOGLE_MAPS_API_KEY (restart npm run dev after editing .env).
+    mapMissingKey: "The map isn't available.",
     mapPrompt: "Enter the full address and press \"View\" to see the facade.",
     mapSearching: "Searching address…",
     mapNoFacade: "No street view available for this exact address.",

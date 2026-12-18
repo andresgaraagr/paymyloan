@@ -113,6 +113,6 @@ export const admin: typeof Es = {
     },
     yes: "Yes",
     no: "No",
-    empty: { title: "No products yet", desc: "The product catalog isn't connected to the API yet. Products will appear here once it's available." }
+    empty: { title: "No products yet", /* The product catalog isn't connected to the API yet. */ desc: "Products will appear here once the catalog is available." }
   },
 };

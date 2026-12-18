@@ -138,7 +138,8 @@ export const dealAnalyzer = {
         miles: "Millas de distancia (las indicas tú, no se miden)",
         dom: "Días en mercado",
         soldDate: "Fecha de venta, si la tienes",
-        soldDateHelp: "Solo aparece en este Pitch Deck. No se envía al crear la solicitud: no hay un campo de fecha de venta.",
+        // No se envía al crear la solicitud: no hay un campo de fecha de venta.
+        soldDateHelp: "Solo aparece en este Pitch Deck.",
         price: "Precio",
         submit: "Agregar comparable",
         errAddress: "Escribe la dirección del comparable.",

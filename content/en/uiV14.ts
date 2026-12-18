@@ -12,31 +12,38 @@ export const uiV14: typeof Es = {
     pass: "Pass",
     ask: "Ask a question",
     report: "Borrower profile report · {verifyFee}",
-    reportNote: "Coming soon. The paid report has no endpoint yet.",
-    passNote: "Coming soon. Passing on a deal isn't saved yet.",
-    askNote: "Coming soon. The question to the borrower isn't sent yet.",
+    // The paid report has no endpoint yet.
+    reportNote: "Coming soon.",
+    // Passing on a deal isn't saved yet.
+    passNote: "Coming soon.",
+    // The question to the borrower isn't sent yet.
+    askNote: "Coming soon.",
     funding: "Funding breakdown",
     purchaseAtClose: "Purchase at closing",
     rehabHoldback: "Rehab holdback",
     notSupplied: "Not supplied",
     notesTitle: "Lendy's Notes",
-    notesEmpty: "Coming soon. Lendy's notes for this deal aren't sent by the server yet.",
+    // Lendy's notes for this deal aren't sent by the server yet.
+    notesEmpty: "Coming soon.",
     verifiedLoans: "Verified loans on PML: [N]",
-    verifiedLoansNote: "Coming soon. How [N] is counted isn't built yet.",
+    // How [N] is counted isn't built yet.
+    verifiedLoansNote: "Coming soon.",
   },
   inbox: {
     pitched: "Pitched",
     refi: "45-Day Refi Bids",
     owned: "Owned-Property",
     declined: "Declined",
-    emptyBucket: "Coming soon. The API doesn't split deals into this tab yet.",
+    // The API doesn't split deals into this tab yet.
+    emptyBucket: "Coming soon.",
     review: "Review & Make an Offer",
     readiness: "Borrower readiness",
     readinessPending: "Coming soon",
     sla: "SLA timer",
     slaPending: "Coming soon",
     ltc: "LTV / LTC vs your box",
-    ltcPending: "Coming soon. Your lending box isn't compared here yet.",
+    // Your lending box isn't compared here yet.
+    ltcPending: "Coming soon.",
   },
   offer: {
     title: "Lender offer",
@@ -64,20 +71,24 @@ export const uiV14: typeof Es = {
     interest: "Interest",
     payment: "Monthly payment (interest only)",
     generate: "Generate draft letter",
-    letterSoon: "Coming soon. The draft opens in the commitment preview once the offer is a contract. Signing and a real QR code still depend on the API.",
+    // Signing and a real QR code still depend on the API.
+    letterSoon: "Coming soon. The draft opens in the commitment preview once the offer is a contract.",
     send: "Send offer",
     sending: "Sending…",
     sent: "Offer sent. Verification is still pending.",
-    sendNeedsAccount: "Sending needs an account and an entity. The three-field signup isn't on the API yet.",
+    // The three-field signup isn't on the API yet.
+    sendNeedsAccount: "Sending needs an account and an entity.",
     sendError: "The offer could not be sent.",
     dayCount: "Day count",
-    dayCountHint: "The final list isn't locked. This is not saved.",
+    // The final list isn't locked. This is not saved.
+    dayCountHint: "",
     dayCountOptions: { unset: "Not set", actual: "Actual/365", thirty: "30/360" },
     timing: "Interest",
     timingOptions: { unset: "Not set", advance: "In advance", arrears: "In arrears" },
     prepaid: "Prepaid interest at closing",
     payDay: "Payment due day",
-    notSaved: "These interest terms are shown here and are not sent: the offer API doesn't accept them yet.",
+    // These interest terms are shown here and are not sent: the offer API doesn't accept them yet.
+    notSaved: "",
   },
   gate: {
     title: "Create your lender account",
@@ -89,7 +100,8 @@ export const uiV14: typeof Es = {
     needEntity: "Entity name is still needed.",
     needPhone: "Phone needs 10 digits.",
     needEmail: "Enter a valid email.",
-    soon: "Coming soon. The API doesn't create a lender account from entity, phone, and email alone. You can use the full signup.",
+    // The API doesn't create a lender account from entity, phone, and email alone.
+    soon: "Coming soon. You can use the full signup.",
     fullSignup: "Go to full signup",
     ready: "Account created · ready to send",
   },
@@ -99,7 +111,8 @@ export const uiV14: typeof Es = {
     pof: "1 · Proof of funds",
     funds: "Funds available to wire",
     statementDate: "Statement date",
-    statementHint: "Within 30 days · suggested · Bossman to confirm",
+    // Bossman to confirm.
+    statementHint: "Within 30 days · suggested",
     file: "Statement (image or PDF)",
     covers: "The funds cover the offered loan.",
     short: "Proof of funds below the offer amount. Only you see this. It does not block Send, and the borrower still sees “Verification pending”.",
@@ -110,12 +123,14 @@ export const uiV14: typeof Es = {
     lenderType: "Lender type",
     mailing: "Mailing address",
     secondary: "Add a secondary person (optional)",
-    secondaryNote: "Access level: to be decided (Bossman). The invite is not sent.",
+    // Access level: to be decided (Bossman). The invite is not sent.
+    secondaryNote: "",
     skip: "Skip for now",
     submit: "Submit for review",
     skipped: "Offer sent · get verified",
     inReview: "Offer sent · verification pending",
-    notUploaded: "Coming soon. Files are chosen here and are not uploaded: there is no review endpoint.",
+    // Files are chosen here and are not uploaded: there is no review endpoint.
+    notUploaded: "Coming soon.",
     pendingBadge: "Verification pending",
     verifiedBadge: "Verified lender",
     borrowerSees: "How the borrower sees your offer",

@@ -27,17 +27,20 @@ export const uiV13 = {
     docs: "Subir documentos de cierre y transferencia",
     earn: "Gana 40%",
     week: "Esta semana",
-    empty: "Próximamente. Este dato todavía no llega del servidor.",
+    // Este dato todavía no llega del servidor.
+    empty: "Próximamente.",
     open: "Abrir",
   },
   documents: {
     title: "Documentos",
-    sub: "Sube y etiqueta archivos del préstamo. La lista de abajo usa los documentos que el API ya devuelve; si no hay, queda vacía.",
+    // La lista de abajo usa los documentos que el API ya devuelve; si no hay, queda vacía.
+    sub: "Sube y etiqueta archivos del préstamo.",
     empty: "No hay documentos todavía.",
     label: "Etiqueta",
     upload: "Elegir archivos",
     save: "Guardar",
-    notSaved: "Próximamente. El portal del prestamista todavía no tiene endpoint para subir y etiquetar.",
+    // El portal del prestamista todavía no tiene endpoint para subir y etiquetar.
+    notSaved: "Próximamente.",
   },
   support: {
     title: "Soporte",
@@ -46,12 +49,15 @@ export const uiV13 = {
     topics: ["Ofertas", "Dinero que entra", "Carta de compromiso", "Otra cosa"],
     body: "Qué pasó",
     submit: "Enviar ticket",
-    soon: "Próximamente. El ticket no se envía: no hay endpoint.",
+    // El ticket no se envía: no hay endpoint.
+    soon: "Próximamente.",
   },
   faq: {
     title: "Pregúntale a Lendy",
-    sub: "Respuestas cortas del portal. El chat con IA todavía no está.",
-    chat: "Próximamente. El chat con IA no está conectado.",
+    // El chat con IA todavía no está.
+    sub: "Respuestas cortas del portal.",
+    // El chat con IA no está conectado.
+    chat: "Próximamente.",
     items: [
       { q: "¿Cuánto pago al mes?", a: "Sin costo mensual actual." },
       { q: "¿Puedo ofertar sin estar verificado?", a: "Sí. Envías la oferta y después subes comprobante de fondos y documentos de la entidad." },
@@ -62,13 +68,16 @@ export const uiV13 = {
     title: "Invitar a un prestatario",
     email: "Correo del prestatario",
     send: "Enviar invitación",
-    soon: "Próximamente. El correo de invitación no se envía: no hay endpoint.",
+    // El correo de invitación no se envía: no hay endpoint.
+    soon: "Próximamente.",
   },
   settings: {
     invitedTitle: "Personas invitadas",
-    invitedEmpty: "Próximamente. No hay endpoint de invitados. Solo el dueño de la cuenta puede ofertar, firmar o cambiar el banco.",
+    // No hay endpoint de invitados.
+    invitedEmpty: "Solo el dueño de la cuenta puede ofertar, firmar o cambiar el banco.",
     alertsTitle: "Alertas",
-    alertsNote: "Estas alertas se quedan en este navegador. El servidor todavía no las guarda.",
+    // Estas alertas se quedan en este navegador. El servidor todavía no las guarda.
+    alertsNote: "",
     alerts: [
       "Pitches",
       "Dinero que entra",
@@ -83,44 +92,53 @@ export const uiV13 = {
       "Ofertas de refi a 45 días",
     ],
     calendar: "Sincronizar calendario",
-    calendarSoon: "Próximamente. La sincronización de calendario no está conectada.",
+    // La sincronización de calendario no está conectada.
+    calendarSoon: "Próximamente.",
     identity: "Identidad del prestamista",
   },
   loans: {
     headsUp: "Aviso: faltan 60 días o menos para el vencimiento.",
     uploadPayoff: "Subir estado de liquidación",
     confirm: "Confirmar liquidación recibida",
-    confirmSoon: "Próximamente. Confirmar la liquidación todavía no cambia el préstamo en el servidor.",
+    // Confirmar la liquidación todavía no cambia el préstamo en el servidor.
+    confirmSoon: "Próximamente.",
     extTitle: "Solicitud de prórroga",
     approve: "Aprobar prórroga",
     decline: "Rechazar prórroga",
-    extSoon: "Próximamente. Aprobar o rechazar usa solo los términos de la carta y todavía no se guarda.",
+    // Aprobar o rechazar usa solo los términos de la carta y todavía no se guarda.
+    extSoon: "Próximamente.",
     extPlaceholders: "Largo, tarifa y tasa de la prórroga: [EXTENSION LENGTH] [EXTENSION FEE] [RATE DURING EXTENSION].",
   },
   payments: {
     byBank: "Agrupado por banco de pago",
-    bankMissing: "Próximamente. El API de pagos no trae el banco, así que no se puede agrupar.",
+    // El API de pagos no trae el banco, así que no se puede agrupar.
+    bankMissing: "Próximamente.",
     csv: "Exportar CSV",
     csvEmpty: "No hay filas para exportar.",
     tabs: { scheduled: "Programados", payoff: "Liquidación por vencer", settled: "Liquidados" },
-    tabEmpty: "Próximamente. Esta pestaña no tiene datos del servidor.",
+    // Esta pestaña no tiene datos del servidor.
+    tabEmpty: "Próximamente.",
   },
   contacts: {
     prospects: "Prospectos",
     coLenders: "Coprestamistas / DSCR",
     prospectNote: "Un prospecto sin firmar se muestra como número de trato, sin correo ni teléfono.",
-    coEmpty: "Próximamente. No hay endpoint de coprestamistas.",
+    // No hay endpoint de coprestamistas.
+    coEmpty: "Próximamente.",
     call: "Llamar",
     eoi: "Pedir EOI",
     share: "Compartir trato",
-    actionSoon: "Próximamente. Llamar, pedir EOI y compartir trato no están conectados.",
+    // Llamar, pedir EOI y compartir trato no están conectados.
+    actionSoon: "Próximamente.",
   },
   messages: {
     anon: "Hasta que ambos firmen, el hilo es el número de trato. No se muestran teléfono ni correo.",
   },
   notifications: {
-    note: "Los tipos nuevos (pitch, dinero que entra, liquidación, autopay, atraso, 60 días, prórroga, firmar carta) aparecen cuando el servidor los manda. Aquí no se inventan.",
+    // Los tipos nuevos (pitch, dinero que entra, liquidación, autopay, atraso, 60 días, prórroga, firmar carta) aparecen cuando el servidor los manda. Aquí no se inventan.
+    note: "",
   },
   affiliatesNote: "La comisión de 40% / 5% aplica solo al plan de {subPrice}/mes del prestatario, no al reporte de perfil ni a otras tarifas. El cálculo sigue en el panel de afiliados que ya existe.",
-  entitiesNote: "Cada entidad debe tener un banco de pago y un firmante por defecto. Próximamente si el API no trae esos campos.",
+  // Próximamente si el API no trae esos campos.
+    entitiesNote: "Cada entidad debe tener un banco de pago y un firmante por defecto.",
 };

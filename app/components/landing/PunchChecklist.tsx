@@ -29,7 +29,7 @@ export default function PunchChecklist({ items, pendingNote }: { items: string[]
           </li>
         ))}
       </ul>
-      <p className="mx-auto mt-4 max-w-[640px] text-[12px] text-ink-3">{pendingNote}</p>
+      {pendingNote && <p className="mx-auto mt-4 max-w-[640px] text-[12px] text-ink-3">{pendingNote}</p>}
     </div>
   );
 }

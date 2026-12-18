@@ -2,7 +2,8 @@
 export const uiV15 = {
   vault: {
     title: "Bóveda",
-    sub: "Tu archivo reutilizable: se sube una vez y se usa en varios tratos. El servidor todavía no guarda estos espacios ni sus fechas.",
+    // Antes en pantalla: "El servidor todavía no guarda estos espacios ni sus fechas."
+    sub: "Tu archivo reutilizable: se sube una vez y se usa en varios tratos.",
     slots: [
       {
         id: "id",
@@ -28,8 +29,10 @@ export const uiV15 = {
       {
         id: "liquidity",
         name: "Liquidez",
-        stores: "Estados de cuenta y saldos bancarios. Plaid es la fuente prevista y todavía no está conectado; subir el PDF es la alternativa.",
-        rule: "Propuesta pendiente de Bossman: marcarla desactualizada 30 días después de la fecha de cierre del estado de cuenta. Todavía no está decidido.",
+        // Antes en pantalla: "Plaid es la fuente prevista y todavía no está conectado; subir el PDF es la alternativa."
+        stores: "Estados de cuenta y saldos bancarios.",
+        // Propuesta pendiente de Bossman: marcarla desactualizada 30 días después de la fecha de cierre del estado de cuenta. Todavía no está decidido.
+        rule: "",
         optional: false,
       },
       {
@@ -64,9 +67,11 @@ export const uiV15 = {
     empty: "Vacío",
     optional: "Opcional",
     ruleLabel: "Vigencia",
-    stale: "Cada espacio muestra su propia regla de vigencia según la especificación. Hoy no hay fechas porque el servidor todavía no las guarda.",
+    // Cada espacio muestra su propia regla de vigencia según la especificación. Hoy no hay fechas porque el servidor todavía no las guarda.
+    stale: "",
     pendingTitle: "Pendientes de la bóveda",
-    pending: "Espacios requeridos de la bóveda que faltan. No hay datos guardados porque el endpoint todavía no existe, así que todos aparecen como faltantes; no hay nada marcado como completo. Las solicitudes de documentos de prestamistas llegarían a esta misma lista.",
+    // Antes en pantalla: "No hay datos guardados porque el endpoint todavía no existe, así que todos aparecen como faltantes; no hay nada marcado como completo."
+    pending: "Espacios requeridos de la bóveda que faltan. Las solicitudes de documentos de prestamistas aparecen en esta misma lista.",
     todoMissing: "Falta",
     todoConditional: "Condicional",
     todos: [
@@ -95,14 +100,18 @@ export const uiV15 = {
         conditional: true,
       },
     ],
-    todosNote: "La lista de requeridos para hacer pitch es una propuesta pendiente de Bossman y depende de la ruta del trato (compra o refinanciamiento).",
+    // La lista de requeridos para hacer pitch es una propuesta pendiente de Bossman y depende de la ruta del trato (compra o refinanciamiento).
+    todosNote: "",
     readiness: "Puntaje de preparación",
     readinessEmpty: "—",
-    readinessNote: "El puntaje es por trato: requeridos completados sobre el total de requeridos, con los opcionales contados aparte. El servidor todavía no lo calcula, por eso no se muestra un número.",
-    gate: "El botón de pitch no se bloquea aquí: la puerta no se puede aplicar sin los datos guardados de la bóveda, y la lista de requeridos sigue siendo una propuesta.",
+    // El servidor todavía no lo calcula, por eso no se muestra un número.
+    readinessNote: "El puntaje es por trato: requeridos completados sobre el total de requeridos, con los opcionales contados aparte.",
+    // El botón de pitch no se bloquea aquí: la puerta no se puede aplicar sin los datos guardados de la bóveda, y la lista de requeridos sigue siendo una propuesta.
+    gate: "",
     vom: "Historial de pagos del préstamo (Ruta B) con PDF firmado",
     plaid: "Liquidez con Plaid",
-    notBuilt: "Próximamente. El proveedor de firma y Plaid no están conectados.",
+    // El proveedor de firma y Plaid no están conectados.
+    notBuilt: "Próximamente.",
   },
   crm: {
     title: "Ficha del contacto",
@@ -110,9 +119,12 @@ export const uiV15 = {
     activity: "Actividad",
     requests: "Pedidos de documento",
     pipeline: "Pipeline",
-    empty: "Próximamente. No hay endpoint de ficha, permisos, actividad ni pipeline.",
+    // No hay endpoint de ficha, permisos, actividad ni pipeline.
+    empty: "Próximamente.",
     borrowerTitle: "CRM de prestamistas",
-    borrowerSub: "Tu libreta de prestamistas: ficha de cada contacto, permisos por trato, actividad, pedidos de documento y pipeline. Vacío hasta que exista el endpoint.",
+    // Vacío hasta que exista el endpoint.
+    borrowerSub: "Tu libreta de prestamistas: ficha de cada contacto, permisos por trato, actividad, pedidos de documento y pipeline.",
   },
-  invite: "El enlace de invitación de esta pantalla todavía no es un token real. No se guarda un prestamista de prueba.",
+  // El enlace de invitación de esta pantalla todavía no es un token real. No se guarda un prestamista de prueba.
+  invite: "",
 };

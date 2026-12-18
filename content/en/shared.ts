@@ -565,7 +565,7 @@ export const shared: typeof Es = {
       deleteError: "We couldn't delete the document. Try again.",
       openError: "We couldn't open the document. Try again.",
     },
-    preQualification: { errorSubmit: "We couldn't submit your pre-qualification. Try again.", notSavedTitle: "This was not saved", notSaved: "The form has no entity name, EIN, or state, and there is no pre-qualification endpoint. No verification was created." },
+    preQualification: { errorSubmit: "We couldn't submit your pre-qualification. Try again.", notSavedTitle: "This was not saved", /* there is no pre-qualification endpoint */ notSaved: "The form has no entity name, EIN, or state. No verification was created." },
     toasts: {
       extensionRequested: "Extension request sent.",
       agreementSigned: "Agreement signed. Your deal is now live.",

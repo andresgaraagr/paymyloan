@@ -302,7 +302,7 @@ function InterestTerms({ o, dayCount, setDayCount, timing, setTiming, prepaid, s
   const field = "mt-1 w-full rounded-lg border border-rule bg-bg px-3 py-2 text-[14px] text-ink";
   return (
     <div className="rounded-lg border border-dashed border-rule p-3">
-      <p className="mb-2 text-[12px] text-ink-3">{o.notSaved}</p>
+      {o.notSaved && <p className="mb-2 text-[12px] text-ink-3">{o.notSaved}</p>}
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="text-[12px] font-bold text-ink-2">{o.dayCount}
           <select value={dayCount} onChange={(e) => setDayCount(e.target.value)} className={field}>
@@ -310,7 +310,7 @@ function InterestTerms({ o, dayCount, setDayCount, timing, setTiming, prepaid, s
             <option value="actual365">{o.dayCountOptions.actual}</option>
             <option value="30_360">{o.dayCountOptions.thirty}</option>
           </select>
-          <span className="mt-1 block font-normal text-ink-3">{o.dayCountHint}</span>
+          {o.dayCountHint && <span className="mt-1 block font-normal text-ink-3">{o.dayCountHint}</span>}
         </label>
         <label className="text-[12px] font-bold text-ink-2">{o.timing}
           <select value={timing} onChange={(e) => setTiming(e.target.value)} className={field}>
@@ -412,7 +412,7 @@ function GetVerified(props: {
           <input placeholder={c.mailing} className="rounded-lg border border-rule px-3 py-2 text-[14px] text-ink" />
         </div>
         <button type="button" className="mt-2 text-[13px] font-semibold text-accent" onClick={() => props.setShowSecondary(!props.showSecondary)}>{c.secondary}</button>
-        {props.showSecondary && <p className="mt-1 text-[12px] text-ink-3">{c.secondaryNote}</p>}
+        {props.showSecondary && c.secondaryNote && <p className="mt-1 text-[12px] text-ink-3">{c.secondaryNote}</p>}
         <p className="mt-3 text-[12px] text-ink-3">{c.notUploaded}{props.pofFile || props.entityFiles ? ` (${[props.pofFile, props.entityFiles].filter(Boolean).join(", ")})` : ""}</p>
         <div className="mt-4 flex flex-col gap-2 sm:flex-row">
           <button type="button" onClick={props.onSkip} className="flex-1 rounded-lg border border-rule py-3 text-[14px] font-bold text-ink">{c.skip}</button>

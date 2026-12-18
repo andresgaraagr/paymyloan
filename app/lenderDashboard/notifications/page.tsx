@@ -6,7 +6,7 @@ export default function NotificationsPage() {
   const { t } = useSite();
   return (
     <div>
-      <p className="mb-4 text-[13px] text-ink-3">{t.uiV13.notifications.note}</p>
+      {t.uiV13.notifications.note && <p className="mb-4 text-[13px] text-ink-3">{t.uiV13.notifications.note}</p>}
       <NotificationsList />
     </div>
   );

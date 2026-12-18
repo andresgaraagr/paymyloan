@@ -16,7 +16,7 @@ function PortalAlerts() {
     <div className="mb-[16px] overflow-hidden rounded-[10px] border border-rule bg-surface">
       <div className="border-b border-rule p-[18px_22px]">
         <div className="text-[14px] font-[700] text-ink">{s.alertsTitle}</div>
-        <div className="mt-1 text-[12px] text-ink-3">{s.alertsNote}</div>
+        {s.alertsNote && <div className="mt-1 text-[12px] text-ink-3">{s.alertsNote}</div>}
       </div>
       {s.alerts.map((label, i) => (
         <div key={label} className="flex items-center justify-between border-b border-rule p-[14px_22px] last:border-b-0">

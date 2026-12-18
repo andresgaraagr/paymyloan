@@ -306,7 +306,7 @@ function LenderVerifyContent() {
                     <ReviewItem label={lv.form.entityType} value={show(entityType)} />
                   </div>
                 </div>
-                <p className="mb-4 text-[12px] text-ink-3">{lv.review.notStored}</p>
+                {lv.review.notStored && <p className="mb-4 text-[12px] text-ink-3">{lv.review.notStored}</p>}
                 <div className="mt-5 flex items-center gap-3 rounded-lg border border-accent/30 bg-accent-soft p-4">
                   <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent text-white">
                     <CheckCircle2 size={16} />

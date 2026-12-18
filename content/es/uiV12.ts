@@ -50,7 +50,8 @@ export const uiV12 = {
       "Cada decisión empieza buscando un documento.",
       "Quieres crecer, no perseguir.",
     ],
-    videoPending: "El video de la demo todavía no está grabado. La lista se marca sola; cuando exista el video, el ritmo lo marca el video.",
+    // El video de la demo todavía no está grabado. La lista se marca sola; cuando exista el video, el ritmo lo marca el video.
+    videoPending: "",
   },
   tryNow: {
     eyebrow: "Demo en vivo",

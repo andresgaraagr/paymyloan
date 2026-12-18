@@ -3,7 +3,8 @@ import type { uiV15 as Es } from "../es/uiV15";
 export const uiV15: typeof Es = {
   vault: {
     title: "Vault",
-    sub: "Your reusable file: upload once and use it across deals. The server doesn't store these slots or their dates yet.",
+    // Previously on screen: "The server doesn't store these slots or their dates yet."
+    sub: "Your reusable file: upload once and use it across deals.",
     slots: [
       {
         id: "id",
@@ -29,8 +30,10 @@ export const uiV15: typeof Es = {
       {
         id: "liquidity",
         name: "Liquidity",
-        stores: "Bank statements and balances. Plaid is the intended source and isn't connected yet; uploading a PDF is the fallback.",
-        rule: "Proposal pending Bossman: mark it stale 30 days after the statement ending date. Not decided yet.",
+        // Previously on screen: "Plaid is the intended source and isn't connected yet; uploading a PDF is the fallback."
+        stores: "Bank statements and balances.",
+        // Proposal pending Bossman: mark it stale 30 days after the statement ending date. Not decided yet.
+        rule: "",
         optional: false,
       },
       {
@@ -65,9 +68,11 @@ export const uiV15: typeof Es = {
     empty: "Empty",
     optional: "Optional",
     ruleLabel: "Validity",
-    stale: "Each slot shows its own validity rule from the spec. There are no dates today because the server doesn't store them yet.",
+    // Each slot shows its own validity rule from the spec. There are no dates today because the server doesn't store them yet.
+    stale: "",
     pendingTitle: "Vault to-dos",
-    pending: "Required vault slots that are missing. No data is stored because the endpoint doesn't exist yet, so all of them show as missing; nothing is marked complete. Lender document requests would land on this same list.",
+    // Previously on screen: "No data is stored because the endpoint doesn't exist yet, so all of them show as missing; nothing is marked complete."
+    pending: "Required vault slots that are missing. Lender document requests appear on this same list.",
     todoMissing: "Missing",
     todoConditional: "Conditional",
     todos: [
@@ -96,14 +101,18 @@ export const uiV15: typeof Es = {
         conditional: true,
       },
     ],
-    todosNote: "The required list for pitching is a proposal pending Bossman and depends on the deal path (purchase or refi).",
+    // The required list for pitching is a proposal pending Bossman and depends on the deal path (purchase or refi).
+    todosNote: "",
     readiness: "Readiness score",
     readinessEmpty: "—",
-    readinessNote: "The score is per deal: required items done over total required, with optional items counted separately. The server doesn't calculate it yet, so no number is shown.",
-    gate: "The pitch button is not blocked here: the gate can't be enforced without stored vault data, and the required list is still a proposal.",
+    // The server doesn't calculate it yet, so no number is shown.
+    readinessNote: "The score is per deal: required items done over total required, with optional items counted separately.",
+    // The pitch button is not blocked here: the gate can't be enforced without stored vault data, and the required list is still a proposal.
+    gate: "",
     vom: "Loan payment history (Path B) with a signed PDF",
     plaid: "Liquidity via Plaid",
-    notBuilt: "Coming soon. The e-sign provider and Plaid aren't connected.",
+    // The e-sign provider and Plaid aren't connected.
+    notBuilt: "Coming soon.",
   },
   crm: {
     title: "Contact file",
@@ -111,9 +120,12 @@ export const uiV15: typeof Es = {
     activity: "Activity",
     requests: "Document requests",
     pipeline: "Pipeline",
-    empty: "Coming soon. There is no endpoint for the file, permissions, activity, or pipeline.",
+    // There is no endpoint for the file, permissions, activity, or pipeline.
+    empty: "Coming soon.",
     borrowerTitle: "Lender CRM",
-    borrowerSub: "Your book of lenders: each contact's file, permissions per deal, activity, document requests, and pipeline. Empty until the endpoint exists.",
+    // Empty until the endpoint exists.
+    borrowerSub: "Your book of lenders: each contact's file, permissions per deal, activity, document requests, and pipeline.",
   },
-  invite: "The invite link on this screen is not a real token yet. No sample lender is saved.",
+  // The invite link on this screen is not a real token yet. No sample lender is saved.
+  invite: "",
 };

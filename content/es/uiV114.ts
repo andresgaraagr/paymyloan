@@ -21,11 +21,14 @@ export const uiV114 = {
     stripe: "Crear precio de Stripe al guardar",
     save: "Guardar",
     cancel: "Cancelar",
-    saveSoon: "Próximamente. No hay endpoint de catálogo ni de precios de Stripe.",
-    expected: "Cuando el API exista, aquí van: Starter {starterMonthly}/mes, Full {subPrice}/mes, por préstamo {perLoanMonthly}/mes, reporte de perfil {verifyFee}, tarifa de plataforma {platformFee}, tarifa ACH por transacción (borrador, monto por decidir) y acceso del prestamista sin costo mensual actual.",
+    // No hay endpoint de catálogo ni de precios de Stripe.
+    saveSoon: "Próximamente.",
+    // Cuando el API exista, aquí van: Starter {starterMonthly}/mes, Full {subPrice}/mes, por préstamo {perLoanMonthly}/mes, reporte de perfil {verifyFee}, tarifa de plataforma {platformFee}, tarifa ACH por transacción (borrador, monto por decidir) y acceso del prestamista sin costo mensual actual.
+    expected: "",
   },
   promo: {
-    off: "Los códigos están apagados (coupons_enabled = false) hasta que Bossman los encienda.",
+    // Los códigos están apagados (coupons_enabled = false) hasta que Bossman los encienda.
+    off: "",
     code: "Código",
     discount: "Descuento",
     applies: "Aplica a",
@@ -43,7 +46,8 @@ export const uiV114 = {
     perBorrower: "Límite por prestatario",
     newOnly: "Solo prestatarios nuevos",
     paused: "Empezar en pausa",
-    saveSoon: "Próximamente. No hay endpoint de códigos. Qué descuentan sigue abierto con Bossman.",
+    // No hay endpoint de códigos. Qué descuentan sigue abierto con Bossman.
+    saveSoon: "Próximamente.",
     empty: "No hay códigos. No se muestran ejemplos.",
   },
   revenue: {
@@ -51,7 +55,8 @@ export const uiV114 = {
     emptyValue: "—",
     chart: "Gráfica de 6 meses",
     chartCaption: "Tarifas de cierre de los últimos 6 meses. MRR, suscriptores, Starter y baja siguen en —: el overview no trae esos campos.",
-    chartEmpty: "Próximamente. No hay cargos de Stripe para graficar.",
+    // No hay cargos de Stripe para graficar.
+    chartEmpty: "Próximamente.",
     net: "Neto = bruto − reembolsos − comisiones de Stripe − pagos a afiliados ya pagados. El impuesto va en su propia línea. No hay closing fee. La parte de interés se oculta hasta que se defina.",
     tx: "Transacciones",
     csv: "Exportar CSV",

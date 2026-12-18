@@ -28,17 +28,20 @@ export const uiV13: typeof Es = {
     docs: "Upload closing and wire docs",
     earn: "Earn 40%",
     week: "This week",
-    empty: "Coming soon. The server doesn't send this yet.",
+    // The server doesn't send this yet.
+    empty: "Coming soon.",
     open: "Open",
   },
   documents: {
     title: "Documents",
-    sub: "Upload and label loan files. The list below uses documents the API already returns; otherwise it stays empty.",
+    // The list below uses documents the API already returns; otherwise it stays empty.
+    sub: "Upload and label loan files.",
     empty: "No documents yet.",
     label: "Label",
     upload: "Choose files",
     save: "Save",
-    notSaved: "Coming soon. The lender portal doesn't have an upload-and-label endpoint yet.",
+    // The lender portal doesn't have an upload-and-label endpoint yet.
+    notSaved: "Coming soon.",
   },
   support: {
     title: "Support",
@@ -47,12 +50,15 @@ export const uiV13: typeof Es = {
     topics: ["Offers", "Money in", "Commitment letter", "Something else"],
     body: "What happened",
     submit: "Send ticket",
-    soon: "Coming soon. The ticket is not sent: there is no endpoint.",
+    // The ticket is not sent: there is no endpoint.
+    soon: "Coming soon.",
   },
   faq: {
     title: "Ask Lendy",
-    sub: "Short answers inside the portal. The AI chat isn't connected.",
-    chat: "Coming soon. The AI chat isn't connected.",
+    // The AI chat isn't connected.
+    sub: "Short answers inside the portal.",
+    // The AI chat isn't connected.
+    chat: "Coming soon.",
     items: [
       { q: "What do I pay each month?", a: "No Current Monthly Cost." },
       { q: "Can I offer before I'm verified?", a: "Yes. You send the offer, then upload proof of funds and entity documents." },
@@ -63,13 +69,16 @@ export const uiV13: typeof Es = {
     title: "Invite a borrower",
     email: "Borrower email",
     send: "Send invite",
-    soon: "Coming soon. The invite email is not sent: there is no endpoint.",
+    // The invite email is not sent: there is no endpoint.
+    soon: "Coming soon.",
   },
   settings: {
     invitedTitle: "Invited people",
-    invitedEmpty: "Coming soon. There is no guests endpoint. Only the account owner can offer, sign, or change the bank.",
+    // There is no guests endpoint.
+    invitedEmpty: "Only the account owner can offer, sign, or change the bank.",
     alertsTitle: "Alerts",
-    alertsNote: "These alerts stay in this browser. The server doesn't save them yet.",
+    // These alerts stay in this browser. The server doesn't save them yet.
+    alertsNote: "",
     alerts: [
       "Pitches",
       "Money in",
@@ -84,44 +93,53 @@ export const uiV13: typeof Es = {
       "45-day refi bids",
     ],
     calendar: "Calendar sync",
-    calendarSoon: "Coming soon. Calendar sync isn't connected.",
+    // Calendar sync isn't connected.
+    calendarSoon: "Coming soon.",
     identity: "Lender identity",
   },
   loans: {
     headsUp: "Heads-up: 60 days or less to maturity.",
     uploadPayoff: "Upload payoff statement",
     confirm: "Confirm payoff received",
-    confirmSoon: "Coming soon. Confirming payoff doesn't update the loan on the server yet.",
+    // Confirming payoff doesn't update the loan on the server yet.
+    confirmSoon: "Coming soon.",
     extTitle: "Extension request",
     approve: "Approve extension",
     decline: "Decline extension",
-    extSoon: "Coming soon. Approve or decline uses only the commitment-letter terms and isn't saved yet.",
+    // Approve or decline uses only the commitment-letter terms and isn't saved yet.
+    extSoon: "Coming soon.",
     extPlaceholders: "Extension length, fee, and rate: [EXTENSION LENGTH] [EXTENSION FEE] [RATE DURING EXTENSION].",
   },
   payments: {
     byBank: "Grouped by payout bank",
-    bankMissing: "Coming soon. The payments API doesn't include the bank, so rows can't be grouped.",
+    // The payments API doesn't include the bank, so rows can't be grouped.
+    bankMissing: "Coming soon.",
     csv: "Export CSV",
     csvEmpty: "There are no rows to export.",
     tabs: { scheduled: "Scheduled", payoff: "Payoff due", settled: "Settled" },
-    tabEmpty: "Coming soon. This tab has no data from the server.",
+    // This tab has no data from the server.
+    tabEmpty: "Coming soon.",
   },
   contacts: {
     prospects: "Prospects",
     coLenders: "Co-lenders / DSCR",
     prospectNote: "An unsigned prospect shows as a deal number, with no email or phone.",
-    coEmpty: "Coming soon. There is no co-lender endpoint.",
+    // There is no co-lender endpoint.
+    coEmpty: "Coming soon.",
     call: "Call",
     eoi: "Request EOI",
     share: "Share deal",
-    actionSoon: "Coming soon. Call, request EOI, and share deal aren't connected.",
+    // Call, request EOI, and share deal aren't connected.
+    actionSoon: "Coming soon.",
   },
   messages: {
     anon: "Until both have signed, the thread is the deal number. Phone and email are not shown.",
   },
   notifications: {
-    note: "New types (pitch, money in, payoff, autopay, late, 60 days, extension, sign the letter) show up when the server sends them. None are invented here.",
+    // New types (pitch, money in, payoff, autopay, late, 60 days, extension, sign the letter) show up when the server sends them. None are invented here.
+    note: "",
   },
   affiliatesNote: "The 40% / 5% commission applies only to the borrower's {subPrice}/mo plan, not to the profile report or other fees. The math stays on the affiliate dashboard that already exists.",
-  entitiesNote: "Each entity needs a payout bank and a default signer. Coming soon when the API doesn't send those fields.",
+  // Coming soon when the API doesn't send those fields.
+    entitiesNote: "Each entity needs a payout bank and a default signer.",
 };

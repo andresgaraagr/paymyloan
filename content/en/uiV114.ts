@@ -22,11 +22,14 @@ export const uiV114: typeof Es = {
     stripe: "Create Stripe price on save",
     save: "Save",
     cancel: "Cancel",
-    saveSoon: "Coming soon. There is no catalog endpoint and no Stripe price endpoint.",
-    expected: "When the API exists, this list is: Starter {starterMonthly}/mo, Full {subPrice}/mo, per loan {perLoanMonthly}/mo, profile report {verifyFee}, platform fee {platformFee}, ACH loan transaction fee (draft, amount undecided), and lender access at No Current Monthly Cost.",
+    // There is no catalog endpoint and no Stripe price endpoint.
+    saveSoon: "Coming soon.",
+    // When the API exists, this list is: Starter {starterMonthly}/mo, Full {subPrice}/mo, per loan {perLoanMonthly}/mo, profile report {verifyFee}, platform fee {platformFee}, ACH loan transaction fee (draft, amount undecided), and lender access at No Current Monthly Cost.
+    expected: "",
   },
   promo: {
-    off: "Codes are off (coupons_enabled = false) until Bossman turns them on.",
+    // Codes are off (coupons_enabled = false) until Bossman turns them on.
+    off: "",
     code: "Code",
     discount: "Discount",
     applies: "Applies to",
@@ -44,7 +47,8 @@ export const uiV114: typeof Es = {
     perBorrower: "Per-borrower limit",
     newOnly: "New borrowers only",
     paused: "Start paused",
-    saveSoon: "Coming soon. There is no promo-code endpoint. What they discount is still open with Bossman.",
+    // There is no promo-code endpoint. What they discount is still open with Bossman.
+    saveSoon: "Coming soon.",
     empty: "No codes. Examples are not shown.",
   },
   revenue: {
@@ -52,7 +56,8 @@ export const uiV114: typeof Es = {
     emptyValue: "—",
     chart: "6-month chart",
     chartCaption: "Closing fees for the last 6 months. MRR, subscribers, Starter, and churn stay —: overview does not return those fields.",
-    chartEmpty: "Coming soon. There are no Stripe charges to chart.",
+    // There are no Stripe charges to chart.
+    chartEmpty: "Coming soon.",
     net: "Net = gross − refunds − Stripe fees − affiliate payouts already paid. Sales tax is its own line. There is no closing fee. Interest share stays hidden until it is defined.",
     tx: "Transactions",
     csv: "Export CSV",

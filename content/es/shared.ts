@@ -563,7 +563,7 @@ export const shared = {
       deleteError: "No se pudo eliminar el documento. Intenta de nuevo.",
       openError: "No se pudo abrir el documento. Intenta de nuevo.",
     },
-    preQualification: { errorSubmit: "No pudimos enviar tu pre-calificación. Intenta de nuevo.", notSavedTitle: "Esto no se guardó", notSaved: "El formulario no tiene nombre de entidad, EIN ni estado, y no hay endpoint de pre-calificación. No se creó una verificación." },
+    preQualification: { errorSubmit: "No pudimos enviar tu pre-calificación. Intenta de nuevo.", notSavedTitle: "Esto no se guardó", /* no hay endpoint de pre-calificación */ notSaved: "El formulario no tiene nombre de entidad, EIN ni estado. No se creó una verificación." },
     toasts: {
       extensionRequested: "Solicitud de extensión enviada.",
       agreementSigned: "Acuerdo firmado. Tu operación ya está publicada.",

@@ -11,31 +11,38 @@ export const uiV14 = {
     pass: "Pasar",
     ask: "Hacer una pregunta",
     report: "Reporte de perfil del prestatario · {verifyFee}",
-    reportNote: "Próximamente. El reporte de pago todavía no tiene endpoint.",
-    passNote: "Próximamente. Pasar un trato todavía no se guarda.",
-    askNote: "Próximamente. La pregunta al prestatario todavía no se envía.",
+    // El reporte de pago todavía no tiene endpoint.
+    reportNote: "Próximamente.",
+    // Pasar un trato todavía no se guarda.
+    passNote: "Próximamente.",
+    // La pregunta al prestatario todavía no se envía.
+    askNote: "Próximamente.",
     funding: "Desglose del fondeo",
     purchaseAtClose: "Compra al cierre",
     rehabHoldback: "Retención de rehab",
     notSupplied: "No indicado",
     notesTitle: "Notas de Lendy",
-    notesEmpty: "Próximamente. Las notas de Lendy sobre este trato todavía no llegan del servidor.",
+    // Las notas de Lendy sobre este trato todavía no llegan del servidor.
+    notesEmpty: "Próximamente.",
     verifiedLoans: "Préstamos verificados en PML: [N]",
-    verifiedLoansNote: "Próximamente. El conteo [N] todavía no se calcula.",
+    // El conteo [N] todavía no se calcula.
+    verifiedLoansNote: "Próximamente.",
   },
   inbox: {
     pitched: "Presentados",
     refi: "Ofertas de refi a 45 días",
     owned: "Propiedad propia",
     declined: "Rechazados",
-    emptyBucket: "Próximamente. La API todavía no separa los tratos en esta pestaña.",
+    // La API todavía no separa los tratos en esta pestaña.
+    emptyBucket: "Próximamente.",
     review: "Revisar y hacer una oferta",
     readiness: "Preparación del prestatario",
     readinessPending: "Próximamente",
     sla: "Tiempo de respuesta",
     slaPending: "Próximamente",
     ltc: "LTV / LTC vs tu caja",
-    ltcPending: "Próximamente. Tu caja de préstamos no se compara aquí todavía.",
+    // Tu caja de préstamos no se compara aquí todavía.
+    ltcPending: "Próximamente.",
   },
   offer: {
     title: "Oferta del prestamista",
@@ -63,20 +70,24 @@ export const uiV14 = {
     interest: "Interés",
     payment: "Pago mensual (solo interés)",
     generate: "Generar borrador de carta",
-    letterSoon: "Próximamente. El borrador se arma en la vista previa de la carta cuando la oferta ya es un contrato. Firmar y el código QR real siguen en el API.",
+    // Firmar y el código QR real siguen en el API.
+    letterSoon: "Próximamente. El borrador se arma en la vista previa de la carta cuando la oferta ya es un contrato.",
     send: "Enviar oferta",
     sending: "Enviando…",
     sent: "Oferta enviada. La verificación sigue pendiente.",
-    sendNeedsAccount: "Para enviar hace falta una cuenta y una entidad. El alta de tres campos todavía no existe en el API.",
+    // El alta de tres campos todavía no existe en el API.
+    sendNeedsAccount: "Para enviar hace falta una cuenta y una entidad.",
     sendError: "No se pudo enviar la oferta.",
     dayCount: "Conteo de días",
-    dayCountHint: "La lista final no está cerrada. Esto no se guarda.",
+    // La lista final no está cerrada. Esto no se guarda.
+    dayCountHint: "",
     dayCountOptions: { unset: "Sin elegir", actual: "Actual/365", thirty: "30/360" },
     timing: "Interés",
     timingOptions: { unset: "Sin elegir", advance: "Por adelantado", arrears: "Vencido" },
     prepaid: "Interés prepagado al cierre",
     payDay: "Día de pago",
-    notSaved: "Estos términos de interés se muestran aquí y no se envían: el API de ofertas todavía no los acepta.",
+    // Estos términos de interés se muestran aquí y no se envían: el API de ofertas todavía no los acepta.
+    notSaved: "",
   },
   gate: {
     title: "Crea tu cuenta de prestamista",
@@ -88,7 +99,8 @@ export const uiV14 = {
     needEntity: "Falta el nombre de la entidad.",
     needPhone: "El teléfono debe tener 10 dígitos.",
     needEmail: "Escribe un correo válido.",
-    soon: "Próximamente. El API todavía no crea una cuenta de prestamista solo con entidad, teléfono y correo. Puedes usar el alta completa.",
+    // El API todavía no crea una cuenta de prestamista solo con entidad, teléfono y correo.
+    soon: "Próximamente. Puedes usar el alta completa.",
     fullSignup: "Ir al alta completa",
     ready: "Cuenta creada · lista para enviar",
   },
@@ -98,7 +110,8 @@ export const uiV14 = {
     pof: "1 · Comprobante de fondos",
     funds: "Fondos disponibles para transferir",
     statementDate: "Fecha del estado de cuenta",
-    statementHint: "Dentro de 30 días · sugerido · Bossman por confirmar",
+    // Bossman por confirmar.
+    statementHint: "Dentro de 30 días · sugerido",
     file: "Estado de cuenta (imagen o PDF)",
     covers: "Los fondos cubren el préstamo ofrecido.",
     short: "Comprobante de fondos por debajo del monto de la oferta. Solo lo ves tú. No bloquea el envío y el prestatario sigue viendo «Verificación pendiente».",
@@ -109,12 +122,14 @@ export const uiV14 = {
     lenderType: "Tipo de prestamista",
     mailing: "Dirección postal",
     secondary: "Agregar una segunda persona (opcional)",
-    secondaryNote: "Acceso: por decidir (Bossman). La invitación no se envía.",
+    // Acceso: por decidir (Bossman). La invitación no se envía.
+    secondaryNote: "",
     skip: "Omitir por ahora",
     submit: "Enviar a revisión",
     skipped: "Oferta enviada · verifícate",
     inReview: "Oferta enviada · verificación pendiente",
-    notUploaded: "Próximamente. Los archivos se eligen aquí y no se suben: no hay endpoint de revisión.",
+    // Los archivos se eligen aquí y no se suben: no hay endpoint de revisión.
+    notUploaded: "Próximamente.",
     pendingBadge: "Verificación pendiente",
     verifiedBadge: "Prestamista verificado",
     borrowerSees: "Así ve el prestatario tu oferta",
